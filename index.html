@@ -48,7 +48,7 @@ header p{margin:4px 0 0;color:#c9d6ee;font-size:15px}
  <div class="wrap">
   <div class="brand">
    <img class="blogo" src="data/logo.png" alt="Biomechanics Track and Field logo" width="72" height="72">
-   <div><h1>Biomechanics Sprint App</h1><p>Biomechanics Track and Field · from program v106</p></div>
+   <div><h1>Biomechanics Sprint App <span class="pro">PRO</span></h1><p>Biomechanics Track and Field · from program v106</p></div>
   </div>
   <nav class="views" id="views" aria-label="Sections">
    <a href="#plan" data-v="plan">Plan</a><a href="#athletes" data-v="athletes" id="navAth" hidden>Athletes</a><a href="#week" data-v="week" class="cnav" hidden>Week</a><a href="#group" data-v="group">Group</a><a href="#paces" data-v="paces">Paces</a><a href="#meets" data-v="meets">Meets</a><a href="#tests" data-v="tests" class="cnav" hidden>Tests</a><a href="#check" data-v="check" class="cnav" hidden>Check</a><a href="#log" data-v="log" class="cnav" hidden>Log</a><a href="#settings" data-v="settings" id="navSet">Settings</a><a href="#library" data-v="library">Library</a>
@@ -347,6 +347,9 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 @media (max-width:640px){.blogo{width:56px;height:56px}}
 
 /* phone fit */
+.pro{display:inline-block;vertical-align:middle;background:#fcd116;color:#0a2a66;font:800 13px Barlow,sans-serif;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:4px}
+.twel{background:linear-gradient(135deg,#0a3a8c,#06244f);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px}.twel h3{font:800 22px Barlow,sans-serif;margin:0 0 4px;color:#fcd116}.twel ol{margin:6px 0;padding-left:20px;line-height:1.5}.twel a{color:#fcd116;font-weight:700}.twel .tnote{color:#c9d6ee}
+.fbk{display:flex;align-items:center;justify-content:center;min-height:48px;margin:12px 0 4px;border-radius:14px;background:#25D366;color:#06244f;font:800 15px Barlow,sans-serif;text-decoration:none;text-align:center;padding:0 12px}
 .cktools{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
 .segs{display:flex;flex-wrap:wrap;gap:6px}.segs button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Barlow,sans-serif;cursor:pointer}.segs button.on{background:#0a3a8c;color:#fff;border-color:#0a3a8c}
 .ckd{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}.ckd input{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:600 16px Barlow,sans-serif;background:var(--bg);color:var(--ink)}
@@ -2245,7 +2248,7 @@ function drawBBar(){let b=$('bbar');if(!b){b=document.createElement('nav');b.id=
 }
 function openMore(){let s=$('msheet');if(!s){s=document.createElement('div');s.id='msheet';s.className='msheet';document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.closest('a,[data-x]'))closeMore();const sw=e.target.closest('[data-sw]');if(sw)openSW()})}
  const all=VIEWS.filter(k=>coach||!COACHV.includes(k));
- s.innerHTML=`<div role="dialog" aria-label="All sections"><div class="mhd"><b>All sections</b><button type="button" data-x aria-label="Close">✕</button></div><div class="mtiles">${all.map(k=>`<a href="#${k}" style="--tc:${NAVS[k][1]}">${ICO(k,28)}<span>${NAVS[k][0]}</span></a>`).join('')}<button type="button" data-sw style="--tc:#1d2433">${icoP(SWI,28)}<span>Stopwatch</span></button></div></div>`;
+ s.innerHTML=`<div role="dialog" aria-label="All sections"><div class="mhd"><b>All sections</b><button type="button" data-x aria-label="Close">✕</button></div><div class="mtiles">${all.map(k=>`<a href="#${k}" style="--tc:${NAVS[k][1]}">${ICO(k,28)}<span>${NAVS[k][0]}</span></a>`).join('')}<button type="button" data-sw style="--tc:#1d2433">${icoP(SWI,28)}<span>Stopwatch</span></button></div><a class="fbk" href="https://wa.me/17845337066?text=Feedback%20on%20the%20Biomechanics%20Sprint%20App%3A%20" target="_blank" rel="noopener">💬 Send feedback to Coach Ozari on WhatsApp</a></div>`;
  s.hidden=false;document.body.style.overflow='hidden'}
 function closeMore(){const s=$('msheet');if(s)s.hidden=true;document.body.style.overflow=''}
 addEventListener('hashchange',()=>{closeMore();drawBBar();scrollTo(0,0)});
@@ -2301,8 +2304,9 @@ function showToday(){const V=$('v-today');if(!V)return;
  const qa=[[`<button type="button" class="qa" id="qaSW" style="--tc:#1d2433">${icoP(SWI,26)}<span>Stopwatch</span></button>`],coach?[`<a class="qa" href="#tests" style="--tc:#C62828">${ICO('tests',26)}<span>Add a time</span></a>`]:[`<a class="qa" href="#paces" style="--tc:#00897B">${ICO('paces',26)}<span>Paces</span></a>`],[`<a class="qa" href="#meets" style="--tc:#C55A11">${ICO('meets',26)}<span>Meets</span></a>`],[`<a class="qa" href="#group" style="--tc:#1F3A93">${ICO('group',26)}<span>Season graph</span></a>`]];
  V.innerHTML=`<section class="vw band tday"><div class="wrap">
   <div class="thero"><small>${esc(now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</small><h2>${greet}${coach?', Coach':''}</h2></div>
-  ${cdH}${whereH}${sessH}${sqH}
+  ${coach&&!athletes.length?`<div class="twel"><h3>Welcome, Coach 👋</h3><p>Three steps to start:</p><ol><li><b>Pick your group.</b> Open <a href="#plan">Plan</a> and choose the age group, plan length and type.</li><li><b>Add your athletes.</b> Open <a href="#athletes">Athletes</a> → ＋ Add athlete. Their whole season builds itself.</li><li><b>Use it every day.</b> Daily check on <a href="#check">Check</a>, then tick the session on <a href="#log">Log</a>.</li></ol><p class="tnote">Everything you type stays on this phone only.</p></div>`:''}${cdH}${whereH}${sessH}${sqH}
   <div class="qas">${qa.join('')}</div>
+  <a class="fbk" href="https://wa.me/17845337066?text=Feedback%20on%20the%20Biomechanics%20Sprint%20App%3A%20" target="_blank" rel="noopener">💬 Send feedback to Coach Ozari on WhatsApp</a>
  </div></section>`;
  const sh=$('tdShare');if(sh)sh.onclick=()=>shareSession(`${DN} · ${st.age} group`,`Week ${ti+1} of ${W.length} · ${S.n}`,G.items.map(([i,t])=>[EL[i][0],t,ELC[i]]),S.d);
  const op=$('tdOpen');if(op)op.onclick=()=>{location.hash='#plan';setTimeout(()=>{st.week=ti;st.day=G.d;showWeek();const q=$('dayTitle');if(q)q.scrollIntoView({block:'start',behavior:'smooth'})},120)};
