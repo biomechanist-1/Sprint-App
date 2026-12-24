@@ -47,7 +47,7 @@ header p{margin:4px 0 0;color:#c9d6ee;font-size:15px}
 <header class="band">
  <div class="wrap">
   <div class="brand">
-   <span class="flag" aria-hidden="true"><i style="background:#0072c6"></i><i style="background:var(--gold)"></i><i style="background:var(--green)"></i></span>
+   <img class="blogo" src="data/logo.png" alt="Biomechanics Track and Field logo" width="72" height="72">
    <div><h1>Biomechanics Sprint App</h1><p>Biomechanics Track and Field · from program v106</p></div>
   </div>
   <nav class="views" id="views" aria-label="Sections">
@@ -343,6 +343,9 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 .gcard{border-color:var(--tline)}
 .filter button,.back,.jl .more{border-color:var(--tline)}
 .wkhead h2{color:#fff}
+.blogo{width:72px;height:72px;border-radius:50%;background:#fff;object-fit:contain;flex:none;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+@media (max-width:640px){.blogo{width:56px;height:56px}}
+#toTop{position:fixed;right:16px;bottom:90px;z-index:50;min-height:48px;padding:0 18px;border:0;border-radius:99px;background:#fcd116;color:#0a2a66;font:800 16px Barlow,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 .aapb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0 12px}.aapb label{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:center;font-weight:700;color:var(--sub)}.aapb input{min-height:42px;width:100%}
 .sgrp{background:color-mix(in srgb,var(--tc) 16%,var(--card));color:var(--tc);font:800 15px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:7px 12px;border-top:2px solid var(--tc)}
 .aplan{margin:12px 0}
@@ -1993,6 +1996,8 @@ connect();
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#jr input,#jr textarea,#jr select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+<button type="button" id="toTop" aria-label="Back to the top" hidden>↑ Top</button>
+<script>(()=>{const b=document.getElementById('toTop');const f=()=>{b.hidden=scrollY<600};addEventListener('scroll',f,{passive:true});b.onclick=()=>scrollTo({top:0,behavior:'smooth'});f()})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
