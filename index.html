@@ -343,6 +343,7 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 .gcard{border-color:var(--tline)}
 .filter button,.back,.jl .more{border-color:var(--tline)}
 .wkhead h2{color:#fff}
+.aapb{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;margin:8px 0 12px}.aapb label{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:center;font-weight:700;color:var(--sub)}.aapb input{min-height:42px;width:100%}
 .sgrp{background:color-mix(in srgb,var(--tc) 16%,var(--card));color:var(--tc);font:800 15px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:7px 12px;border-top:2px solid var(--tc)}
 .aplan{margin:12px 0}
 .aplan details.aedit{border:2px solid var(--tc);border-radius:16px;overflow:hidden;background:var(--card)}
@@ -973,14 +974,32 @@ function engRng(b,ref,dflt){const m=/^(?:'?([^'!]+)'?!)?\$?([A-Z]+)\$?(\d+)(?::\
 function engSheet(b,a){engApply(b,a.changes||[]);for(const k in (a.sets||{}))b.set(a.sheet,k,a.sets[k]);const v={};
  for(const [c1,r1,c2,r2] of a.ranges)for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){const x=b.cell(a.sheet,c,r);if(x!=null&&x!=='')v[BiomechEngine.colStr(c)+r]=engSer(x)}
  const lists={};for(const ref of (a.lists||[]))lists[ref]=engRng(b,a.names&&a.names[ref]||ref,a.sheet);return {v,lists}}
+function engAthBuild(b,a){engApply(b,a.changes||[]);const k=a.k,r0=18+59*k,T=ENG_ATX,D=ENG_ADT,g=(dr,c)=>b.cell('ATHLETES',c,r0+dr);
+ b.set('ATHLETES','C'+(r0+26),null);
+ const m=/No\. (\d+)/.exec(T(g(0,2)));
+ const dob=g(3,3),bd=typeof dob==='number'?new Date(Date.UTC(1899,11,30)+dob*864e5):null,nw=new Date();let age='',grp='';
+ if(bd){let y=nw.getFullYear()-bd.getUTCFullYear();if(nw.getMonth()<bd.getUTCMonth()||(nw.getMonth()===bd.getUTCMonth()&&nw.getDate()<bd.getUTCDate()))y--;age=String(y);const yr=nw.getFullYear()-bd.getUTCFullYear();const G=yr<=6?'U7':yr<=8?'U9':yr<=10?'U11':yr<=12?'U13':yr<=14?'U15':yr<=16?'U17':yr<=19?'U20':'Senior';grp=`${G}  (turns ${yr} in ${nw.getFullYear()})`}
+ const profile={no:m?m[1]:String(k+1),name:T(g(1,2)),status:T(g(1,7)),age:T(g(3,5))||age,school:T(g(3,7)),event:T(g(4,3)),group:T(g(4,5))||grp,peak:T(g(23,4)),peakDate:D(g(23,6)),plan:T(g(24,3))||'Plan in use',type:T(g(24,9)),days:T(g(57,7))};
+ const pbs=[];for(let dr=7;dr<15;dr++){const r=[];for(let c=2;c<10;c++)r.push(T(g(dr,c)));if(r.slice(1).some(Boolean))pbs.push(r)}
+ const lim=[];for(let dr=17;dr<22;dr++){const r=[];for(let c=2;c<8;c++)r.push(T(g(dr,c)));lim.push(r)}
+ const meets=[];for(let dr=39;dr<54;dr++){const r=[T(g(dr,2)),T(g(dr,3)),D(g(dr,4)),T(g(dr,5)),T(g(dr,6)),T(g(dr,7)),T(g(dr,8)),T(g(dr,9))];if(r[0])meets.push(r)}
+ const notes=[];for(let dr=55;dr<57;dr++)for(let c=2;c<10;c++){const x=T(g(dr,c));if(x)notes.push(x)}
+ const nW=+T(g(3,10))||48,weeks=[],seen=new Set();
+ for(let w=1;w<=Math.max(nW,1);w++){b.set('ATHLETES','C'+(r0+26),w);const title=T(g(25,2));if(!title||/has ended/.test(title))continue;
+  const rows=[];const LB=['Tempo','Accelerations','Flies','Speed endurance','Special endurance 1','Special endurance 2','Strength and jumps','Warm-up and stretch'];for(let dr=28;dr<36;dr++){const r=[];for(let c=2;c<9;c++)r.push(T(g(dr,c)));if(!r[0])r[0]=LB[dr-28];rows.push(r)}
+  const start=D(g(25,10));if(seen.has(start)||!rows.some(r=>r.slice(2).some(Boolean)))continue;seen.add(start);
+  weeks.push({w,title:title.replace('5. Training week  -  ',''),start,note:T(g(26,4)),check:T(g(26,8)),total:T(g(27,3)),rows,own:T(g(36,3))})}
+ b.set('ATHLETES','C'+(r0+26),null);
+ return {profile,pbs,limits:lim,meets,notes,weeks}}
 async function engHandle(S,t,a){
  if(t==='init'){if(!S.B){const core=await engGetGz(new URL('data/engine-core.b64.json',a.base).href);S.B=new BiomechEngine.Book(core);S.LAY=core.layout;const rest=await engGetGz(new URL('data/engine-rest.b64.json',a.base).href);S.B.addFormulas(rest.f);S.B.addArrays(rest.arrays)}return true}
- if(t==='ath'){if(!S.ATH){const A=await engGetGz(new URL('data/engine-ath.b64.json',a.base).href);S.B.addFormulas(A.f);S.B.addValues(A.v);S.B.addArrays(A.arrays);S.ATH=true}S.B.addValues(a.athIn||{});return true}
+ if(t==='ath'){if(!S.ATH){const A=await engGetGz(new URL('data/engine-ath.b64.json',a.base).href);S.B.addFormulas(A.f);S.B.addValues(A.v);S.B.addArrays(A.arrays);const A2=await engGetGz(new URL('data/engine-ath2.b64.json',a.base).href);S.B.addFormulas(A2.f);S.B.addValues(A2.v);S.B.addArrays(A2.arrays);S.ATH=true}S.B.addValues(a.athIn||{});return true}
  if(t==='athvals'){S.B.addValues(a.athIn||{});return true}
  if(t==='plan')return engPlan(S.B,S.LAY,a.changes,a.pick);
  if(t==='athweek')return engAthWeek(S.B,a.changes,a.k,a.w,a.labels);
  if(t==='extra'){if(!S.EX){const X=await engGetGz(new URL('data/engine-extra.b64.json',a.base).href);S.B.addFormulas(X.f);S.B.addValues(X.v);S.B.addArrays(X.arrays);S.EX=true}S.B.addValues(a.extraIn||{});return true}
  if(t==='sheet')return engSheet(S.B,a);
+ if(t==='athbuild')return engAthBuild(S.B,a);
  throw new Error('unknown '+t)}
 </script>
 <script>
@@ -1402,7 +1421,7 @@ function athBlock(a){const m=athBlocks&&athBlocks[a.id];return typeof m==='numbe
 let athInP=null;function athInputs(){if(athInP)return athInP;return athInP=new Promise(res=>{let done=false;if(!db){athIn={};athBlocks={};res();return}db.doc('settings/athinputs').onSnapshot(sn=>{athIn=sn.exists?(sn.data().v||{}):{};athBlocks=sn.exists?(sn.data().blocks||{}):{};if(athEng==='ready'){ewCall('athvals',{athIn}).catch(()=>{});athCache.clear()}if(!done){done=true;res()}},()=>{athIn=athIn||{};athBlocks=athBlocks||{};if(!done){done=true;res()}})})}
 async function loadAthEngine(){
  if(athEng==='loading'||athEng==='ready')return;athEng='loading';if(!$('v-athletes').hidden)showAthletes();
- try{if(engState!=='ready')await loadEngine();if(engState!=='ready')throw new Error('engine');if(!athIn)await athInputs();await ewCall('ath',{athIn});athEng='ready'}
+ try{if(engState!=='ready')await loadEngine();if(engState!=='ready')throw new Error('engine');if(!athIn)await athInputs();await ewCall('ath',{athIn});try{if(!extraIn)await loadExtraIn();await ewCall('extra',{extraIn:extraIn||{}});sheetEng='ready'}catch(e){}athEng='ready'}
  catch(e){athEng='failed'}
  athCache.clear();if(!$('v-athletes').hidden)showAthletes();
 }
@@ -1678,6 +1697,51 @@ document.addEventListener('change',planSetChange);
 document.addEventListener('click',e=>{const m=e.target.closest('#bars .mc-m.tap');if(m){meetEdI=+m.dataset.mi===meetEdI?-1:+m.dataset.mi;drawBars();const q=$('meetEd');if(q&&meetEdI>=0)q.scrollIntoView({block:'nearest',behavior:'smooth'});return}
  const a=e.target.closest('#bars .mc-a');if(a){const x=athletes.find(t=>t.id===a.dataset.ath);if(x){athSel=x;athWeek=Math.max(0,athWeekIdx(x));location.hash='athletes'}return}
  const t=e.target.closest('#mcTools [data-mca]');if(t){mcAll=t.dataset.mca==='1';drawBars()}});
+// ===== Add / remove athlete (uses the ATHLETES page formulas) =====
+const AEVS=['50m','80m','100m','150m','200m','300m','400m','800m'];let addOpen=false;
+function freeBlock(){const used=new Set(Object.values(athBlocks||{}));for(let k=0;k<35;k++)if(!used.has(k))return k;return -1}
+function addAthHTML(){const names=['',...[...new Set((meetsData||[]).map(m=>m.name))]];
+ return `<form class="pset" id="addAth" style="--tc:#00897B" autocomplete="off"><div class="pseth"><b>Add an athlete</b><button type="button" class="ghost" id="aaClose">Close</button></div>
+ <div class="psetb"><label><span>Name *</span><input id="aa_name" required></label><label><span>Date of birth *</span><input id="aa_dob" type="date" required></label>
+ <label><span>School</span><input id="aa_school"></label><label><span>Main event</span><select id="aa_ev">${AEVS.map(e=>`<option${e==='100m'?' selected':''}>${e}</option>`).join('')}</select></label>
+ <label><span>Plan</span><select id="aa_plan">${['9 WEEKS','12 WEEKS','16 WEEKS','18 WEEKS','24 WEEKS'].map(x=>`<option${x==='18 WEEKS'?' selected':''}>${x}</option>`).join('')}</select></label>
+ <label><span>Plan type (blank = the plan's default)</span><select id="aa_type"><option value=""></option>${["Kids' Athletics",'Multi-Event','Event Group Development','Specialisation','Performance'].map(x=>`<option>${esc(x)}</option>`).join('')}</select></label>
+ <label><span>Training days (blank = plan)</span><select id="aa_days"><option value=""></option><option>3</option><option>5</option></select></label>
+ <label><span>Peak meet</span><select id="aa_peak">${names.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label></div>
+ <div style="padding:0 14px"><b style="color:#00897B">PBs and targets</b> <small style="color:var(--soft)">seconds, e.g. 11.42 · 800m as 2:05.30</small>
+ <div class="aapb">${AEVS.map((e,i)=>`<label><span>${e}</span><input id="aa_pb${i}" inputmode="decimal" placeholder="PB"><input id="aa_tg${i}" inputmode="decimal" placeholder="Target"></label>`).join('')}</div></div>
+ <div class="psetf"><button type="submit" id="aaSave">Save and build the season</button><span id="aaMsg"></span></div></form>`}
+function aaTime(v){v=String(v||'').trim().replace(',','.');if(!v)return null;if(v.includes(':')){const [m,s2]=v.split(':');const t=(+m)*60+(+s2);return isFinite(t)?t/86400:null}const n=+v;return isFinite(n)?n:null}
+function aaSerial(d){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d||'');return m?Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/864e5):null}
+async function saveNewAthlete(){const msg=t=>{const e=$('aaMsg');if(e)e.textContent=t};
+ const name=$('aa_name').value.trim(),dob=aaSerial($('aa_dob').value);if(!name||dob==null){msg('Type the name and the date of birth.');return}
+ const id=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||('athlete-'+Date.now().toString(36));
+ if(athletes.some(a=>a.id===id)){msg('There is already an athlete with that name.');return}
+ if(!athIn)await athInputs();const k=freeBlock();if(k<0){msg('All 35 places are full. Remove an athlete first.');return}
+ $('aaSave').disabled=true;msg('Getting your formulas ready…');
+ if(athEng!=='ready')await loadAthEngine();if(athEng!=='ready'){msg('Could not load the formulas. Try again with internet.');$('aaSave').disabled=false;return}
+ const r0=18+59*k,cells={};const put=(a,v)=>{if(v!==null&&v!=='')cells['B'===a[0]&&false?a:a]=v};
+ put('B'+(r0+1),name);put('G'+(r0+1),'Training');put('C'+(r0+3),dob);put('G'+(r0+3),$('aa_school').value.trim());put('C'+(r0+4),$('aa_ev').value);
+ put('D'+(r0+23),$('aa_peak').value);put('C'+(r0+24),$('aa_plan').value);put('F'+(r0+24),$('aa_type').value);const dy=$('aa_days').value;if(dy)put('C'+(r0+57),+dy);
+ AEVS.forEach((e,i)=>{put('C'+(r0+7+i),aaTime($('aa_pb'+i).value));put('E'+(r0+7+i),aaTime($('aa_tg'+i).value))});
+ athIn.ATHLETES=athIn.ATHLETES||{};Object.assign(athIn.ATHLETES,cells);athBlocks=athBlocks||{};athBlocks[id]=k;
+ try{msg('Building the whole season with your formulas…');await ewCall('athvals',{athIn});athCache.clear();
+  const built=await ewCall('athbuild',{k,changes:engChanges()});if(!built.weeks.length)throw new Error('No weeks came out. Check the date of birth and the plan.');
+  const doc={id,...built};
+  await db.doc('settings/athinputs').set({v:athIn,blocks:athBlocks,saved:new Date().toISOString()});
+  await db.doc('athletes/'+id).set(doc);
+  msg('Drawing the graph…');try{if(await ensureSheetEng()){const r=await ewCall('sheet',{sheet:'GROUP',sets:{C22:name},changes:engChanges(),ranges:[[138,53,147,100]],lists:[],names:SH_NAMES});const G=groupRows(r);if(G.length){athGraphs=athGraphs||{};athGraphs[id]=G;await db.doc('settings/athgraphs').set({v:1,g:athGraphs})}}}catch(e){}
+  addOpen=false;athSel=null;msg('Saved');setTimeout(()=>{const a=athletes.find(x=>x.id===id);if(a){athSel=a;athWeek=Math.max(0,athWeekIdx(a))}showAthletes();scrollTo(0,0)},400)}
+ catch(e){delete athBlocks[id];for(const a in cells)delete athIn.ATHLETES[a];msg('Could not save: '+(e&&e.message||e));$('aaSave').disabled=false}}
+async function removeAthlete(a){if(!confirm(`Remove ${a.profile.name}? Their plan, graph and inputs are taken off this app. Journal, tests and readiness entries stay.`))return;
+ const k=athBlock(a);if(!athIn)await athInputs();
+ if(k>=0&&athIn.ATHLETES){const r0=18+59*k;for(const ad of Object.keys(athIn.ATHLETES)){const m=/^[A-Z]+(\d+)$/.exec(ad);if(m&&+m[1]>=r0&&+m[1]<r0+59)delete athIn.ATHLETES[ad]}}
+ if(athBlocks)delete athBlocks[a.id];if(athGraphs)delete athGraphs[a.id];
+ try{await db.doc('settings/athinputs').set({v:athIn,blocks:athBlocks,saved:new Date().toISOString()});await db.doc('athletes/'+a.id).delete();if(athGraphs)await db.doc('settings/athgraphs').set({v:1,g:athGraphs});
+  if(athEng==='ready')await ewCall('athvals',{athIn});athCache.clear();athSel=null;showAthletes()}catch(e){alert('Could not remove. Try again.')}}
+document.addEventListener('click',e=>{if(e.target.closest('#aaOpen')){addOpen=true;showAthletes();return}if(e.target.closest('#aaClose')){addOpen=false;showAthletes();return}
+ const rm=e.target.closest('#athRemove');if(rm&&athSel){removeAthlete(athSel)}});
+document.addEventListener('submit',e=>{if(e.target.id==='addAth'){e.preventDefault();saveNewAthlete()}});
 const ADAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 function athTotals(w){const R={};w.rows.forEach(r=>R[r[0]]=r[1]);
  const tiles=['Tempo','Accelerations','Flies','Speed endurance','Special endurance 1','Special endurance 2'].filter(k=>R[k]).map(k=>`<div class="tt" style="--ec:${wcol(k)}"><small>${esc(k)}</small><b>${esc(R[k])}</b></div>`).join('');
@@ -1733,7 +1797,7 @@ function drawAthGraph(a,items,now){const box=$('agraph');if(!box)return;
 }
 function showAthletes(){
  const V=$('v-athletes');
- if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Athletes</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
+ if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Athletes</h2>'+(db&&db.local||athIn?(addOpen?addAthHTML():'<p class="lead">No athletes yet. Add one, or load your data file in <a href="#settings">Settings</a> → Your data.</p><p><button type="button" class="back" id="aaOpen" style="margin:0">＋ Add athlete</button></p>'):'<p>Loading…</p>')+'</div></section>';if(!meetsData)getJSON('data/meets.json').then(d=>{meetsData=d}).catch(()=>{});if(!athIn&&db)athInputs().then(()=>{if(!$('v-athletes').hidden&&!athletes.length)showAthletes()});return}
  if(!stageData){getStages().then(()=>{if(!$('v-athletes').hidden)showAthletes()}).catch(()=>{stageData={s:[],m:{}}})}
  if(!athIn&&db&&!athSel)athInputs().then(()=>{if(!$('v-athletes').hidden&&!athSel)showAthletes()}).catch(()=>{});
  if(!athSel){
@@ -1742,7 +1806,8 @@ function showAthletes(){
    return `<button class="acard" data-i="${i}" style="--sd:${S2.d};--sl:${S2.l}"><span class="av">${esc(initials(p.name))}</span><span><b>${esc(p.name)}</b><small>${esc(p.age)} years · ${esc(p.group.split('  ')[0])} · ${esc(p.event)}</small>${p.school?`<small>${esc(p.school)}</small>`:''}${ni>=0&&x.st?`<span class="stg">Week ${ni+1} · ${esc(capW(x.st))}</span>`:''}${rd}</span></button>`}).join('');
   V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Athletes</h2><p class="lead">Each athlete's own plan from the ATHLETES page, coloured by the stage they are in this week. Only you can see this.</p>
   <div class="key" style="color:var(--ink);margin:0 0 12px"><span><i class="sw" style="background:#548235"></i>General prep</span><span><i class="sw" style="background:#2E75B6"></i>Specific prep</span><span><i class="sw" style="background:#C55A11"></i>Pre-competition</span><span><i class="sw" style="background:#7030A0"></i>Main competition</span></div>
-  <div class="acards" id="athc">${cards}</div></div></section>`;
+  ${coach?(addOpen?addAthHTML():`<p><button type="button" class="back" id="aaOpen" style="margin:0 0 12px">＋ Add athlete</button> <small style="color:var(--soft)">${athletes.length} of 35 places used</small></p>`):''}
+  <div class="acards" id="athc">${cards}</div></div></section>`;if(addOpen&&!meetsData)getJSON('data/meets.json').then(d=>{meetsData=d;if(addOpen)showAthletes()}).catch(()=>{});
   $('athc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;athSel=athletes[+b.dataset.i];athWeek=Math.max(0,athWeekIdx(athSel));showAthletes();scrollTo(0,0)});return}
  const a=athSel,p=a.profile,now=athWeekIdx(a);let w=a.weeks[athWeek]||a.weeks[0],liveMsg='';
  const wantLive=athLiveOn();
@@ -1761,7 +1826,7 @@ function showAthletes(){
  <button class="back" id="athBack">‹ All athletes</button>
  <div class="ahero" style="--sd:${NS.d};--sd2:${PHC[nowx.ph]||'#2F5496'}"><span class="av">${esc(initials(p.name))}</span><div style="flex:1;min-width:200px"><h2>${esc(p.name)}</h2>
  <div class="chips">${[p.age&&p.age+' years',p.group,p.event,p.school,p.status].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}${p.peak?`<span class="hot">★ Peak: ${esc(p.peak)} · ${esc(fmtD(p.peakDate,{day:'numeric',month:'short',year:'numeric'}))}</span>`:''}</div></div></div>
- <div class="aplan" style="--tc:${NS.d}">${athIn?athEditHTML(a):'<details class="aedit" id="aeditLoad"><summary>Plan for this athlete</summary><p class="lead">Loading\u2026</p></details>'}</div>
+ <div class="aplan" style="--tc:${NS.d}">${coach?`<p style="margin:0 0 8px;text-align:right"><button type="button" class="back" id="athRemove" style="margin:0;border-color:#C62828;color:#C62828">Remove this athlete</button></p>`:''}${athIn?athEditHTML(a):'<details class="aedit" id="aeditLoad"><summary>Plan for this athlete</summary><p class="lead">Loading\u2026</p></details>'}</div>
  <h3 class="sh" style="--c:${CS.d}">Macrocycle<small>${items.length} weeks · ${athPlanLen(a)}-week plan · ${esc(TYPES[athTypeIdx(a)])}</small></h3>
  <div class="bars" id="aws">${mcBoard(items,{now,sel:athWeek})}</div>
  <h3 class="sh" style="--c:#1F3A93">Training load<small>lines = % of their own top week · bars = metres written each week · tap a week</small></h3>
