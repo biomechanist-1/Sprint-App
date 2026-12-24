@@ -347,6 +347,21 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 @media (max-width:640px){.blogo{width:56px;height:56px}}
 
 /* phone fit */
+.mtgo{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 0 10px;border-radius:14px;background:#C55A11;color:#fff;font:800 16px Barlow,sans-serif;text-decoration:none;padding:0 12px;text-align:center}
+.agsel button{min-height:40px;padding:0 12px}.agsel button[style*="--ac"]{border-color:var(--ac);color:var(--ac)}.agsel button.on[style*="--ac"]{background:var(--ac);color:#fff}
+.mtlist{margin-top:8px}.mtc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mc);border-radius:14px;margin-bottom:8px;overflow:hidden}.mtc.past{opacity:.6}.mtc.open{box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.mth{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:10px 12px;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.mth .md{display:flex;flex-direction:column;align-items:center;min-width:42px}.mth .md b{font:800 22px Barlow,sans-serif;color:var(--mc)}.mth .md small{color:var(--soft);font-weight:700;text-transform:uppercase;font-size:12px}
+.mth .mn{flex:1;min-width:0;display:flex;flex-direction:column}.mth .mn b{font-size:15.5px}.mth .mn small{color:var(--soft)}
+.mtags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.mtags i{font-style:normal;font-weight:700;font-size:12px;color:#fff;border-radius:99px;padding:2px 8px}.mtags .ag{background:#5a6678}.mtags .cg{background:#e08a00}
+.mte{flex:none;font:800 14px Barlow,sans-serif;color:#0a3a8c;background:#fcd116;border-radius:10px;padding:8px 12px}
+.mted{padding:4px 12px 12px;border-top:1px solid var(--line)}.mtl{font:800 14px Barlow,sans-serif;color:var(--soft);margin:10px 0 6px}
+.mtt{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.mtt button{min-height:48px;border-radius:12px;border:2px solid var(--c);background:var(--bg);color:var(--c);font:800 14px Barlow,sans-serif;cursor:pointer}.mtt button.on{background:var(--c);color:#fff}
+.mta{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mta label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:13px;color:var(--soft)}.mta select{min-height:46px;border-radius:10px;border:1px solid var(--line);font:600 16px Barlow,sans-serif;padding:0 8px;background:var(--bg);color:var(--ink)}
+.mtbar{position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;background:#06244f;color:#fff;padding:10px 12px;font-weight:700}
+.mtbar button{min-height:44px;border-radius:12px;border:0;padding:0 14px;font:800 15px Barlow,sans-serif;background:#fcd116;color:#0a2a66;cursor:pointer}.mtbar .ghost{background:transparent;border:1px solid #6f97dc;color:#fff}
+@media (max-width:760px){.mtbar{bottom:calc(66px + env(safe-area-inset-bottom))}}
+
 #gKey .gfk[aria-pressed=false]{opacity:1;text-decoration:none}#gKey .gfk[aria-pressed=true]{border:2px solid currentColor;background:rgba(252,209,22,.18);font-weight:700}
 .pro{display:inline-block;vertical-align:middle;background:#fcd116;color:#0a2a66;font:800 13px Barlow,sans-serif;letter-spacing:.06em;border-radius:6px;padding:2px 7px;margin-left:4px}
 .twel{background:linear-gradient(135deg,#0a3a8c,#06244f);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px}.twel h3{font:800 22px Barlow,sans-serif;margin:0 0 4px;color:#fcd116}.twel ol{margin:6px 0;padding-left:20px;line-height:1.5}.twel a{color:#fcd116;font-weight:700}.twel .tnote{color:#c9d6ee}
@@ -1492,7 +1507,7 @@ const fmtD=(iso,o)=>{if(!iso)return '';const d=new Date(iso+'T00:00:00');return 
 function todayISO(){return ymd(new Date())}
 
 // meets
-async function showMeets(){
+async function showMeetsOld(){
  const V=$('v-meets');
  if(!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the meets…</p></div></section>';try{meetsData=await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the meets. Check your connection.</p></div></section>';return}}
  const T=todayISO();
@@ -1800,7 +1815,7 @@ function drawPlanSet(){const box=$('planSet');if(!box)return;
  const ci=PLANS.indexOf(st.plan),S0=settingsData.sections[0],g=S0.grid,f=S0.fields[0],pc=colC(st.plan+' weeks');
  const row=(r)=>`<label><span>${esc(r.label)}</span>${inputHTML(r.refs[ci],r.type,r.options||[])}</label>`;
  const n=nChanges();
- box.innerHTML=`<div class="pset" style="--tc:${pc}"><div class="pseth"><b>Plan settings · ${st.plan} weeks · ${esc(st.age)} · ${esc(TYPES[st.type])}</b><a href="#settings">All settings ›</a></div>
+ box.innerHTML=`<a class="mtgo" href="#meets" data-mage="${esc(st.age)}">🏁 Meets for ${esc(st.age)}: set Development · Main · Peak ›</a><div class="pset" style="--tc:${pc}"><div class="pseth"><b>Plan settings · ${st.plan} weeks · ${esc(st.age)} · ${esc(TYPES[st.type])}</b><a href="#settings">All settings ›</a></div>
  <div class="psetb">${g.rows.map(row).join('')}<label><span>${esc(f.label)}</span>${inputHTML(f.ref,f.type,f.options||[])}</label>${(()=>{const S3=settingsData.sections.find(x=>/^Plan types/.test(x.title));if(!S3)return '';const tn=TYPES[st.type],ti=S3.grid.cols.indexOf(tn);if(ti<0)return '';const r=S3.grid.rows[0];return `<label><span>General preparation % · <b style="color:${TYPEC[tn]}">${esc(tn)}</b></span>${inputHTML(r.refs[ti],r.type,r.options||[])}</label>`})()}</div>
  <div class="psetf"><span id="psCount">${n?`${n} change${n===1?'':'s'} - the season below already shows ${n===1?'it':'them'}`:'Change a box and the season, graphs and weeks redo straight away. Tap a meet on the board to change it.'}</span>${n&&coach?`<button type="button" id="psKeep">Keep in the app</button><button type="button" class="ghost" id="psUndo">Undo</button>`:''}</div></div>`;
  const k=$('psKeep');if(k)k.onclick=async()=>{await keepChanges();applyLive()};
@@ -2233,13 +2248,52 @@ document.addEventListener('change',e=>{if(e.target.id==='ckDate'){ckDate=e.targe
 function growthHTML(a){const G=growthRows(a.id);if(!G.length)return `<h3 class="sh" style="--c:#00897B">Growth</h3><p class="lead">No measurements yet. Add them on the Check page → Growth.</p>`;
  return `<h3 class="sh" style="--c:#00897B">Growth<small>height every 2–3 months</small></h3><div class="ml">${G.slice().reverse().map(r=>{const gr=growthRate(a.id,r.date,r.height);return `<div class="mi" style="--mc:${gr!=null&&gr>=7?'#d64545':'#00897B'}"><div class="md"><b>${esc(fmtD(r.date,{day:'numeric'}))}</b><small>${esc(fmtD(r.date,{month:'short'}))}</small></div><div class="mn"><b>${cmOf(r.height).toFixed(1)} cm${r.weight?' · '+esc(r.weight)+' kg':''}</b>${gr!=null?`<small>${gr.toFixed(1)} cm a year${gr>=7?' · '+SPURT:''}</small>`:''}${r.note?`<small>${esc(r.note)}</small>`:''}</div></div>`}).join('')}</div>`}
 
+// ===================== MEETS PAGE: see and set every meet (type + ages), by age group =====================
+let mtAge='all',mtOpen=null;
+function mtEff(m){const k=m.from+'|'+m.name,E=(effChg().meets||{})[k]||{};return {type:E.type??m.type??'',ageFrom:E.ageFrom??m.ageFrom??'',ageTo:E.ageTo??m.ageTo??''}}
+function mtInAge(e,age){if(age==='all')return true;const i=AGES.indexOf(age),f=AGES.indexOf(e.ageFrom),t=AGES.indexOf(e.ageTo);return (f<0||i>=f)&&(t<0||i<=t)}
+function mtSet(k,f,v){if(!chg)chg=freshChg();const m=meetsData.find(x=>x.from+'|'+x.name===k);if(!m)return;const kc=(keptC().meets||{})[k]||{};const base=f in kc?kc[f]:(m[f]||'');const e=chg.meets[k]||{};
+ if(v===base)delete e[f];else e[f]=v;if(Object.keys(e).length)chg.meets[k]=e;else delete chg.meets[k];setDirty=true;athCache.clear();liveKey='';if(data)applyLive()}
+async function showMeets(){const V=$('v-meets');
+ if(!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the meets…</p></div></section>';try{meetsData=await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the meets.</p></div></section>';return}}
+ if(!chg)chg=freshChg();const T=todayISO();
+ const all=[...meetsData.map(m=>({m,e:mtEff(m),add:false})),...((effChg().add)||[]).map(a=>({m:a,e:{type:a.type||'',ageFrom:a.ageFrom||'',ageTo:a.ageTo||''},add:true}))].sort((x,y)=>x.m.from<y.m.from?-1:1);
+ const list=all.filter(x=>mtInAge(x.e,mtAge)&&(meetFilter==='all'||(meetFilter==='plan'?x.e.type:x.e.type===meetFilter)));
+ const cnt=k=>all.filter(x=>mtInAge(x.e,mtAge)&&(k==='all'||(k==='plan'?x.e.type:x.e.type===k))).length;
+ const nx=all.find(x=>x.e.type&&x.m.from>=T&&mtInAge(x.e,mtAge));
+ const TB=[['','None','#9aa4b2'],['Development','Development','#2E75B6'],['Main','Main','#C55A11'],['Peak','Peak','#7030A0']];
+ let last='',html='';
+ for(const {m,e,add} of list){const mon=fmtD(m.from,{month:'long',year:'numeric'});if(mon!==last){html+=`<div class="mmon">${esc(mon)}</div>`;last=mon}
+  const k=m.from+'|'+m.name,ch=!!(chg.meets[k]),open=mtOpen===k&&!add,mc=MTC[e.type]||'#9aa4b2',ages=e.ageFrom||e.ageTo?`${e.ageFrom||'U7'} – ${e.ageTo||'Senior'}`:'All ages';
+  html+=`<div class="mtc ${m.from<T?'past':''} ${open?'open':''}" style="--mc:${mc}"><button type="button" class="mth" data-mt="${esc(k)}" ${add?'disabled':''}><span class="md"><b>${esc(fmtD(m.from,{day:'numeric'}))}</b><small>${esc(fmtD(m.from,{month:'short'}))}</small></span><span class="mn"><b>${e.type==='Peak'?'★ ':e.type==='Main'?'▲ ':e.type==='Development'?'◆ ':''}${esc(m.name)}</b><small>${esc(m.venue||'')}</small><span class="mtags"><i style="background:${mc}">${esc(e.type||'Not in the plan')}</i><i class="ag">${esc(ages)}</i>${ch?'<i class="cg">changed</i>':''}${add?'<i class="ag">added</i>':''}</span></span>${add?'':`<span class="mte">${open?'Close':'Change'}</span>`}</button>
+  ${open?`<div class="mted"><div class="mtl">Type of meet</div><div class="mtt">${TB.map(([v,t,c])=>`<button type="button" data-mk2="${esc(k)}" data-mv="${v}" class="${e.type===v?'on':''}" style="--c:${c}">${t}</button>`).join('')}</div>
+   <div class="mtl">Which age groups run it?</div><div class="mta"><label>From<select data-mk3="${esc(k)}" data-mf="ageFrom">${['',...AGES].map(a=>`<option value="${a}"${a===e.ageFrom?' selected':''}>${a||'All (U7)'}</option>`).join('')}</select></label><label>To<select data-mk3="${esc(k)}" data-mf="ageTo">${['',...AGES].map(a=>`<option value="${a}"${a===e.ageTo?' selected':''}>${a||'All (Senior)'}</option>`).join('')}</select></label></div>
+   <p class="tnote">The plan for each group in these ages trains around this meet: Peak = top form, Main = sharpen and taper, Development = train through it.</p></div>`:''}</div>`}
+ const nC=Object.keys(chg.meets).length;
+ V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Meets</h2><p class="lead">Every meet of the season. <b>Tap a meet</b> to set its type (Development, Main or Peak) and which age groups run it. The plans redo straight away.</p>
+ ${nx?`<div class="nexth" style="background:linear-gradient(135deg,${MTC[nx.e.type]||'#2F5496'},#2F5496)"><small>Next meet in the plan${mtAge!=='all'?' for '+esc(mtAge):''}</small><b>${esc(nx.m.name)}</b><span>${esc(fmtD(nx.m.from,{weekday:'long',day:'numeric',month:'long'}))}${nx.m.venue?' · '+esc(nx.m.venue):''}</span></div>`:''}
+ <div class="mtl" style="margin-top:12px">Show meets for</div><div class="segs agsel">${['all',...AGES].map(a=>`<button type="button" data-mage="${a}" class="${mtAge===a?'on':''}" style="${a!=='all'?`--ac:${AGEC[a]}`:''}">${a==='all'?'All groups':a}</button>`).join('')}</div>
+ <div class="filter" id="mf" style="margin-top:8px">${[['all','All meets'],['plan','In the plan'],['Peak','★ Peak'],['Main','▲ Main'],['Development','◆ Development']].map(([k,t])=>`<button data-f="${k}" class="${meetFilter===k?'on':''}">${t} (${cnt(k)})</button>`).join('')}</div>
+ <div class="mtlist">${html||'<p class="lead">No meets here.</p>'}</div>
+ <p class="tnote" style="margin-top:12px">To add a new meet: <a href="#settings">Settings</a> → 7. Meets → Add a meet.</p>
+ </div></section>
+ ${nC?`<div class="mtbar"><span>${nC} meet${nC===1?'':'s'} changed</span>${coach?'<button type="button" id="mtKeep">Keep in the app</button>':''}<button type="button" class="ghost" id="mtUndo">Undo</button></div>`:''}`;
+ $('mf').onclick=e=>{const b=e.target.closest('button');if(!b)return;meetFilter=b.dataset.f;showMeets()};
+ const kp=$('mtKeep');if(kp)kp.onclick=async()=>{kp.disabled=true;await keepChanges();showMeets()};
+ const ud=$('mtUndo');if(ud)ud.onclick=()=>{chg.meets={};athCache.clear();liveKey='';if(data)applyLive();showMeets()};
+}
+document.addEventListener('click',e=>{const h=e.target.closest('[data-mt]');if(h&&!h.disabled){mtOpen=mtOpen===h.dataset.mt?null:h.dataset.mt;const y=scrollY;showMeets();scrollTo(0,y);return}
+ const t=e.target.closest('[data-mk2]');if(t){mtSet(t.dataset.mk2,'type',t.dataset.mv);const y=scrollY;showMeets();scrollTo(0,y);return}
+ const a=e.target.closest('[data-mage]');if(a){mtAge=a.dataset.mage;const y=scrollY;showMeets();scrollTo(0,y)}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-mk3]');if(!s)return;mtSet(s.dataset.mk3,s.dataset.mf,s.value);const y=scrollY;showMeets();scrollTo(0,y)});
+
 // ===================== FRIENDLY LAYER: Today, bottom bar, squad, countdown, progress, graph help, share, stopwatch =====================
 const NAVS={today:['Today','#0a3a8c','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],plan:['Plan','#548235','M4 5h16v15H4zM4 9h16M8 3v4M16 3v4'],athletes:['Athletes','#7030A0','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5'],week:['Week','#2E75B6','M4 5h16v15H4zM4 9h16M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2'],group:['Group','#1F3A93','M4 20V10M10 20V4M16 20v-7M22 20H2'],paces:['Paces','#00897B','M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 10v4l3 2M10 2h4'],meets:['Meets','#C55A11','M6 4h12v4a6 6 0 0 1-12 0zM12 14v4M8 21h8M6 6H3a3 3 0 0 0 3 4M18 6h3a3 3 0 0 1-3 4'],tests:['Tests','#C62828','M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3'],check:['Check','#009e60','M20 6L9 17l-5-5'],log:['Log','#6D4C41','M6 3h12v18H6zM9 8h6M9 12h6M9 16h4'],settings:['Settings','#5a6678','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'],library:['Library','#B8860B','M4 4h6v16H4zM10 4h4v16h-4zM15 5l4-1 3 15-4 1z'],more:['More','#0a3a8c','M5 12h.01M12 12h.01M19 12h.01']};
 const ICO=(k,s)=>`<svg viewBox="0 0 24 24" width="${s||24}" height="${s||24}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${NAVS[k][2]}"/></svg>`;
 const SWI='M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 10v4M10 2h4M19 5l1.5-1.5';
 const SHI='M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14';
 const icoP=(p,s)=>`<svg viewBox="0 0 24 24" width="${s||22}" height="${s||22}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
-function navList(){return coach?['today','plan','athletes','tests']:['today','plan','group','paces']}
+function navList(){return coach?['today','plan','meets','athletes']:['today','plan','meets','paces']}
 function curView(){const v=location.hash.slice(1)||'today';return VIEWS.includes(v)?v:'today'}
 function drawBBar(){let b=$('bbar');if(!b){b=document.createElement('nav');b.id='bbar';b.className='bbar';b.setAttribute('aria-label','Main');document.body.appendChild(b)}
  const v=curView(),L=navList();
