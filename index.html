@@ -1237,7 +1237,7 @@ function showWeek(){
  const k=stIdx(w),cap=t=>esc(t.trim().toLowerCase().replace(/^./,c=>c.toUpperCase()));
  document.querySelector('.week').style.setProperty('--stg',STG[k].d);
  const chips=[];if(data.s[w[2]])chips.push(`<span style="background:${PHC[phName(w)]||'#0070C0'}">${cap(data.s[w[2]])}</span>`);if(data.s[w[3]])chips.push(`<span style="background:rgba(255,255,255,.22)">${cap(data.s[w[3]])}</span>`);if(data.s[w[4]])chips.push(`<span style="background:${STG[k].l};color:#1d2433">${cap(data.s[w[4]])}</span>`);
- p.slice(1).forEach(t=>chips.push(`<span class="hot">${esc(t)}</span>`));
+ p.slice(1).forEach(t=>chips.push(`<span class="hot">${esc(t)}</span>`));{const P=st.plan,bi=st.week%P;if(P>=16&&bi>=P-3)chips.unshift(`<span style="background:#00897B">Natural deload · end of block ${Math.floor(st.week/P)+1}</span>`)}
  $('wkChips').innerHTML=chips.join('');
  $('wkKm').textContent=(+w[6]).toFixed(2);$('wkPlan').textContent=(+w[7]).toFixed(2);
  if(st.day<0||st.day>6)st.day=todayIdx(W)===st.week?(new Date().getDay()+6)%7:0;
@@ -1913,6 +1913,7 @@ function seSwap(a,w){if(!w||!w.start||!w.rows)return w;const s7=isoAdd(w.start,7
  const n1=r1.slice(),n2=r2.slice();n2[2]=r2[d2];n2[d2]='';n1[d2]=r1[2];n1[2]='';const rows=w.rows.slice();rows[i1]=n1;rows[i2]=n2;return {...w,rows,seSwapped:true}}
 function noteTxt(a,w){let t=String(w.note||'');if(!w.start)return t;
  if(/The week before a main meet/i.test(t)){const s7=isoAdd(w.start,7),e7=isoAdd(w.start,13);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=s7&&m[2]<=e7))t=t.replace(/The week before a main meet/i,'The week before a peak meet')}
+ {let P=0;try{P=athPlanLen(a)}catch(e){}const wn=+w.w||0;if(P>=16&&wn&&((wn-1)%P)>=P-3){const lab='Natural deload · end of block '+(Math.floor((wn-1)/P)+1);if(/^\s*Normal week/i.test(t))t=t.replace(/^\s*Normal week/i,lab);else if(/^\s*Lighter week/i.test(t))t=t.replace(/^\s*Lighter week/i,lab+' · lighter')}}
  if(/Main meet week/i.test(t)){const e0=isoAdd(w.start,6);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=w.start&&m[2]<=e0))t=t.replace(/Main meet week/i,'Peak meet week')}
  if(/^\s*Normal week/i.test(t)&&(w.rows||[]).some(r=>r.slice(2).some(c=>/^TEST:/i.test(String(c||'')))))t=t.replace(/^\s*Normal week/i,'Test week (see Tests)');return t}
 function totTxt(a,w){let t=String(w.total||'').replace('Week total: ','');if(/with races/i.test(t)&&w.start){const e=isoAdd(w.start,6);const has=(a.meets||[]).some(m=>m[2]&&m[2]>=w.start&&m[2]<=e)||(a.profile.peakDate&&a.profile.peakDate>=w.start&&a.profile.peakDate<=e);if(!has)t=t.replace(/\s*\(with races\)/i,'')}return t}
