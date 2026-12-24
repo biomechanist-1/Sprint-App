@@ -347,6 +347,7 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 @media (max-width:640px){.blogo{width:56px;height:56px}}
 
 /* phone fit */
+.aedit .tbl table{width:100%;table-layout:fixed}.aedit .tbl input,.aedit .tbl select{min-width:0!important;width:100%}.aedit .tbl th:first-child{width:28%}
 html{overflow-x:clip}
 @media (max-width:760px){input,select,textarea{font-size:16px!important}}
 .ccw{display:grid;gap:8px}
@@ -1534,7 +1535,7 @@ async function athWeekCompute(a,i){const key=athKey(a,i);if(athCache.has(key))re
  try{const labels=((wk.rows&&wk.rows.length?wk.rows:(a.weeks[0]||{}).rows)||[]).map(r=>r[0]);
   const r=await ewCall('athweek',{changes:engChanges(),k,w:wk.w,labels});const out={...r,start:r.start||wk.start,live:true};athCache.set(key,out);return out}
  catch(e){athCache.set(key,null);return null}finally{athBusy.delete(key)}}
-const ATH_LIM=[['Tempo - most m','C',17],['Flies - most m','C',18],['Special end. 1 - longest m','C',19],['Special end. 2 - longest m','C',20],['Longest full run (m)','C',21],['Accelerations - most m','F',17],['Speed endurance - most m','F',18],['Special end. 1 - most reps','F',19],['Special end. 2 - most reps','F',20],['Flies type (e.g. 20+30)','F',21],['Facility (blank = default)','I',17],['Speed endurance execution','I',18],['SE1 execution','I',19],['SE2 execution','I',20],['Segment rest override (s)','I',21]];
+const ATH_LIM=[['Tempo - most m','C',17],['Flies - most m','C',18],['Special end. 1 - longest m','C',19],['Special end. 2 - longest m','C',20],['Longest full run (m)','C',21],['Accelerations - most m','F',17],['Speed endurance - most m','F',18],['Special end. 1 - most reps','F',19],['Special end. 2 - most reps','F',20],['Flies type','F',21,['','10+10','15+20','15+25','20+20','20+30']],['Facility (blank = default)','I',16,['','Plan default','50','75','100 - 20m','100 - 25m','150','Track']],['Speed endurance execution','I',17,['','Auto','Broken 50','Broken 75','Broken 100','Broken 150','Continuous','Ladder Auto','Ladder Up','Ladder Down','Ladder Pyramid','Ladder Wave']],['SE1 execution','I',18,['','Auto','Broken 50','Broken 75','Broken 100','Broken 150','Continuous','Ladder Auto','Ladder Up','Ladder Down','Ladder Pyramid','Ladder Wave']],['SE2 execution','I',19,['','Auto','Broken 50','Broken 75','Broken 100','Broken 150','Continuous','Ladder Auto','Ladder Up','Ladder Down','Ladder Pyramid','Ladder Wave']],['Segment rest override (s)','I',20],['Rep rest override (min)','I',21]];
 const ATH_PB=['50m','80m','100m','150m','200m','300m','400m','800m'];
 function athField(ref,val,opts){const kc=keptC().cells||{};const cur=chg&&ref in chg.cells?chg.cells[ref]:(ref in kc?kc[ref]:val),c=chg&&ref in chg.cells?' chg':(ref in kc?' kept':'');
  if(opts)return `<select data-aref="${esc(ref)}" class="${c}">${(opts.includes(String(cur))||cur===''?opts:[String(cur),...opts]).map(o=>`<option${String(o)===String(cur)?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -1542,13 +1543,13 @@ function athField(ref,val,opts){const kc=keptC().cells||{};const cur=chg&&ref in
 function athEditHTML(a){
  const k=athBlock(a);if(k<0)return '<p class="note">Could not find this athlete\u2019s inputs.</p>';
  const r0=18+59*k,V=ad=>{const x=athIn.ATHLETES[ad];return x==null?'':(typeof x==='number'?ATX(x):x)};
- const names=['',...[...new Set((meetsData||[]).map(m=>m.name))]],plans=['','9 WEEKS','12 WEEKS','16 WEEKS','18 WEEKS','24 WEEKS'],types=['',"Kids' Athletics",'Multi-Event','Event Group Development','Specialisation','Performance'],ov=['','Development','Main','Peak'];
+ const names=['',...[...new Set((meetsData||[]).map(m=>m.name))]],plans=['','9 WEEKS','12 WEEKS','16 WEEKS','18 WEEKS','24 WEEKS'],types=['',"Kids' Athletics",'Multi-Event','Event Group Development','Specialisation','Performance'],ov=['','Auto','Development','Main','Peak'];
  const pb=ATH_PB.map((e,i)=>`<tr><th>${e}</th><td>${athField('ATHLETES!C'+(r0+7+i),V('C'+(r0+7+i)))}</td><td>${athField('ATHLETES!E'+(r0+7+i),V('E'+(r0+7+i)))}</td></tr>`).join('');
- const lim=ATH_LIM.map(([l,c,dr])=>`<label>${esc(l)}${athField('ATHLETES!'+c+(r0+dr),V(c+(r0+dr)))}</label>`).join('');
+ const lim=ATH_LIM.map(([l,c,dr,op])=>`<label>${esc(l)}${athField('ATHLETES!'+c+(r0+dr),V(c+(r0+dr)),op)}</label>`).join('');
  const mt=[];for(let i=0;i<15;i++){const r=r0+39+i;mt.push(`<tr><td>${athField('ATHLETES!B'+r,V('B'+r),names)}</td><td>${athField('ATHLETES!E'+r,V('E'+r),ov)}</td></tr>`)}
  return `<details class="aedit" id="aedit"${Object.keys(effChg().cells).some(r=>r.startsWith('ATHLETES!'))?' open':''}><summary>Plan for this athlete · peak, plan, type, days, PBs, limits, meets</summary>
  <p class="lead">Change their meets, plan, PBs or limits. The week above works itself out with your workbook\u2019s formulas. Changed boxes turn gold; tap Keep to keep them in the app (green boxes).</p>
- <div class="flds"><label>Peak meet${athField('ATHLETES!D'+(r0+23),V('D'+(r0+23)),names)}</label><label>Plan${athField('ATHLETES!C'+(r0+24),V('C'+(r0+24)),plans)}</label><label>Plan type (blank = default)${athField('ATHLETES!F'+(r0+24),V('F'+(r0+24)),types)}</label><label>Days (3 or 5, blank = plan)${athField('ATHLETES!C'+(r0+57),V('C'+(r0+57)))}</label></div>
+ <div class="flds"><label>Peak meet${athField('ATHLETES!D'+(r0+23),V('D'+(r0+23)),names)}</label><label>Plan${athField('ATHLETES!C'+(r0+24),V('C'+(r0+24)),plans)}</label><label>Plan type (blank = default)${athField('ATHLETES!F'+(r0+24),V('F'+(r0+24)),types)}</label><label>Days (3 or 5, blank = plan)${athField('ATHLETES!C'+(r0+57),V('C'+(r0+57)),['','3','5'])}</label><label>Main event${athField('ATHLETES!C'+(r0+4),V('C'+(r0+4)),['','50m','80m','100m','150m','200m','300m','400m','800m'])}</label><label>Status${athField('ATHLETES!G'+(r0+1),V('G'+(r0+1))||a.profile.status||'',['','Training','Injured','Hardly trains','Resting'])}</label><label>Train from${athField('ATHLETES!I'+(r0+5),V('I'+(r0+5)),['','Train from: Goal','Train from: PB','Train from: Season best'])}</label></div>
  <h4>PBs and targets</h4><div class="tbl"><table><thead><tr><th>Event</th><th>PB</th><th>Target</th></tr></thead><tbody>${pb}</tbody></table></div>
  <h4>Their limits</h4><div class="flds">${lim}</div>
  <h4>Meets</h4><div class="tbl"><table><thead><tr><th>Meet</th><th>Type override</th></tr></thead><tbody>${mt.join('')}</tbody></table></div>
@@ -1563,7 +1564,8 @@ function onAthInput(e){const t=e.target;if(!t.dataset||!t.dataset.aref)return;if
 
 // ---------- readiness check and tests log ----------
 const RQ=[['sleep','Sleep','1 = very poor, 5 = great'],['legs','Legs','1 = very sore, 5 = fresh'],['energy','Energy','1 = flat, 5 = full of energy'],['mood','Mood','1 = low, 5 = great']];
-const TEV=['30m from a 3-point start','30m fly','60m','50m','80m','100m','150m','200m','300m','400m','600m','800m','Other'];
+const TEV=['10m','20m','30m from blocks','30m from a 3-point start','30m fly','50m','60m','80m','100m','150m','200m','200m broken','250m','250m broken','300m','300m broken','350m','350m broken','400m','600m','800m','Standing long jump','Standing triple jump','Overhead med ball throw','Other'];
+const TFLD=e=>/jump|throw/i.test(e||'');const tBetter=(e,x,y)=>TFLD(e)?x>y:x<y;
 function rScore(r){const v=RQ.map(q=>+r[q[0]]||0).filter(Boolean);if(!v.length)return null;return Math.round(v.reduce((a,b)=>a+b,0)/v.length/5*100)}
 function rLevel(r){const sc=rScore(r);if(sc==null)return ['','#8f9bb0'];if(r.pain==='Yes'||sc<55)return ['Low','#d64545'];if(sc<75)return ['OK','#d99b00'];return ['Good','#009e60']}
 function readyOf(id,date){return readyList.find(r=>r.athlete===id&&r.date===date)}
@@ -1578,13 +1580,13 @@ function readinessHTML(a){
  <div class="act"><button type="submit">Save</button><span class="msg" id="rdMsg">${r.date?`Saved today: ${rScore(r)}% · ${rLevel(r)[0]}`:''}</span></div></form>`;
 }
 function testsHTML(a){
- const L=testList.filter(t=>t.athlete===a.id),best={};L.forEach(t=>{const x=+t.time;if(x>0&&(!best[t.event]||x<best[t.event]))best[t.event]=x});
+ const L=testList.filter(t=>t.athlete===a.id),best={};L.forEach(t=>{const x=+t.time;if(x>0&&(!best[t.event]||tBetter(t.event,x,best[t.event])))best[t.event]=x});
  const k=athBlock(a);
  const rows=L.map(t=>{const pbi=ATH_PB.indexOf(t.event),isBest=+t.time===best[t.event];
   return `<tr><td>${esc(fmtD(t.date,{day:'numeric',month:'short',year:'2-digit'}))}</td><td>${esc(t.event)}</td><td><b>${esc(t.time)}</b>${isBest?' <span class="chip Peak" style="padding:0 6px">best</span>':''}</td><td>${esc(t.timing||'')}</td><td>${esc(t.note||'')}</td><td>${pbi>=0&&k>=0&&athIn?`<button type="button" class="back" data-pb="${pbi}" data-t="${esc(t.time)}" style="margin:0">Use as PB</button>`:''} <button type="button" class="back" data-del="${esc(t.id)}" style="margin:0">Delete</button></td></tr>`}).join('');
  return `<h3>Tests and times</h3>
  <form class="jr" id="tsf" autocomplete="off"><div class="rgrid"><label>Date<input type="date" id="ts_date" value="${esc(todayISO())}"></label><label>Event<select id="ts_ev">${TEV.map(e=>`<option>${e}</option>`).join('')}</select></label>
- <label>Time (seconds)<input id="ts_time" inputmode="decimal" placeholder="e.g. 11.42"></label><label>Timing<select id="ts_tm"><option>Hand</option><option>Electronic</option></select></label><label>Note<input id="ts_note" placeholder="Race, test, wind…"></label></div>
+ <label>Time (s) or distance (m)<input id="ts_time" inputmode="decimal" placeholder="e.g. 11.42"></label><label>Timing<select id="ts_tm"><option>Hand</option><option>Electronic</option><option>Timing gates</option></select></label><label>Note<input id="ts_note" placeholder="Race, test, wind…"></label></div>
  <div class="act"><button type="submit">Add</button><span class="msg" id="tsMsg"></span></div></form>
  ${L.length?`<div class="tbl"><table><thead><tr><th>Date</th><th>Event</th><th>Time</th><th>Timing</th><th>Note</th><th></th></tr></thead><tbody id="tsb">${rows}</tbody></table></div>`:'<p class="lead">No times logged yet.</p>'}`;
 }
@@ -1697,7 +1699,7 @@ function showGroup(){if(!stageData)getStages().catch(()=>{});showSheet('GROUP',$
 // ===== TESTS (squad) =====
 const TESTWK=[['Monday','30m from a 3-point start + 200m','30m hand timed from the first movement - 2 tries. Then one 200m flat out.'],['Wednesday','30m fly + 300m','Build up over 20-30m, then time the 30m between two cones flat out - 1-2 tries. Then one 300m.'],['Friday','150m time trial','ONE 150m flat out, hand timed from the first movement - nothing hard after it.']];
 function showTests(){const V=$('v-tests');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Tests</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
- const evs=TEV.filter(e=>e!=='Other');const best={};testList.forEach(t=>{const x=+t.time;if(!(x>0))return;const k=t.athlete+'|'+t.event;if(!best[k]||x<best[k].t)best[k]={t:x,d:t.date}});
+ const evs=TEV.filter(e=>e!=='Other');const best={};testList.forEach(t=>{const x=+t.time;if(!(x>0))return;const k=t.athlete+'|'+t.event;if(!best[k]||tBetter(t.event,x,best[k].t))best[k]={t:x,d:t.date}});
  const used=evs.filter(e=>athletes.some(a=>best[a.id+'|'+e]));
  const cards=athletes.map(a=>{const its=evs.map(e=>[e,best[a.id+'|'+e]]).filter(x=>x[1]);return `<div class="tcard"><h4>${esc(a.profile.name)}<small>${esc(a.profile.group.split('  ')[0])}</small></h4>${its.length?`<div class="tres">${its.map(([e,b])=>`<span><small>${esc(e)}</small><b>${b.t.toFixed(2)}</b><em>${esc(fmtD(b.d,{day:'numeric',month:'short'}))}</em></span>`).join('')}</div>`:'<p class="lead" style="margin:8px 12px">No tests yet.</p>'}</div>`}).join('');
  const recent=testList.slice(0,12);
@@ -1705,8 +1707,8 @@ function showTests(){const V=$('v-tests');if(!athletes.length){V.innerHTML='<sec
  <h3 class="sh" style="--c:#C55A11">Test week</h3><div class="adays">${TESTWK.map(([d,t,h])=>`<div class="aday" style="--sd:#C55A11"><h4>${d}</h4><ul><li style="--ec:#C55A11"><b>${esc(t)}</b><span>${esc(h)}</span></li></ul></div>`).join('')}</div>
  <h3 class="sh" style="--c:#2E75B6">Add a result</h3>
  <form class="flds" id="tqf" autocomplete="off"><label>Athlete<select id="tq_a">${athletes.map(a=>`<option value="${esc(a.id)}">${esc(a.profile.name)}</option>`).join('')}</select></label>
- <label>Test<select id="tq_e">${TEV.map(e=>`<option>${esc(e)}</option>`).join('')}</select></label><label>Time (seconds)<input id="tq_t" inputmode="decimal" placeholder="e.g. 4.12"></label>
- <label>Date<input type="date" id="tq_d" value="${todayISO()}"></label><label>Timing<select id="tq_m"><option>Hand</option><option>Electronic</option></select></label>
+ <label>Test<select id="tq_e">${TEV.map(e=>`<option>${esc(e)}</option>`).join('')}</select></label><label>Time (s) or distance (m)<input id="tq_t" inputmode="decimal" placeholder="e.g. 4.12"></label>
+ <label>Date<input type="date" id="tq_d" value="${todayISO()}"></label><label>Timing<select id="tq_m"><option>Hand</option><option>Electronic</option><option>Timing gates</option></select></label>
  <div class="act"><button type="submit">Add</button><span class="msg" id="tqMsg"></span></div></form>
  <h3 class="sh" style="--c:#548235">Results at a glance<small>best of each test · ${used.length} tests used</small></h3><div class="tcards">${cards}</div>
  ${recent.length?`<h3 class="sh" style="--c:#7030A0">Latest results</h3><div class="ml">${recent.map(t=>`<div class="mi" style="--mc:#7030A0"><div class="md"><b>${esc(fmtD(t.date,{day:'numeric'}))}</b><small>${esc(fmtD(t.date,{month:'short'}))}</small></div><div class="mn"><b>${esc(t.name||'')} · ${esc(t.event)}: ${esc(t.time)} s</b><small>${esc(t.timing||'')}${t.note?' · '+esc(t.note):''}</small></div></div>`).join('')}</div>`:''}
@@ -2226,22 +2228,22 @@ let progEv=null;
 function progHTML(a){const L=testList.filter(t=>t.athlete===a.id&&+t.time>0);const evs=TEV.filter(e=>L.some(t=>t.event===e));
  if(!evs.length)return `<h3 class="sh" style="--c:#009e60">Progress<small>is ${esc(a.profile.name.split(' ')[0])} getting faster?</small></h3><div class="gcard pcard"><p class="lead" style="margin:6px 4px">No test times yet. Time a run with the stopwatch or add a time below, and the progress graph appears here.</p><button type="button" class="tbtn" data-swa="${esc(a.id)}">${icoP(SWI,18)} Open stopwatch</button></div>`;
  if(!evs.includes(progEv))progEv=evs.includes(a.profile.event)?a.profile.event:evs.sort((x,y)=>L.filter(t=>t.event===y).length-L.filter(t=>t.event===x).length)[0];
- return `<h3 class="sh" style="--c:#009e60">Progress<small>is ${esc(a.profile.name.split(' ')[0])} getting faster?</small></h3><div class="gcard pcard"><div class="achips" id="pev" style="margin:0 0 8px">${evs.map(e=>`<button type="button" data-e="${esc(e)}" class="${e===progEv?'on':''}">${esc(e)}</button>`).join('')}</div><div id="aprog"></div><p class="ghelp">Higher on the graph = faster. Each dot is a test. ★ = best time. Dashed green line = target.</p></div>`}
+ return `<h3 class="sh" style="--c:#009e60">Progress<small>is ${esc(a.profile.name.split(' ')[0])} getting faster?</small></h3><div class="gcard pcard"><div class="achips" id="pev" style="margin:0 0 8px">${evs.map(e=>`<button type="button" data-e="${esc(e)}" class="${e===progEv?'on':''}">${esc(e)}</button>`).join('')}</div><div id="aprog"></div><p class="ghelp">Higher on the graph = better (faster, or further for jumps and throws). Each dot is a test. ★ = best time. Dashed green line = target.</p></div>`}
 function drawProg(a){const box=$('aprog');if(!box)return;const L=testList.filter(t=>t.athlete===a.id&&t.event===progEv&&+t.time>0).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);if(!L.length){box.innerHTML='';return}
  const pr=(a.pbs||[]).find(r=>String(r[0]).replace(/\s/g,'').toLowerCase()===progEv.replace(/\s/g,'').toLowerCase());const tg=pr?num(pr[3]):0;
- const ts=L.map(t=>+t.time),best=Math.min(...ts),bi=ts.indexOf(best),first=ts[0];
- const lo=Math.min(best,tg||best),hi=Math.max(...ts),pad=Math.max(.05,(hi-lo)*.15),y0=lo-pad,y1=hi+pad;
+ const fld=TFLD(progEv),ts=L.map(t=>+t.time),best=fld?Math.max(...ts):Math.min(...ts),bi=ts.indexOf(best),first=ts[0];
+ const lo=Math.min(...ts,tg||Infinity),hi=Math.max(...ts,tg||0),pad=Math.max(.05,(hi-lo)*.15),y0=lo-pad,y1=hi+pad;
  const wd=Math.max(300,box.clientWidth||320),H=220,Lm=46,R=16,T=18,B=30,pw=wd-Lm-R,ph=H-T-B;
  const d0=new Date(L[0].date+'T12:00:00').getTime(),d1=new Date(L[L.length-1].date+'T12:00:00').getTime(),span=Math.max(1,d1-d0);
- const X=t=>L.length===1?Lm+pw/2:Lm+(new Date(t.date+'T12:00:00').getTime()-d0)/span*pw,Y=v=>T+(v-y0)/(y1-y0)*ph;
+ const X=t=>L.length===1?Lm+pw/2:Lm+(new Date(t.date+'T12:00:00').getTime()-d0)/span*pw,Y=v=>fld?T+(y1-v)/(y1-y0)*ph:T+(v-y0)/(y1-y0)*ph;
  let s=`<svg width="${wd}" height="${H}" role="img" aria-label="${esc(progEv)} times over the season">`;
  for(let g=0;g<=4;g++){const v=y0+(y1-y0)*g/4;s+=`<line x1="${Lm}" x2="${Lm+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#E5E5E5"/><text x="${Lm-6}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(2)}</text>`}
  if(tg){s+=`<line x1="${Lm}" x2="${Lm+pw}" y1="${Y(tg)}" y2="${Y(tg)}" stroke="#009e60" stroke-width="2" stroke-dasharray="6 5"/><text x="${Lm+pw}" y="${Y(tg)-5}" text-anchor="end" style="fill:#009e60;font-weight:700">Target ${tg.toFixed(2)}</text>`}
  s+=`<polyline fill="none" stroke="#1F3A93" stroke-width="3" stroke-linejoin="round" points="${L.map(t=>X(t).toFixed(1)+','+Y(+t.time).toFixed(1)).join(' ')}"/>`;
  L.forEach((t,i)=>{s+=i===bi?agMark('star',X(t),Y(+t.time),15,'#fcd116',1).replace(/stroke="[^"]*"/,'stroke="#7a5b00"'):`<circle cx="${X(t)}" cy="${Y(+t.time)}" r="5" fill="#1F3A93" stroke="#fff" stroke-width="2"><title>${esc(t.date)} · ${esc(t.time)}</title></circle>`});
  [0,L.length-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i=>{const t=L[i];s+=`<text x="${X(t)}" y="${H-8}" text-anchor="${L.length===1?'middle':i?'end':'start'}">${esc(fmtD(t.date,{day:'numeric',month:'short'}))}</text>`});
- const diff=first-best;
- box.innerHTML=s+'</svg>'+`<div class="psum"><span><small>Best</small><b>${best.toFixed(2)}</b><em>${esc(fmtD(L[bi].date,{day:'numeric',month:'short'}))}</em></span><span><small>Tests</small><b>${L.length}</b></span>${L.length>1?`<span style="--c:${diff>0?'#009e60':'#8f9bb0'}"><small>Since first test</small><b>${diff>0?'−'+diff.toFixed(2)+' s':'no change yet'}</b></span>`:''}${tg?`<span style="--c:${best<=tg?'#009e60':'#C55A11'}"><small>To target</small><b>${best<=tg?'Reached ✓':(best-tg).toFixed(2)+' s'}</b></span>`:''}</div>`;
+ const diff=fld?best-first:first-best,unit=fld?' m':' s';
+ box.innerHTML=s+'</svg>'+`<div class="psum"><span><small>Best</small><b>${best.toFixed(2)}</b><em>${esc(fmtD(L[bi].date,{day:'numeric',month:'short'}))}</em></span><span><small>Tests</small><b>${L.length}</b></span>${L.length>1?`<span style="--c:${diff>0?'#009e60':'#8f9bb0'}"><small>Since first test</small><b>${diff>0?(fld?'+':'−')+diff.toFixed(2)+unit:'no change yet'}</b></span>`:''}${tg?`<span style="--c:${(fld?best>=tg:best<=tg)?'#009e60':'#C55A11'}"><small>To target</small><b>${(fld?best>=tg:best<=tg)?'Reached ✓':Math.abs(best-tg).toFixed(2)+unit}</b></span>`:''}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('#pev button');if(b&&athSel){progEv=b.dataset.e;document.querySelectorAll('#pev button').forEach(x=>x.classList.toggle('on',x===b));drawProg(athSel)}const s=e.target.closest('[data-swa]');if(s)openSW(s.dataset.swa)});
 
@@ -2275,7 +2277,7 @@ function swDraw(){const o=$('swo'),ms=swNow(),stopped=!sw.on&&ms>0,canSave=coach
  <div class="swt" id="swT" aria-live="off">${swFmt(ms)}</div>
  <div class="swb"><button type="button" id="swGo" class="${sw.on?'stop':'go'}">${sw.on?'Stop':ms>0?'Go on':'Start'}</button><button type="button" id="swLap" ${sw.on?'':'disabled'}>Split</button><button type="button" id="swRe" ${ms>0&&!sw.on?'':'disabled'}>Reset</button></div>
  ${sw.laps.length?`<ol class="swl">${sw.laps.map((l,i)=>`<li><span>Split ${i+1}</span><b>${swFmt(l-(sw.laps[i-1]||0))}</b><small>${swFmt(l)}</small></li>`).join('')}</ol>`:''}
- ${stopped?(canSave?`<form class="swsave" id="swF"><h4>Save this time to Tests</h4><label>Athlete<select id="swA">${athletes.map(a=>`<option value="${esc(a.id)}" ${a.id===sw.ath?'selected':''}>${esc(a.profile.name)}</option>`).join('')}</select></label><label>Test<select id="swE">${TEV.map(e=>`<option>${esc(e)}</option>`).join('')}</select></label><button type="submit" class="tbtn wide">Save ${swFmt(ms)}</button><span class="msg" id="swMsg"></span></form>`:`<p class="tnote">Hand timing. To save times, use the coach’s app.</p>`):`<p class="tnote">Hand timing. Tap Start on the gun or the first movement.</p>`}
+ ${stopped?(canSave?`<form class="swsave" id="swF"><h4>Save this time to Tests</h4><label>Athlete<select id="swA">${athletes.map(a=>`<option value="${esc(a.id)}" ${a.id===sw.ath?'selected':''}>${esc(a.profile.name)}</option>`).join('')}</select></label><label>Test<select id="swE">${TEV.filter(e=>!TFLD(e)&&e!=='Other').map(e=>`<option>${esc(e)}</option>`).join('')}</select></label><button type="submit" class="tbtn wide">Save ${swFmt(ms)}</button><span class="msg" id="swMsg"></span></form>`:`<p class="tnote">Hand timing. To save times, use the coach’s app.</p>`):`<p class="tnote">Hand timing. Tap Start on the gun or the first movement.</p>`}
  </div>`;
  $('swX').onclick=()=>{o.hidden=true;document.body.style.overflow=''};
  $('swGo').onclick=()=>{if(sw.on){sw.acc+=performance.now()-sw.t0;sw.on=false;cancelAnimationFrame(sw.raf)}else{sw.t0=performance.now();sw.on=true}swDraw();if(sw.on)swTick()};
