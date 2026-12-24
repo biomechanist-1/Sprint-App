@@ -1237,7 +1237,7 @@ function showWeek(){
  const k=stIdx(w),cap=t=>esc(t.trim().toLowerCase().replace(/^./,c=>c.toUpperCase()));
  document.querySelector('.week').style.setProperty('--stg',STG[k].d);
  const chips=[];if(data.s[w[2]])chips.push(`<span style="background:${PHC[phName(w)]||'#0070C0'}">${cap(data.s[w[2]])}</span>`);if(data.s[w[3]])chips.push(`<span style="background:rgba(255,255,255,.22)">${cap(data.s[w[3]])}</span>`);if(data.s[w[4]])chips.push(`<span style="background:${STG[k].l};color:#1d2433">${cap(data.s[w[4]])}</span>`);
- p.slice(1).forEach(t=>chips.push(`<span class="hot">${esc(t)}</span>`));{const P=st.plan,bi=st.week%P;if(P>=16&&bi>=P-3)chips.unshift(`<span style="background:#00897B">Natural deload · end of block ${Math.floor(st.week/P)+1}</span>`)}
+ p.slice(1).forEach(t=>chips.push(`<span class="hot">${esc(t)}</span>`));{const P=st.plan,bi=st.week%P;if(natW(P,bi))chips.unshift(`<span style="background:#00897B">Natural deload · end of block ${Math.floor(st.week/P)+1}</span>`)}
  $('wkChips').innerHTML=chips.join('');
  $('wkKm').textContent=(+w[6]).toFixed(2);$('wkPlan').textContent=(+w[7]).toFixed(2);
  if(st.day<0||st.day>6)st.day=todayIdx(W)===st.week?(new Date().getDay()+6)%7:0;
@@ -1911,9 +1911,10 @@ function seSwap(a,w){if(!w||!w.start||!w.rows)return w;const s7=isoAdd(w.start,7
  const i1=w.rows.findIndex(r=>r[0]==='Special endurance 1'),i2=w.rows.findIndex(r=>r[0]==='Special endurance 2');if(i1<0||i2<0)return w;
  const r1=w.rows[i1],r2=w.rows[i2],d2=[2,3,4,5,6].find(c=>r2[c]);if(!d2||d2===2||!r1[2]||r1[d2])return w;
  const n1=r1.slice(),n2=r2.slice();n2[2]=r2[d2];n2[d2]='';n1[d2]=r1[2];n1[2]='';const rows=w.rows.slice();rows[i1]=n1;rows[i2]=n2;return {...w,rows,seSwapped:true}}
+function natW(P,bi){return P>=16&&bi>=P-3}
 function noteTxt(a,w){let t=String(w.note||'');if(!w.start)return t;
  if(/The week before a main meet/i.test(t)){const s7=isoAdd(w.start,7),e7=isoAdd(w.start,13);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=s7&&m[2]<=e7))t=t.replace(/The week before a main meet/i,'The week before a peak meet')}
- {let P=0;try{P=athPlanLen(a)}catch(e){}const wn=+w.w||0;if(P>=16&&wn&&((wn-1)%P)>=P-3){const lab='Natural deload · end of block '+(Math.floor((wn-1)/P)+1);if(/^\s*Normal week/i.test(t))t=t.replace(/^\s*Normal week/i,lab);else if(/^\s*Lighter week/i.test(t))t=t.replace(/^\s*Lighter week/i,lab+' · lighter')}}
+ {let P=0;try{P=athPlanLen(a)}catch(e){}const wn=+w.w||0;if(P&&wn&&natW(P,(wn-1)%P)){const lab='Natural deload · end of block '+(Math.floor((wn-1)/P)+1);if(/^\s*Normal week/i.test(t))t=t.replace(/^\s*Normal week/i,lab);else if(/^\s*Lighter week/i.test(t))t=t.replace(/^\s*Lighter week/i,lab+' · lighter')}}
  if(/Main meet week/i.test(t)){const e0=isoAdd(w.start,6);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=w.start&&m[2]<=e0))t=t.replace(/Main meet week/i,'Peak meet week')}
  if(/^\s*Normal week/i.test(t)&&(w.rows||[]).some(r=>r.slice(2).some(c=>/^TEST:/i.test(String(c||'')))))t=t.replace(/^\s*Normal week/i,'Test week (see Tests)');return t}
 function totTxt(a,w){let t=String(w.total||'').replace('Week total: ','');if(/with races/i.test(t)&&w.start){const e=isoAdd(w.start,6);const has=(a.meets||[]).some(m=>m[2]&&m[2]>=w.start&&m[2]<=e)||(a.profile.peakDate&&a.profile.peakDate>=w.start&&a.profile.peakDate<=e);if(!has)t=t.replace(/\s*\(with races\)/i,'')}return t}
@@ -2290,10 +2291,12 @@ async function showMeets(){const V=$('v-meets');
  const cnt=k=>all.filter(x=>mtInAge(x.e,mtAge)&&(k==='all'||(k==='plan'?x.e.type:x.e.type===k))).length;
  const nx=all.find(x=>x.e.type&&x.m.from>=T&&mtInAge(x.e,mtAge));
  const TB=[['','None','#9aa4b2'],['Development','Development','#2E75B6'],['Main','Main','#C55A11'],['Peak','Peak','#7030A0']];
+ const natR=[];if(data&&st.plan){const ag=mtAge!=='all'?mtAge:st.age,WW=(data.a&&data.a[ag])||[];WW.forEach((w,i)=>{if(natW(st.plan,i%st.plan)){const s0=startOf(w);if(s0){const a0=ymd(s0);natR.push([a0,isoAdd(a0,6)])}}})}
+ const isNat=d=>natR.some(([a,b])=>d>=a&&d<=b);
  let last='',html='';
  for(const {m,e,add} of list){const mon=fmtD(m.from,{month:'long',year:'numeric'});if(mon!==last){html+=`<div class="mmon">${esc(mon)}</div>`;last=mon}
   const k=m.from+'|'+m.name,ch=!!(chg.meets[k]),open=mtOpen===k&&!add,mc=MTC[e.type]||'#9aa4b2',ages=e.ageFrom||e.ageTo?`${e.ageFrom||'U7'} – ${e.ageTo||'Senior'}`:'All ages';
-  html+=`<div class="mtc ${m.from<T?'past':''} ${open?'open':''}" style="--mc:${mc}"><button type="button" class="mth" data-mt="${esc(k)}" ${add?'disabled':''}><span class="md"><b>${esc(fmtD(m.from,{day:'numeric'}))}</b><small>${esc(fmtD(m.from,{month:'short'}))}</small></span><span class="mn"><b>${e.type==='Peak'?'★ ':e.type==='Main'?'▲ ':e.type==='Development'?'◆ ':''}${esc(m.name)}</b><small>${esc(m.venue||'')}</small><span class="mtags"><i style="background:${mc}">${esc(e.type||'Not in the plan')}</i><i class="ag">${esc(ages)}</i>${ch?'<i class="cg">changed</i>':''}${add?'<i class="ag">added</i>':''}</span></span>${add?'':`<span class="mte">${open?'Close':'Change'}</span>`}</button>
+  html+=`<div class="mtc ${m.from<T?'past':''} ${open?'open':''}" style="--mc:${mc}"><button type="button" class="mth" data-mt="${esc(k)}" ${add?'disabled':''}><span class="md"><b>${esc(fmtD(m.from,{day:'numeric'}))}</b><small>${esc(fmtD(m.from,{month:'short'}))}</small></span><span class="mn"><b>${e.type==='Peak'?'★ ':e.type==='Main'?'▲ ':e.type==='Development'?'◆ ':''}${esc(m.name)}</b><small>${esc(m.venue||'')}</small><span class="mtags"><i style="background:${mc}">${esc(e.type||'Not in the plan')}</i><i class="ag">${esc(ages)}</i>${e.type&&isNat(m.from)?'<i style="background:#00897B">Natural deload · end of block</i>':''}${ch?'<i class="cg">changed</i>':''}${add?'<i class="ag">added</i>':''}</span></span>${add?'':`<span class="mte">${open?'Close':'Change'}</span>`}</button>
   ${open?`<div class="mted"><div class="mtl">Type of meet</div><div class="mtt">${TB.map(([v,t,c])=>`<button type="button" data-mk2="${esc(k)}" data-mv="${v}" class="${e.type===v?'on':''}" style="--c:${c}">${t}</button>`).join('')}</div>
    <div class="mtl">Which age groups run it?</div><div class="mta"><label>From<select data-mk3="${esc(k)}" data-mf="ageFrom">${['',...AGES].map(a=>`<option value="${a}"${a===e.ageFrom?' selected':''}>${a||'All (U7)'}</option>`).join('')}</select></label><label>To<select data-mk3="${esc(k)}" data-mf="ageTo">${['',...AGES].map(a=>`<option value="${a}"${a===e.ageTo?' selected':''}>${a||'All (Senior)'}</option>`).join('')}</select></label></div>
    <p class="tnote">The plan for each group in these ages trains around this meet: Peak = top form, Main = sharpen and taper, Development = train through it.</p></div>`:''}</div>`}
@@ -2302,7 +2305,7 @@ async function showMeets(){const V=$('v-meets');
  ${nx?`<div class="nexth" style="background:linear-gradient(135deg,${MTC[nx.e.type]||'#2F5496'},#2F5496)"><small>Next meet in the plan${mtAge!=='all'?' for '+esc(mtAge):''}</small><b>${esc(nx.m.name)}</b><span>${esc(fmtD(nx.m.from,{weekday:'long',day:'numeric',month:'long'}))}${nx.m.venue?' · '+esc(nx.m.venue):''}</span></div>`:''}
  <div class="mtl" style="margin-top:12px">Show meets for</div><div class="segs agsel">${['all',...AGES].map(a=>`<button type="button" data-mage="${a}" class="${mtAge===a?'on':''}" style="${a!=='all'?`--ac:${AGEC[a]}`:''}">${a==='all'?'All groups':a}</button>`).join('')}</div>
  <div class="filter" id="mf" style="margin-top:8px">${[['all','All meets'],['plan','In the plan'],['Peak','★ Peak'],['Main','▲ Main'],['Development','◆ Development']].map(([k,t])=>`<button data-f="${k}" class="${meetFilter===k?'on':''}">${t} (${cnt(k)})</button>`).join('')}</div>
- <div class="mtlist">${html||'<p class="lead">No meets here.</p>'}</div>
+ ${natR.length?`<p class="tnote" style="margin:8px 0 0"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#00897B"></i> <b>Natural deload</b> = the meet falls at the end of a block of the ${st.plan}-week plan (${esc(mtAge!=='all'?mtAge:st.age)}). It gets only the natural deload, whatever its type.</p>`:''}<div class="mtlist">${html||'<p class="lead">No meets here.</p>'}</div>
  <p class="tnote" style="margin-top:12px">To add a new meet: <a href="#settings">Settings</a> → 7. Meets → Add a meet.</p>
  </div></section>
  ${nC?`<div class="mtbar"><span>${nC} meet${nC===1?'':'s'} changed</span>${coach?'<button type="button" id="mtKeep">Keep in the app</button>':''}<button type="button" class="ghost" id="mtUndo">Undo</button></div>`:''}`;
