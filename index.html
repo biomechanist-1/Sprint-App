@@ -2163,10 +2163,11 @@ function showToday(){const V=$('v-today');if(!V)return;
  const greet=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
  const G=todayGroup(),W=G.W,ti=G.ti,w=G.w;
  const k=w?stIdx(w):1,S=STG[k];
- const M=(meetsData||[]).filter(m=>m.type&&m.from>=T).sort((x,y)=>x.from<y.from?-1:1);
+ const ai=AGES.indexOf(st.age),inAge=m=>{const f=AGES.indexOf(m.ageFrom),t=AGES.indexOf(m.ageTo);return (f<0||ai>=f)&&(t<0||ai<=t)};
+ const M=(meetsData||[]).filter(m=>m.type&&m.from>=T&&inAge(m)).sort((x,y)=>x.from<y.from?-1:1);
  const pk=M.find(m=>m.type==='Peak'),nx=M[0];
  // countdown
- let cdH='';if(pk){const n=daysTo(pk.from),wk=Math.floor(n/7),dy=n%7;cdH=`<div class="tcd" style="--mc:${MTC.Peak}"><div class="tcd-n"><b>${wk}</b><small>week${wk===1?'':'s'}</small>${dy?`<b>${dy}</b><small>day${dy===1?'':'s'}</small>`:''}</div><div class="tcd-t"><small>Until the peak meet</small><b>★ ${esc(pk.name)}</b><span>${esc(fmtD(pk.from,{weekday:'long',day:'numeric',month:'long'}))}${pk.venue?' · '+esc(pk.venue):''}</span></div></div>`}
+ let cdH='';if(pk){const n=daysTo(pk.from),wk=Math.floor(n/7),dy=n%7;cdH=`<div class="tcd" style="--mc:${MTC.Peak}"><div class="tcd-n"><b>${wk}</b><small>week${wk===1?'':'s'}</small>${dy?`<b>${dy}</b><small>day${dy===1?'':'s'}</small>`:''}</div><div class="tcd-t"><small>Until the ${esc(st.age)} peak meet</small><b>★ ${esc(pk.name)}</b><span>${esc(fmtD(pk.from,{weekday:'long',day:'numeric',month:'long'}))}${pk.venue?' · '+esc(pk.venue):''}</span></div></div>`}
  if(nx&&nx!==pk){const n=daysTo(nx.from);cdH+=`<div class="tnext" style="--mc:${MTC[nx.type]||'#2F5496'}"><span class="dot"></span><div><small>Next meet · ${esc(nx.type)}</small><b>${esc(nx.name)}</b></div><em>${n===0?'Today':'in '+esc(untilTxt(n))}</em></div>`}
  // where we are in the plan
  const pct=ti>=0?Math.round((ti+1)/W.length*100):0;
