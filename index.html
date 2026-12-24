@@ -1597,7 +1597,7 @@ function athEditHTML(a){
  const mt=[];for(let i=0;i<15;i++){const r=r0+39+i;mt.push(`<tr><td>${athField('ATHLETES!B'+r,V('B'+r),names)}</td><td>${athField('ATHLETES!E'+r,V('E'+r),ov)}</td></tr>`)}
  return `<details class="aedit" id="aedit"${Object.keys(effChg().cells).some(r=>r.startsWith('ATHLETES!'))?' open':''}><summary>Plan for this athlete · peak, plan, type, days, PBs, limits, meets</summary>
  <p class="lead">Change their meets, plan, PBs or limits. The week above works itself out with your workbook\u2019s formulas. Changed boxes turn gold; tap Keep to keep them in the app (green boxes).</p>
- <div class="flds"><label>Peak meet${athField('ATHLETES!D'+(r0+23),V('D'+(r0+23)),names)}</label><label>Plan${athField('ATHLETES!C'+(r0+24),V('C'+(r0+24)),plans)}</label><label>Plan type (blank = default)${athField('ATHLETES!F'+(r0+24),V('F'+(r0+24)),types)}</label><label>Days (3 or 5, blank = plan)${athField('ATHLETES!C'+(r0+57),V('C'+(r0+57)),['','3','5'])}</label><label>Main event${athField('ATHLETES!C'+(r0+4),V('C'+(r0+4)),['','50m','80m','100m','150m','200m','300m','400m','800m'])}</label><label>Status${athField('ATHLETES!G'+(r0+1),V('G'+(r0+1))||a.profile.status||'',['','Training','Injured','Hardly trains','Resting'])}</label><label>Train from${athField('ATHLETES!I'+(r0+5),V('I'+(r0+5)),['','Train from: Goal','Train from: PB','Train from: Season best'])}</label></div>
+ <div class="flds"><label>Peak meet${athField('ATHLETES!D'+(r0+23),V('D'+(r0+23)),names)}</label><label>Plan${athField('ATHLETES!C'+(r0+24),V('C'+(r0+24)),plans)}</label><label>Plan type (blank = the type set for this plan length in Settings)${athField('ATHLETES!F'+(r0+24),V('F'+(r0+24)),types)}</label><label>Days (3 or 5, blank = plan)${athField('ATHLETES!C'+(r0+57),V('C'+(r0+57)),['','3','5'])}</label><label>Main event${athField('ATHLETES!C'+(r0+4),V('C'+(r0+4)),['','50m','80m','100m','150m','200m','300m','400m','800m'])}</label><label>Status${athField('ATHLETES!G'+(r0+1),V('G'+(r0+1))||a.profile.status||'',['','Training','Injured','Hardly trains','Resting'])}</label><label>Train from${athField('ATHLETES!I'+(r0+5),V('I'+(r0+5)),['','Train from: Goal','Train from: PB','Train from: Season best'])}</label></div>
  <h4>PBs and targets</h4><div class="tbl"><table><thead><tr><th>Event</th><th>PB</th><th>Target</th></tr></thead><tbody>${pb}</tbody></table></div>
  <h4>Their limits</h4><div class="flds">${lim}</div>
  <h4>Meets</h4><div class="tbl"><table><thead><tr><th>Meet</th><th>Type override</th></tr></thead><tbody>${mt.join('')}</tbody></table></div>
@@ -1744,7 +1744,7 @@ function groupRows(res){const out=[];for(let r=53;r<=100;r++){const w=res.v['EH'
  out.push([Math.round(n('EI')),n('EJ'),n('EK'),n('EL'),n('EM'),n('EN'),ok('EP')?3:ok('EO')?2:ok('EQ')?1:0])}return out}
 function showGroup(){if(!stageData)getStages().catch(()=>{});showSheet('GROUP',$('v-group'),`<h2>Group</h2><p class="lead">Your GROUP page: pick the age group, plan, week, peak meet, start date, group times and type. The meets, the season graph and this week follow. Pick an athlete in section 3 to see their graph.</p>`,
  {at:2,html:`<div class="gcard agc"><div id="ggraph" class="agraph"></div><div class="gkey">${agKeyHTML()}</div><div class="gkey">${STG.slice(1).map(x=>`<span><i class="sw" style="background:${x.d}"></i>${esc(x.n)}</span>`).join('')}</div></div>`,
-  draw:res=>{const G=groupRows(res);const nm=res.v.C22;const a=athletes.find(x=>x.profile.name===nm);const items=a&&stageData?athItems(a):G.map(()=>({k:1}));
+  draw:res=>{const G0=groupRows(res);const nm=res.v.C22;const a=athletes.find(x=>x.profile.name===nm);const G=a?G0.map((x,i)=>{const w=a.weeks[i];const t=w?wkM(w.total):0;return [t||x[0],...x.slice(1)]}):G0;const items=a&&stageData?athItems(a):G.map(()=>({k:1}));
    const sel=G.length?Math.min(G.length-1,Math.max(0,(+String(res.v.H6||'').replace(/^Week\s*(\d+).*/,'$1')||1)-1)):0;
    drawLoadGraph($('ggraph'),G,{items,sel,now:sel,label:'Season graph'})}})}
 // ===== TESTS (squad) =====
@@ -1777,7 +1777,7 @@ function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML
   const nm=a.meets.filter(m=>m[2]&&m[2]>=T).sort((x,y)=>x[2]<y[2]?-1:1)[0];
   const parts=String(w.note||'').split('|').map(x=>x.trim()).filter(Boolean);
   return `<div class="ckc" style="--sd:${S2.d};--sl:${S2.l}"><div class="ckh"><span class="av">${esc(initials(p.name))}</span><div><b>${esc(p.name)}</b><small>${esc(p.group.split('  ')[0])} · week ${ni+1} of ${a.weeks.length}${it&&it.st?' · '+esc(capW(it.st)):''}</small></div></div>
-  <dl><dt>Readiness</dt><dd style="color:${dc}">${r?esc(sc):'–'}</dd><dt>Decision</dt><dd style="color:${dc}">${esc(dec)}</dd><dt>This week</dt><dd>${esc(parts[0]||'')}</dd><dt>Advice</dt><dd>${esc(parts.slice(1).join(' · ')||'Follow the plan')}</dd>${nm?`<dt>Next meet</dt><dd>${esc(nm[0])} · ${esc(fmtD(nm[2],{day:'numeric',month:'short'}))}</dd>`:''}<dt>Total</dt><dd>${esc(String(w.total||'').replace('Week total: ',''))}</dd></dl></div>`}).join('');
+  <dl><dt>Readiness</dt><dd style="color:${dc}">${r?esc(sc):'–'}</dd><dt>Decision</dt><dd style="color:${dc}">${esc(dec)}</dd><dt>This week</dt><dd>${esc(parts[0]||'')}</dd><dt>Advice</dt><dd>${esc(parts.slice(1).join(' · ')||'Follow the plan')}</dd>${nm?`<dt>Next meet</dt><dd>${esc(nm[0])} · ${esc(fmtD(nm[2],{day:'numeric',month:'short'}))}</dd>`:''}<dt>Total</dt><dd>${esc(totTxt(a,w))}</dd></dl></div>`}).join('');
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Check</h2><p class="lead">The squad today: readiness, the decision, this week and the next meet for every athlete. Readiness comes from the 1-minute check on each athlete’s page.</p><div class="ckg">${rows}</div></div></section>`}
 // ===== WEEK =====
 let wkAth=null;
@@ -1800,7 +1800,7 @@ function showLogList(){const V=$('v-log');const E=[...entries.entries()].sort((x
 function athHead(a,w,i,now,cx,CS){const parts=String(w.note||'').split('|').map(x=>x.trim()).filter(Boolean);const ck=String(w.check||'');const showCk=ck&&!/none/i.test(ck);
  return `<div class="awk-h"><b>Week ${i+1} of ${a.weeks.length}${i===now?' · this week':''}</b><small>${esc((w.title.match(/\(([^)]*)\)/)||[])[1]||'')}</small>
  <div class="ahl">${cx&&cx.ph?`<span style="background:${PHC[cx.ph]||'#0070C0'}">${esc(capW(cx.ph))}</span>`:''}${cx&&cx.st?`<span>${esc(capW(cx.st))}</span>`:''}${cx&&cx.meso?`<span style="background:${CS.l};color:#1d2433">${esc(capW(cx.meso))}</span>`:''}</div>
- <div class="ahi">${parts.map(p=>`<span>${esc(p)}</span>`).join('')}<span><b>${esc(String(w.total||'').replace('Week total: ',''))}</b></span>${showCk?`<span class="hot">${esc(ck)}</span>`:''}</div></div>`}
+ <div class="ahi">${parts.map(p=>`<span>${esc(p)}</span>`).join('')}<span><b>${esc(totTxt(a,w))}</b></span>${showCk?`<span class="hot">${esc(ck)}</span>`:''}</div></div>`}
 // ===== settings: colours per age group and plan, one column at a time =====
 const AGEC={U7:'#D81B60',U9:'#8E24AA',U11:'#3949AB',U13:'#0288D1',U15:'#00897B',U17:'#558B2F',U20:'#EF6C00',Senior:'#6D4C41'};
 const PLANC={'9 weeks':'#548235','12 weeks':'#2E75B6','16 weeks':'#C55A11','18 weeks':'#7030A0','24 weeks':'#0070C0'};
@@ -1905,6 +1905,7 @@ function athTotals(w){const R={};w.rows.forEach(r=>R[r[0]]=r[1]);
  const tiles=['Tempo','Accelerations','Flies','Speed endurance','Special endurance 1','Special endurance 2'].filter(k=>R[k]).map(k=>`<div class="tt" style="--ec:${wcol(k)}"><small>${esc(k)}</small><b>${esc(R[k])}</b></div>`).join('');
  const st=R['Strength and jumps'];
  return `<div class="tts">${tiles}</div>${st?`<div class="ttx"><b>Strength and jumps this week</b>${st.split('\n').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:''}`}
+function totTxt(a,w){let t=String(w.total||'').replace('Week total: ','');if(/with races/i.test(t)&&w.start){const e=isoAdd(w.start,6);const has=(a.meets||[]).some(m=>m[2]&&m[2]>=w.start&&m[2]<=e)||(a.profile.peakDate&&a.profile.peakDate>=w.start&&a.profile.peakDate<=e);if(!has)t=t.replace(/\s*\(with races\)/i,'')}return t}
 function athDays(w,isNow){const tIdx=isNow?(new Date().getDay()+6)%7:-1;
  return `<div class="adays">${ADAYS.map((d,i)=>{const items=w.rows.filter(r=>r[i+2]).map(r=>`<li style="--ec:${wcol(r[0])}"><b>${esc(r[0])}</b><span>${esc(r[i+2])}</span></li>`).join('');
   const dt=w.start?fmtD(isoAdd(w.start,i),{day:'numeric',month:'short'}):'';
@@ -2188,7 +2189,7 @@ const recOf=id=>recList.find(r=>r.id===id);
 function mondayOf(iso){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
 const SQ_SLEEP=['Poor','Fair','Good'],SQ_EN=['Low','Normal','High'],SQ_SORE=['None','Mild','High'],SQ_DEC=['Train as planned','Modify','Rest','Hold / assess'];
 function dailyAdvice(p,s,e,so){if(!p&&!s&&!e&&!so)return ['',''];if(p==='Yes')return ['HOLD / assess','#d64545'];if(p!=='No'||!s||!e||!so)return ['INCOMPLETE','#8f9bb0'];if(s==='Poor'||e==='Low'||so==='High')return ['REVIEW','#d99b00'];return ['WARM-UP CHECK','#009e60']}
-function weeklyAdvice(r){const v=['pain','effort','sleep','sore'].map(k=>r[k]);if(v.every(x=>x===''||x==null))return ['',''];if(+r.pain>=1)return ['HOLD / assess','#d64545'];if(v.some(x=>x===''||x==null))return ['INCOMPLETE','#8f9bb0'];if(+r.effort>=9||+r.sleep<=2||+r.sore>=4)return ['REVIEW','#d99b00'];return ['CHECKED','#009e60']}
+function weeklyAdvice(r){const v=['pain','effort','sleep','sore'].map(k=>r[k]);if(v.every(x=>x===''||x==null))return ['',''];if(+r.pain>=3)return ['HOLD / assess','#d64545'];if(v.some(x=>x===''||x==null))return ['INCOMPLETE','#8f9bb0'];if(+r.pain>=1||+r.effort>=9||+r.sleep<=2||+r.sore>=4)return ['REVIEW','#d99b00'];return ['CHECKED','#009e60']}
 const opt=(L,v,blank='–')=>`<option value="">${blank}</option>`+L.map(o=>`<option${String(o)===String(v??'')?' selected':''}>${esc(o)}</option>`).join('');
 const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 function cmOf(h){const n=parseFloat(String(h||'').replace(',','.'));if(!isFinite(n))return null;return n<3?n*100:n}
@@ -2214,7 +2215,7 @@ function ckToolsHTML(){const d=ckDate||(ckDate=todayISO());const mon=mondayOf(d)
   return `<div class="sqr" data-a="${esc(a.id)}"><div class="sqr-h"><b>${esc(a.profile.name)}</b>${gr!=null?`<em class="adv" style="--c:${gr>=7?'#d64545':'#009e60'}">${gr.toFixed(1)} cm/year</em>`:last?`<em class="adv" style="--c:#8f9bb0">Last: ${esc(String(cmOf(last.height).toFixed(1)))} cm · ${esc(fmtD(last.date,{day:'numeric',month:'short'}))}</em>`:''}</div>
   ${gr!=null&&gr>=7?`<div class="spurt">${SPURT}</div>`:''}<div class="sqr-g">
   <label>Height (cm or m)<input data-k="height" inputmode="decimal" value="${esc(r.height||'')}"></label><label>Weight (kg)<input data-k="weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label>Sitting height<input data-k="sit" inputmode="decimal" value="${esc(r.sit||'')}"></label><label>Notes<input data-k="note" value="${esc(r.note||'')}"></label></div></div>`}).join('')}
- const hint=ckTab==='daily'?'Before training: pain, sleep, energy and soreness. The advice works itself out, like your CHECK page. Then pick your decision.':ckTab==='weekly'?`The week starting ${fmtD(mon,{weekday:'long',day:'numeric',month:'long'})}. Pain, effort, sleep and soreness for the whole week.`:'Measure every 2–3 months. Growth of 7 cm a year or more = growth spurt.';
+ const hint=ckTab==='daily'?'Before training: pain, sleep, energy and soreness. The advice works itself out, like your CHECK page. Then pick your decision.':ckTab==='weekly'?`The week starting ${fmtD(mon,{weekday:'long',day:'numeric',month:'long'})}. Pain 1–2 = REVIEW (watch them), pain 3 or more = HOLD / assess.`:'Measure every 2–3 months. Growth of 7 cm a year or more = growth spurt.';
  return `<div class="cktools"><div class="segs">${tabs.map(([k,t])=>`<button type="button" data-ck="${k}" class="${ckTab===k?'on':''}">${t}</button>`).join('')}</div>
  <label class="ckd">Date<input type="date" id="ckDate" value="${esc(d)}"></label><p class="tnote" style="margin:4px 0 10px">${esc(hint)}</p>
  <div class="sqrs" id="ckRows">${body}</div><div class="act"><button type="button" class="tbtn" id="ckSave">Save all</button><span class="msg" id="ckMsg"></span></div></div>`}
