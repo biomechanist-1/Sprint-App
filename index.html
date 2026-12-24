@@ -347,6 +347,18 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 @media (max-width:640px){.blogo{width:56px;height:56px}}
 
 /* phone fit */
+.cktools{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:14px}
+.segs{display:flex;flex-wrap:wrap;gap:6px}.segs button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 15px Barlow,sans-serif;cursor:pointer}.segs button.on{background:#0a3a8c;color:#fff;border-color:#0a3a8c}
+.ckd{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:700}.ckd input{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 10px;font:600 16px Barlow,sans-serif;background:var(--bg);color:var(--ink)}
+.sqrs{display:grid;gap:8px}.sqr{background:var(--bg);border:1px solid var(--line);border-left:6px solid #0a3a8c;border-radius:14px;padding:10px 12px}
+.sqr-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.sqr-h b{font-size:16px}
+.adv{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--c);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.sqr-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}.sqr-g label{display:flex;flex-direction:column;gap:3px;font:600 13px Barlow,sans-serif;color:var(--soft)}.sqr-g .w2{grid-column:span 2}.sqr-g .w3{grid-column:1/-1}
+.sqr-g select,.sqr-g input{min-height:44px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font:600 16px Barlow,sans-serif;background:var(--card);color:var(--ink);width:100%}
+.spurt{background:#fde8e8;color:#a61b1b;font-weight:700;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:14px}
+.tx2{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0}.tx2 i{font-style:normal;font-weight:700;font-size:13px}.tx2 .pbt{background:#fcd116;color:#0a2a66;border-radius:99px;padding:0 8px}
+.rept table{font-size:13px;width:100%;table-layout:fixed}.rept td,.rept th{padding:6px 2px;text-align:center;overflow:hidden}.rept th:first-child{width:22%}.rept td:first-child,.rept th:first-child{text-align:left}
+
 .aedit .tbl table{width:100%;table-layout:fixed}.aedit .tbl input,.aedit .tbl select{min-width:0!important;width:100%}.aedit .tbl th:first-child{width:28%}
 html{overflow-x:clip}
 @media (max-width:760px){input,select,textarea{font-size:16px!important}}
@@ -1438,6 +1450,7 @@ async function connect(){
  $('navAth').hidden=false;$('navSet').hidden=false;document.querySelectorAll('.cnav').forEach(x=>x.hidden=false);drawBBar();if(!$('v-today').hidden)showToday();
  db.collection('readiness').orderBy('date','desc').limit(3000).onSnapshot(q=>{readyList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#rdf,#tsf,#ajr,#aedit'))showAthletes();if(!$('v-today').hidden)showToday()},()=>{});
  db.collection('tests').orderBy('date','desc').limit(5000).onSnapshot(q=>{testList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#rdf,#tsf,#ajr,#aedit'))showAthletes();if(!$('v-today').hidden)showToday()},()=>{});
+ db.collection('records').limit(20000).onSnapshot(q=>{recList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&athSel&&!(document.activeElement||document.body).closest('#ajr,#aedit,#rdf,#tsf'))showAthletes()},()=>{});
  db.collection('athletes').onSnapshot(q=>{
   athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));
   if(athSel)athSel=athletes.find(a=>a.id===athSel.id)||null;
@@ -1565,7 +1578,10 @@ function onAthInput(e){const t=e.target;if(!t.dataset||!t.dataset.aref)return;if
 // ---------- readiness check and tests log ----------
 const RQ=[['sleep','Sleep','1 = very poor, 5 = great'],['legs','Legs','1 = very sore, 5 = fresh'],['energy','Energy','1 = flat, 5 = full of energy'],['mood','Mood','1 = low, 5 = great']];
 const TEV=['10m','20m','30m from blocks','30m from a 3-point start','30m fly','50m','60m','80m','100m','150m','200m','200m broken','250m','250m broken','300m','300m broken','350m','350m broken','400m','600m','800m','Standing long jump','Standing triple jump','Overhead med ball throw','Other'];
-const TFLD=e=>/jump|throw/i.test(e||'');const tBetter=(e,x,y)=>TFLD(e)?x>y:x<y;
+const TFLD=e=>/jump|throw/i.test(e||'');
+function testExtra(t){const x=+t.time;if(!(x>0))return '';const prev=testList.filter(o=>o.athlete===t.athlete&&o.event===t.event&&+o.time>0&&(o.date<t.date||(o.date===t.date&&(o.saved||'')<(t.saved||''))));const last=prev.sort((a,b)=>a.date<b.date?1:-1)[0];const pb=prev.every(o=>tBetter(t.event,x,+o.time));
+ const dm=/^(\d+)m/.exec(t.event);const sp=!TFLD(t.event)&&dm&&!/broken/.test(t.event)?(+dm[1]/x).toFixed(2):'';const ch=last?x-+last.time:null;
+ return `<span class="tx2">${last?`<i style="color:${tBetter(t.event,x,+last.time)?'#009e60':ch===0?'#8f9bb0':'#d64545'}">${ch>0?'+':''}${ch.toFixed(2)} vs last (${esc(last.time)})</i>`:'<i style="color:#8f9bb0">first test</i>'}${pb&&prev.length?'<i class="pbt">PB</i>':''}${sp?`<i>${sp} m/s</i>`:''}</span>`}const tBetter=(e,x,y)=>TFLD(e)?x>y:x<y;
 function rScore(r){const v=RQ.map(q=>+r[q[0]]||0).filter(Boolean);if(!v.length)return null;return Math.round(v.reduce((a,b)=>a+b,0)/v.length/5*100)}
 function rLevel(r){const sc=rScore(r);if(sc==null)return ['','#8f9bb0'];if(r.pain==='Yes'||sc<55)return ['Low','#d64545'];if(sc<75)return ['OK','#d99b00'];return ['Good','#009e60']}
 function readyOf(id,date){return readyList.find(r=>r.athlete===id&&r.date===date)}
@@ -1711,14 +1727,14 @@ function showTests(){const V=$('v-tests');if(!athletes.length){V.innerHTML='<sec
  <label>Date<input type="date" id="tq_d" value="${todayISO()}"></label><label>Timing<select id="tq_m"><option>Hand</option><option>Electronic</option><option>Timing gates</option></select></label>
  <div class="act"><button type="submit">Add</button><span class="msg" id="tqMsg"></span></div></form>
  <h3 class="sh" style="--c:#548235">Results at a glance<small>best of each test · ${used.length} tests used</small></h3><div class="tcards">${cards}</div>
- ${recent.length?`<h3 class="sh" style="--c:#7030A0">Latest results</h3><div class="ml">${recent.map(t=>`<div class="mi" style="--mc:#7030A0"><div class="md"><b>${esc(fmtD(t.date,{day:'numeric'}))}</b><small>${esc(fmtD(t.date,{month:'short'}))}</small></div><div class="mn"><b>${esc(t.name||'')} · ${esc(t.event)}: ${esc(t.time)} s</b><small>${esc(t.timing||'')}${t.note?' · '+esc(t.note):''}</small></div></div>`).join('')}</div>`:''}
+ ${recent.length?`<h3 class="sh" style="--c:#7030A0">Latest results</h3><div class="ml">${recent.map(t=>`<div class="mi" style="--mc:#7030A0"><div class="md"><b>${esc(fmtD(t.date,{day:'numeric'}))}</b><small>${esc(fmtD(t.date,{month:'short'}))}</small></div><div class="mn"><b>${esc(t.name||'')} · ${esc(t.event)}: ${esc(t.time)}${TFLD(t.event)?' m':' s'}</b>${testExtra(t)}<small>${esc(t.timing||'')}${t.note?' · '+esc(t.note):''}</small></div></div>`).join('')}</div>`:''}
  </div></section>`;
  $('tqf').onsubmit=async e=>{e.preventDefault();if(!db||!coach)return;const tm=$('tq_t').value.trim().replace(',','.');if(!(+tm>0)){$('tqMsg').textContent='Type the time in seconds, e.g. 11.42';return}
   const a=athletes.find(x=>x.id===$('tq_a').value),d=$('tq_d').value||todayISO(),ev=$('tq_e').value,id=`${d}_${a.id}_${ev.replace(/\W+/g,'')}_${Date.now().toString(36)}`;
   try{await db.doc('tests/'+id).set({date:d,athlete:a.id,name:a.profile.name,event:ev,time:tm,timing:$('tq_m').value,note:'',saved:new Date().toISOString()});$('tqMsg').textContent='Added';$('tq_t').value=''}catch(err){$('tqMsg').textContent='Could not save. Try again.'}};
 }
 // ===== CHECK (squad roster) =====
-function showCheck(){const V=$('v-check');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Check</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
+function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Check</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
  if(!stageData)getStages().then(()=>{if(!$('v-check').hidden)showCheck()}).catch(()=>{});
  const T=todayISO();
  const rows=athletes.map(a=>{const p=a.profile,ni=athWeekIdx(a),w=a.weeks[Math.max(0,ni)]||{},it=stageData?athItems(a)[Math.max(0,ni)]:null,S2=STG[it?it.k:1];
@@ -1739,7 +1755,7 @@ function showWeekV(){const V=$('v-week');if(!athletes.length){V.innerHTML='<sect
  </div></section>`;
  $('wkp').onclick=e=>{const b=e.target.closest('button');if(!b)return;wkAth=b.dataset.id;showWeekV()}}
 // ===== LOG =====
-function showLog(){const V=$('v-log');const E=[...entries.entries()].sort((x,y)=>(y[1].date||'').localeCompare(x[1].date||''));
+function showLogList(){const V=$('v-log');const E=[...entries.entries()].sort((x,y)=>(y[1].date||'').localeCompare(x[1].date||''));
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Log</h2><p class="lead">Your LOG: what was planned and what was done, newest first. Write entries from a training day on the Plan page or from an athlete’s week.</p>
  ${E.length?`<div class="ml">${E.slice(0,200).map(([k,e])=>{const who=e.name||(e.group?`${e.group.age} · ${e.group.plan}-week`:'');const sc=e.status==='Done as planned'?'#00a651':e.status==='Missed sessions'||e.status==='Injured / resting'?'#d64545':'#d99b00';
   return `<div class="mi lg" style="--mc:${sc}"><div class="md"><b>${esc(fmtD(e.date,{day:'numeric'}))}</b><small>${esc(fmtD(e.date,{month:'short'}))}</small></div><div class="mn"><b>${esc(who)}${e.week?' · week '+esc(e.week):''}</b>${e.status?`<span class="mt">${esc(e.status)}</span>`:''}
@@ -1957,6 +1973,7 @@ function showAthletes(){
  ${readinessHTML(a)}
  ${progHTML(a)}
  ${testsHTML(a)}
+ ${growthHTML(a)}
  ${a.pbs.length?`<h3 class="sh" style="--c:#2e9d4f">PBs and targets</h3><div class="pbg">${a.pbs.map(pbFor).join('')}</div>`:''}
  ${a.meets.length?`<h3 class="sh" style="--c:#7030A0">Meets<small>★ peak · ● main · ◆ development</small></h3><div class="ml">${a.meets.map(m=>{const mc=MTC[m[1]]||'#9aa4b2';return `<div class="mi ${m[2]&&m[2]<T?'past':''}" style="--mc:${mc}"><div class="md"><b>${esc(fmtD(m[2],{day:'numeric'}))}</b><small>${esc(fmtD(m[2],{month:'short'}))}</small></div><div class="mn"><b>${esc(m[0])}</b>${m[1]?`<span class="mt">${esc(m[1])}</span>`:''}${m[3]?`<span class="mt" style="background:#5a6678">${esc(m[3])}</span>`:''}<small>${[m[4],m[5],m[6]].filter(Boolean).map(esc).join(' · ')}${m[7]?' · also: '+esc(m[7]):''}</small></div></div>`}).join('')}</div>`:''}
  <h3 class="sh" style="--c:#2E75B6">Their limits<small>most per week</small></h3><div class="lim">${limC.join('')}</div>
@@ -2128,6 +2145,88 @@ function shSecCards(name,s,lists){const C=s.c,cs=BiomechEngine.colStr;const byR=
   const one=items.length===1;
   h+=`<div class="cc${one?' one':''}">${title}${items.length?`<div class="ccg">${items.map(([l,v])=>`<div class="cci">${l?`<small>${esc(l)}</small>`:''}${v}</div>`).join('')}</div>`:''}</div>`});
  return `<div class="ccw">${h}</div>`}
+
+// ===================== SQUAD RECORDS: daily check, weekly check, growth, record training, report (from CHECK / LOG pages) =====================
+let recList=[],ckTab='daily',ckDate=null,lgDate=null,lgScope='Week';
+const recOf=id=>recList.find(r=>r.id===id);
+function mondayOf(iso){const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return ymd(d)}
+const SQ_SLEEP=['Poor','Fair','Good'],SQ_EN=['Low','Normal','High'],SQ_SORE=['None','Mild','High'],SQ_DEC=['Train as planned','Modify','Rest','Hold / assess'];
+function dailyAdvice(p,s,e,so){if(!p&&!s&&!e&&!so)return ['',''];if(p==='Yes')return ['HOLD / assess','#d64545'];if(p!=='No'||!s||!e||!so)return ['INCOMPLETE','#8f9bb0'];if(s==='Poor'||e==='Low'||so==='High')return ['REVIEW','#d99b00'];return ['WARM-UP CHECK','#009e60']}
+function weeklyAdvice(r){const v=['pain','effort','sleep','sore'].map(k=>r[k]);if(v.every(x=>x===''||x==null))return ['',''];if(+r.pain>=1)return ['HOLD / assess','#d64545'];if(v.some(x=>x===''||x==null))return ['INCOMPLETE','#8f9bb0'];if(+r.effort>=9||+r.sleep<=2||+r.sore>=4)return ['REVIEW','#d99b00'];return ['CHECKED','#009e60']}
+const opt=(L,v,blank='–')=>`<option value="">${blank}</option>`+L.map(o=>`<option${String(o)===String(v??'')?' selected':''}>${esc(o)}</option>`).join('');
+const rng=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+function cmOf(h){const n=parseFloat(String(h||'').replace(',','.'));if(!isFinite(n))return null;return n<3?n*100:n}
+function growthRows(aid){return recList.filter(r=>r.kind==='growth'&&r.athlete===aid&&cmOf(r.height)!=null).sort((x,y)=>x.date<y.date?-1:1)}
+function growthRate(aid,date,h){const prev=growthRows(aid).filter(r=>r.date<date).pop();if(!prev||cmOf(h)==null)return null;const days=(new Date(date)-new Date(prev.date))/864e5;if(days<28)return null;return (cmOf(h)-cmOf(prev.height))/(days/365.25)}
+const SPURT='GROWTH SPURT - cut jumps and hills, watch knees and heels';
+// planned metres for one athlete on one date, from their own written week
+function plannedM(a,iso){const w=a.weeks.find(w=>w.start&&w.start<=iso&&iso<=isoAdd(w.start,6));if(!w)return '';const di=(new Date(iso+'T12:00:00').getDay()+6)%7;if(di>4)return 0;let t=0;
+ w.rows.forEach(r=>{if(!/^(Tempo|Accelerations|Flies|Speed endurance|Special endurance)/i.test(r[0]))return;const x=String(r[di+2]||'');if(!x)return;const p=[...x.matchAll(/\((\d[\d,]*)\s*m\)/g)];if(p.length){p.forEach(m=>t+=+m[1].replace(/,/g,''));return}[...x.matchAll(/(\d+)\s*x\s*(\d+)\s*m/g)].forEach(m=>t+=(+m[1])*(+m[2]))});return t}
+// ---- CHECK page tools ----
+function ckToolsHTML(){const d=ckDate||(ckDate=todayISO());const mon=mondayOf(d);
+ const tabs=[['daily','Daily check'],['weekly','Weekly check'],['growth','Growth']];
+ let body='';
+ if(ckTab==='daily'){body=athletes.map(a=>{const r=readyOf(a.id,d)||{};const s=r.sq||{};const [adv,ac]=dailyAdvice(s.pain,s.sleep,s.energy,s.sore);
+  return `<div class="sqr" data-a="${esc(a.id)}"><div class="sqr-h"><b>${esc(a.profile.name)}</b><em class="adv" style="--c:${ac||'#c3cad6'}">${esc(adv||'Not checked')}</em></div><div class="sqr-g">
+  <label>Pain / ill?<select data-k="pain">${opt(['No','Yes'],s.pain)}</select></label><label>Sleep<select data-k="sleep">${opt(SQ_SLEEP,s.sleep)}</select></label><label>Energy<select data-k="energy">${opt(SQ_EN,s.energy)}</select></label><label>Soreness<select data-k="sore">${opt(SQ_SORE,s.sore)}</select></label>
+  <label class="w2">Your decision<select data-k="decision">${opt(SQ_DEC,r.decision)}</select></label><label class="w2">Notes<input data-k="note" value="${esc(r.note||'')}"></label></div></div>`}).join('')}
+ else if(ckTab==='weekly'){body=athletes.map(a=>{const r=recOf(`wk_${mon}_${a.id}`)||{};const [adv,ac]=weeklyAdvice(r);
+  return `<div class="sqr" data-a="${esc(a.id)}"><div class="sqr-h"><b>${esc(a.profile.name)}</b><em class="adv" style="--c:${ac||'#c3cad6'}">${esc(adv||'Not checked')}</em></div><div class="sqr-g">
+  <label>Pain 0–10<select data-k="pain">${opt(rng(0,10),r.pain)}</select></label><label>Effort 1–10<select data-k="effort">${opt(rng(1,10),r.effort)}</select></label><label>Sleep 1–5<select data-k="sleep">${opt(rng(1,5),r.sleep)}</select></label><label>Sore 1–5<select data-k="sore">${opt(rng(1,5),r.sore)}</select></label>
+  <label class="w2">Pain location<input data-k="where" value="${esc(r.where||'')}"></label><label class="w2">Notes<input data-k="note" value="${esc(r.note||'')}"></label></div></div>`}).join('')}
+ else {body=athletes.map(a=>{const r=recOf(`gr_${d}_${a.id}`)||{};const last=growthRows(a.id).filter(x=>x.date<d).pop();const gr=r.height?growthRate(a.id,d,r.height):null;
+  return `<div class="sqr" data-a="${esc(a.id)}"><div class="sqr-h"><b>${esc(a.profile.name)}</b>${gr!=null?`<em class="adv" style="--c:${gr>=7?'#d64545':'#009e60'}">${gr.toFixed(1)} cm/year</em>`:last?`<em class="adv" style="--c:#8f9bb0">Last: ${esc(String(cmOf(last.height).toFixed(1)))} cm · ${esc(fmtD(last.date,{day:'numeric',month:'short'}))}</em>`:''}</div>
+  ${gr!=null&&gr>=7?`<div class="spurt">${SPURT}</div>`:''}<div class="sqr-g">
+  <label>Height (cm or m)<input data-k="height" inputmode="decimal" value="${esc(r.height||'')}"></label><label>Weight (kg)<input data-k="weight" inputmode="decimal" value="${esc(r.weight||'')}"></label><label>Sitting height<input data-k="sit" inputmode="decimal" value="${esc(r.sit||'')}"></label><label>Notes<input data-k="note" value="${esc(r.note||'')}"></label></div></div>`}).join('')}
+ const hint=ckTab==='daily'?'Before training: pain, sleep, energy and soreness. The advice works itself out, like your CHECK page. Then pick your decision.':ckTab==='weekly'?`The week starting ${fmtD(mon,{weekday:'long',day:'numeric',month:'long'})}. Pain, effort, sleep and soreness for the whole week.`:'Measure every 2–3 months. Growth of 7 cm a year or more = growth spurt.';
+ return `<div class="cktools"><div class="segs">${tabs.map(([k,t])=>`<button type="button" data-ck="${k}" class="${ckTab===k?'on':''}">${t}</button>`).join('')}</div>
+ <label class="ckd">Date<input type="date" id="ckDate" value="${esc(d)}"></label><p class="tnote" style="margin:4px 0 10px">${esc(hint)}</p>
+ <div class="sqrs" id="ckRows">${body}</div><div class="act"><button type="button" class="tbtn" id="ckSave">Save all</button><span class="msg" id="ckMsg"></span></div></div>`}
+async function ckSave(){if(!db||!coach)return;const d=ckDate,mon=mondayOf(d);let n=0;const m=$('ckMsg');m.textContent='Saving…';
+ try{for(const row of document.querySelectorAll('#ckRows .sqr')){const aid=row.dataset.a,a=athletes.find(x=>x.id===aid),v={};row.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value.trim());
+   if(!Object.values(v).some(x=>x!==''))continue;
+   if(ckTab==='daily'){const old=readyOf(aid,d)||{};const doc={...old,date:d,athlete:aid,name:a.profile.name,sq:{pain:v.pain,sleep:v.sleep,energy:v.energy,sore:v.sore},pain:v.pain||old.pain||'No',decision:v.decision,note:v.note,saved:new Date().toISOString()};
+    if(v.sleep)doc.sleep=[1,3,5][SQ_SLEEP.indexOf(v.sleep)];if(v.energy)doc.energy=[1,3,5][SQ_EN.indexOf(v.energy)];if(v.sore)doc.legs=[5,3,1][SQ_SORE.indexOf(v.sore)];
+    await db.doc(`readiness/${d}_${aid}`).set(doc)}
+   else if(ckTab==='weekly'){await db.doc(`records/wk_${mon}_${aid}`).set({kind:'weekly',week:mon,athlete:aid,name:a.profile.name,...v,saved:new Date().toISOString()})}
+   else{await db.doc(`records/gr_${d}_${aid}`).set({kind:'growth',date:d,athlete:aid,name:a.profile.name,...v,saved:new Date().toISOString()})}
+   n++}
+  const msg=n?`✓ Saved ${n} athlete${n===1?'':'s'}`:'Nothing to save yet.';if(n)setTimeout(()=>{const y=scrollY;showCheck();scrollTo(0,y);const mm=$('ckMsg');if(mm)mm.textContent=msg},250);m.textContent=msg}catch(e){m.textContent='Could not save. Try again.'}}
+// ---- LOG page: record training + report ----
+const TR_ST=['Done','Modified','Missed','Rest'],TR_RE=['Facility','Weather','Fatigue','Illness','Pain','Competition','Other'],TR_TE=['Good','Needs work','Stopped','Not observed'];
+function lgToolsHTML(){const d=lgDate||(lgDate=todayISO());
+ const rows=athletes.map(a=>{const r=recOf(`tr_${d}_${a.id}`)||{};const pm=r.planned!==undefined&&r.planned!==''?r.planned:plannedM(a,d);const sc=r.status==='Done'?'#009e60':r.status==='Modified'?'#d99b00':r.status==='Missed'?'#d64545':r.status==='Rest'?'#8f9bb0':'#c3cad6';
+  return `<div class="sqr" data-a="${esc(a.id)}" style="border-left-color:${sc}"><div class="sqr-h"><b>${esc(a.profile.name)}</b><em class="adv" style="--c:${sc}">${esc(r.status||'Not recorded')}</em></div><div class="sqr-g">
+  <label>Status<select data-k="status">${opt(TR_ST,r.status)}</select></label><label>Planned m<input data-k="planned" inputmode="numeric" value="${esc(pm)}"></label><label>Actual m<input data-k="actual" inputmode="numeric" value="${esc(r.actual??'')}"></label><label>Reason<select data-k="reason">${opt(TR_RE,r.reason)}</select></label>
+  <label>Technique<select data-k="tech">${opt(TR_TE,r.tech)}</select></label><label class="w3">Notes<input data-k="note" value="${esc(r.note||'')}"></label></div></div>`}).join('');
+ // report
+ const T=lgScope==='Week'?[mondayOf(d),isoAdd(mondayOf(d),6)]:['0000','9999'];
+ const rep=athletes.map(a=>{const L=recList.filter(r=>r.kind==='train'&&r.athlete===a.id&&r.date>=T[0]&&r.date<=T[1]);const c=k=>L.filter(r=>r.status===k).length;const act=L.reduce((s,r)=>s+(+r.actual||0),0);
+  const wk=lgScope==='Week'?a.weeks.find(w=>w.start===T[0]):null;const plan=lgScope==='Week'?(wk?wkM(wk.total):0):L.reduce((s,r)=>s+(+r.planned||0),0);const pc=plan?Math.round(act/plan*100):null;
+  return `<tr><td>${esc(a.profile.name.split(' ')[0])}</td><td style="color:#009e60">${c('Done')}</td><td style="color:#d99b00">${c('Modified')}</td><td style="color:#d64545">${c('Missed')}</td><td>${c('Rest')}</td><td><b>${act.toLocaleString('en-US')}</b></td><td>${plan?plan.toLocaleString('en-US'):'–'}</td><td><b style="color:${pc==null?'inherit':pc>=90?'#009e60':pc>=70?'#d99b00':'#d64545'}">${pc==null?'–':pc+'%'}</b></td></tr>`}).join('');
+ return `<h3 class="sh" style="--c:#2E75B6">Record training<small>one tap per athlete, like your LOG page</small></h3>
+ <div class="cktools"><label class="ckd">Date<input type="date" id="lgDate" value="${esc(d)}"></label>
+ <div class="segs" style="margin:8px 0"><button type="button" data-gs="Done">Everyone: Done</button><button type="button" data-gs="Rest">Everyone: Rest</button></div>
+ <div class="sqrs" id="lgRows">${rows}</div><div class="act"><button type="button" class="tbtn" id="lgSave">Save all</button><span class="msg" id="lgMsg"></span></div></div>
+ <h3 class="sh" style="--c:#548235">Report<small>${lgScope==='Week'?'the week of '+esc(fmtD(T[0],{day:'numeric',month:'short'})):'the whole season'}</small></h3>
+ <p class="tnote" style="margin:0 0 6px">✓ done · ~ modified · ✗ missed. Done and Plan are metres.</p><div class="segs" style="margin-bottom:8px"><button type="button" data-lgs="Week" class="${lgScope==='Week'?'on':''}">Week</button><button type="button" data-lgs="Season" class="${lgScope==='Season'?'on':''}">Season</button></div>
+ <div class="tbl rept"><table><thead><tr><th>Athlete</th><th title="Done">✓</th><th title="Modified">~</th><th title="Missed">✗</th><th>Rest</th><th>Done</th><th>Plan</th><th>%</th></tr></thead><tbody>${rep}</tbody></table></div>
+ <h3 class="sh" style="--c:#6D4C41">Journal</h3>`}
+async function lgSave(){if(!db||!coach)return;const d=lgDate;let n=0;const m=$('lgMsg');m.textContent='Saving…';
+ try{for(const row of document.querySelectorAll('#lgRows .sqr')){const aid=row.dataset.a,a=athletes.find(x=>x.id===aid),v={};row.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value.trim());
+   if(!v.status&&!v.actual&&!v.note)continue;await db.doc(`records/tr_${d}_${aid}`).set({kind:'train',date:d,athlete:aid,name:a.profile.name,...v,saved:new Date().toISOString()});n++}
+  const msg=n?`✓ Saved ${n} athlete${n===1?'':'s'}`:'Pick a status first.';if(n)setTimeout(()=>{const y=scrollY;showLog();scrollTo(0,y);const mm=$('lgMsg');if(mm)mm.textContent=msg},250);m.textContent=msg}catch(e){m.textContent='Could not save. Try again.'}}
+function showCheck(){showCheckRoster();if(!athletes.length||!coach)return;const w=document.querySelector('#v-check .wrap');if(!w)return;const lead=w.querySelector('.lead');(lead||w.firstChild).insertAdjacentHTML('afterend',ckToolsHTML()+'<h3 class="sh" style="--c:#009e60">The squad today</h3>')}
+function showLog(){showLogList();if(!athletes.length||!coach)return;const w=document.querySelector('#v-log .wrap');if(!w)return;const lead=w.querySelector('.lead');(lead||w.firstChild).insertAdjacentHTML('afterend',lgToolsHTML())}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b){ckTab=b.dataset.ck;const y=scrollY;showCheck();scrollTo(0,y);return}
+ if(e.target.id==='ckSave'){ckSave();return}if(e.target.id==='lgSave'){lgSave();return}
+ const g=e.target.closest('[data-gs]');if(g){document.querySelectorAll('#lgRows [data-k=status]').forEach(s=>s.value=g.dataset.gs);return}
+ const l=e.target.closest('[data-lgs]');if(l){lgScope=l.dataset.lgs;const y=scrollY;showLog();scrollTo(0,y)}});
+document.addEventListener('change',e=>{if(e.target.id==='ckDate'){ckDate=e.target.value||todayISO();const y=scrollY;showCheck();scrollTo(0,y)}if(e.target.id==='lgDate'){lgDate=e.target.value||todayISO();const y=scrollY;showLog();scrollTo(0,y)}
+ const row=e.target.closest('#ckRows .sqr');if(row&&ckTab!=='growth'){const v={};row.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value);const [adv,ac]=ckTab==='daily'?dailyAdvice(v.pain,v.sleep,v.energy,v.sore):weeklyAdvice(v);const em=row.querySelector('.adv');em.textContent=adv||'Not checked';em.style.setProperty('--c',ac||'#c3cad6')}});
+// growth on the athlete page
+function growthHTML(a){const G=growthRows(a.id);if(!G.length)return `<h3 class="sh" style="--c:#00897B">Growth</h3><p class="lead">No measurements yet. Add them on the Check page → Growth.</p>`;
+ return `<h3 class="sh" style="--c:#00897B">Growth<small>height every 2–3 months</small></h3><div class="ml">${G.slice().reverse().map(r=>{const gr=growthRate(a.id,r.date,r.height);return `<div class="mi" style="--mc:${gr!=null&&gr>=7?'#d64545':'#00897B'}"><div class="md"><b>${esc(fmtD(r.date,{day:'numeric'}))}</b><small>${esc(fmtD(r.date,{month:'short'}))}</small></div><div class="mn"><b>${cmOf(r.height).toFixed(1)} cm${r.weight?' · '+esc(r.weight)+' kg':''}</b>${gr!=null?`<small>${gr.toFixed(1)} cm a year${gr>=7?' · '+SPURT:''}</small>`:''}${r.note?`<small>${esc(r.note)}</small>`:''}</div></div>`}).join('')}</div>`}
 
 // ===================== FRIENDLY LAYER: Today, bottom bar, squad, countdown, progress, graph help, share, stopwatch =====================
 const NAVS={today:['Today','#0a3a8c','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],plan:['Plan','#548235','M4 5h16v15H4zM4 9h16M8 3v4M16 3v4'],athletes:['Athletes','#7030A0','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5'],week:['Week','#2E75B6','M4 5h16v15H4zM4 9h16M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2'],group:['Group','#1F3A93','M4 20V10M10 20V4M16 20v-7M22 20H2'],paces:['Paces','#00897B','M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 10v4l3 2M10 2h4'],meets:['Meets','#C55A11','M6 4h12v4a6 6 0 0 1-12 0zM12 14v4M8 21h8M6 6H3a3 3 0 0 0 3 4M18 6h3a3 3 0 0 1-3 4'],tests:['Tests','#C62828','M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3'],check:['Check','#009e60','M20 6L9 17l-5-5'],log:['Log','#6D4C41','M6 3h12v18H6zM9 8h6M9 12h6M9 16h4'],settings:['Settings','#5a6678','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'],library:['Library','#B8860B','M4 4h6v16H4zM10 4h4v16h-4zM15 5l4-1 3 15-4 1z'],more:['More','#0a3a8c','M5 12h.01M12 12h.01M19 12h.01']};
