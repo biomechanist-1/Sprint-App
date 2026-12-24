@@ -1775,7 +1775,7 @@ function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML
  const rows=athletes.map(a=>{const p=a.profile,ni=athWeekIdx(a),w=a.weeks[Math.max(0,ni)]||{},it=stageData?athItems(a)[Math.max(0,ni)]:null,S2=STG[it?it.k:1];
   const r=readyOf(a.id,T);let dec='No check today',dc='#8f9bb0',sc='';if(r){const [lv,col]=rLevel(r);sc=rScore(r)+'%';dc=col;dec=lv==='Low'?'Easier session or rest':lv==='OK'?'Train, keep an eye on them':'Train as planned'}
   const nm=a.meets.filter(m=>m[2]&&m[2]>=T).sort((x,y)=>x[2]<y[2]?-1:1)[0];
-  const parts=String(w.note||'').split('|').map(x=>x.trim()).filter(Boolean);
+  const parts=noteTxt(a,w).split('|').map(x=>x.trim()).filter(Boolean);
   return `<div class="ckc" style="--sd:${S2.d};--sl:${S2.l}"><div class="ckh"><span class="av">${esc(initials(p.name))}</span><div><b>${esc(p.name)}</b><small>${esc(p.group.split('  ')[0])} · week ${ni+1} of ${a.weeks.length}${it&&it.st?' · '+esc(capW(it.st)):''}</small></div></div>
   <dl><dt>Readiness</dt><dd style="color:${dc}">${r?esc(sc):'–'}</dd><dt>Decision</dt><dd style="color:${dc}">${esc(dec)}</dd><dt>This week</dt><dd>${esc(parts[0]||'')}</dd><dt>Advice</dt><dd>${esc(parts.slice(1).join(' · ')||'Follow the plan')}</dd>${nm?`<dt>Next meet</dt><dd>${esc(nm[0])} · ${esc(fmtD(nm[2],{day:'numeric',month:'short'}))}</dd>`:''}<dt>Total</dt><dd>${esc(totTxt(a,w))}</dd></dl></div>`}).join('');
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Check</h2><p class="lead">The squad today: readiness, the decision, this week and the next meet for every athlete. Readiness comes from the 1-minute check on each athlete’s page.</p><div class="ckg">${rows}</div></div></section>`}
@@ -1797,7 +1797,7 @@ function showLogList(){const V=$('v-log');const E=[...entries.entries()].sort((x
   ${e.planned?`<small><b>Planned:</b> ${esc(e.planned)}</small>`:''}${e.done?`<small><b>Done:</b> ${esc(e.done)}</small>`:''}${e.results?`<small><b>Results:</b> ${esc(e.results)}</small>`:''}${e.notes?`<small><b>Notes:</b> ${esc(e.notes)}</small>`:''}</div></div>`}).join('')}</div>`:'<p class="lead">No entries yet.</p>'}
  </div></section>`}
 // ===== athlete week heading (one clean frame) =====
-function athHead(a,w,i,now,cx,CS){const parts=String(w.note||'').split('|').map(x=>x.trim()).filter(Boolean);const ck=String(w.check||'');const showCk=ck&&!/none/i.test(ck);
+function athHead(a,w,i,now,cx,CS){const parts=noteTxt(a,w).split('|').map(x=>x.trim()).filter(Boolean);const ck=String(w.check||'');const showCk=ck&&!/none/i.test(ck);
  return `<div class="awk-h"><b>Week ${i+1} of ${a.weeks.length}${i===now?' · this week':''}</b><small>${esc((w.title.match(/\(([^)]*)\)/)||[])[1]||'')}</small>
  <div class="ahl">${cx&&cx.ph?`<span style="background:${PHC[cx.ph]||'#0070C0'}">${esc(capW(cx.ph))}</span>`:''}${cx&&cx.st?`<span>${esc(capW(cx.st))}</span>`:''}${cx&&cx.meso?`<span style="background:${CS.l};color:#1d2433">${esc(capW(cx.meso))}</span>`:''}</div>
  <div class="ahi">${parts.map(p=>`<span>${esc(p)}</span>`).join('')}<span><b>${esc(totTxt(a,w))}</b></span>${showCk?`<span class="hot">${esc(ck)}</span>`:''}</div></div>`}
@@ -1905,6 +1905,10 @@ function athTotals(w){const R={};w.rows.forEach(r=>R[r[0]]=r[1]);
  const tiles=['Tempo','Accelerations','Flies','Speed endurance','Special endurance 1','Special endurance 2'].filter(k=>R[k]).map(k=>`<div class="tt" style="--ec:${wcol(k)}"><small>${esc(k)}</small><b>${esc(R[k])}</b></div>`).join('');
  const st=R['Strength and jumps'];
  return `<div class="tts">${tiles}</div>${st?`<div class="ttx"><b>Strength and jumps this week</b>${st.split('\n').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:''}`}
+function noteTxt(a,w){let t=String(w.note||'');if(!w.start)return t;
+ if(/The week before a main meet/i.test(t)){const s7=isoAdd(w.start,7),e7=isoAdd(w.start,13);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=s7&&m[2]<=e7))t=t.replace(/The week before a main meet/i,'The week before a peak meet')}
+ if(/Main meet week/i.test(t)){const e0=isoAdd(w.start,6);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=w.start&&m[2]<=e0))t=t.replace(/Main meet week/i,'Peak meet week')}
+ if(/^\s*Normal week/i.test(t)&&(w.rows||[]).some(r=>r.slice(2).some(c=>/^TEST:/i.test(String(c||'')))))t=t.replace(/^\s*Normal week/i,'Test week (see Tests)');return t}
 function totTxt(a,w){let t=String(w.total||'').replace('Week total: ','');if(/with races/i.test(t)&&w.start){const e=isoAdd(w.start,6);const has=(a.meets||[]).some(m=>m[2]&&m[2]>=w.start&&m[2]<=e)||(a.profile.peakDate&&a.profile.peakDate>=w.start&&a.profile.peakDate<=e);if(!has)t=t.replace(/\s*\(with races\)/i,'')}return t}
 function athDays(w,isNow){const tIdx=isNow?(new Date().getDay()+6)%7:-1;
  return `<div class="adays">${ADAYS.map((d,i)=>{const items=w.rows.filter(r=>r[i+2]).map(r=>`<li style="--ec:${wcol(r[0])}"><b>${esc(r[0])}</b><span>${esc(r[i+2])}</span></li>`).join('');
