@@ -347,6 +347,7 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 @media (max-width:640px){.blogo{width:56px;height:56px}}
 
 /* phone fit */
+.bkup{display:block;background:#fff4d6;border:2px solid #e0a800;color:#5a4300;border-radius:14px;padding:12px 14px;margin-bottom:12px;font-weight:700;text-decoration:none;line-height:1.4}
 .bar2[data-n="0"]{display:none}
 .acch{cursor:pointer;user-select:none;padding:12px 40px 12px 14px!important;background:var(--card);border-radius:12px;position:relative;margin:8px 0 0!important}
 .acch::after{content:'▸';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--soft)}.acch.open::after{content:'▾'}
@@ -1459,6 +1460,8 @@ const LocalDB=(()=>{const P='bsa_db:';const L={doc:{},col:{}};
  const load=(o,replace)=>{if(replace)Object.keys(all()).forEach(p=>localStorage.removeItem(P+p));for(const p in o)localStorage.setItem(P+p,JSON.stringify(o[p]));Object.keys(o).forEach(fire)};
  return {doc,collection:col,all,load,local:true}})();
 
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+
 async function connect(){
  const C=window.claude;
  try{db=C&&C.use?await C.use('db'):null}catch(e){db=null}
@@ -2099,7 +2102,7 @@ ${coach?`<p class="lead">Change any box: it turns gold and the plans redo straig
  if($('setSend'))$('setSend').addEventListener('click',sendChanges);
  $('setUndo').addEventListener('click',()=>{chg=freshChg();setDirty=false;showSettings()});
  if($('setKeep'))$('setKeep').addEventListener('click',keepChanges);
- if($('dbExport'))$('dbExport').onclick=()=>{const b=new Blob([JSON.stringify({app:'biomechanics-sprint',saved:new Date().toISOString(),docs:LocalDB.all()})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='biomechanics-data-'+todayISO()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('dbMsg').textContent='Saved'};
+ if($('dbExport'))$('dbExport').onclick=()=>{try{localStorage.setItem('bsa_lastbackup',todayISO())}catch(e){}const b=new Blob([JSON.stringify({app:'biomechanics-sprint',saved:new Date().toISOString(),docs:LocalDB.all()})],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='biomechanics-data-'+todayISO()+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('dbMsg').textContent='Saved'};
  if($('dbImport'))$('dbImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(!j.docs)throw 0;if(!confirm('Load this data file? It replaces the data on this phone.'))return;LocalDB.load(j.docs,true);$('dbMsg').textContent='Loaded. Opening again…';setTimeout(()=>location.reload(),800)}catch(err){$('dbMsg').textContent='That file is not a data file from this app.'}};
  const rk=$('setUnkeep');if(rk)rk.addEventListener('click',async()=>{if(!confirm('Remove all kept changes? The app goes back to your workbook plan.'))return;try{await db.doc('settings/kept').set({cells:{},meets:{},add:[],kept:new Date().toISOString()})}catch(e){}});
 }
@@ -2302,6 +2305,7 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-mk3]');if
 
 
 // ----- settings as fold-out sections -----
+document.addEventListener('click',e=>{if(e.target.closest('[data-bk]')){setOpenS.add('Your data on this phone');setTimeout(()=>{const x=document.getElementById('dbExport');if(x)x.scrollIntoView({block:'center'})},900)}});
 const setOpenS=new Set();
 function setAccordion(){const w=document.querySelector('#v-settings .wrap');if(!w)return;const hs=[...w.querySelectorAll(':scope > h3.sh')];
  hs.forEach(h=>{if(h.dataset.acc)return;h.dataset.acc='1';const body=document.createElement('div');body.className='sacc';let n=h.nextSibling;while(n&&!(n.nodeType===1&&n.matches('h3.sh'))){const nx=n.nextSibling;body.appendChild(n);n=nx}h.after(body);
@@ -2384,7 +2388,7 @@ function showToday(){const V=$('v-today');if(!V)return;
  const qa=[[`<button type="button" class="qa" id="qaSW" style="--tc:#1d2433">${icoP(SWI,26)}<span>Stopwatch</span></button>`],coach?[`<a class="qa" href="#tests" style="--tc:#C62828">${ICO('tests',26)}<span>Add a time</span></a>`]:[`<a class="qa" href="#paces" style="--tc:#00897B">${ICO('paces',26)}<span>Paces</span></a>`],[`<a class="qa" href="#meets" style="--tc:#C55A11">${ICO('meets',26)}<span>Meets</span></a>`],[`<a class="qa" href="#group" style="--tc:#1F3A93">${ICO('group',26)}<span>Season graph</span></a>`]];
  V.innerHTML=`<section class="vw band tday"><div class="wrap">
   <div class="thero"><small>${esc(now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</small><h2>${greet}${coach?', Coach':''}</h2></div>
-  ${coach&&!athletes.length?`<div class="twel"><h3>Welcome, Coach 👋</h3><p>Three steps to start:</p><ol><li><b>Pick your group.</b> Open <a href="#plan">Plan</a> and choose the age group, plan length and type.</li><li><b>Add your athletes.</b> Open <a href="#athletes">Athletes</a> → ＋ Add athlete. Their whole season builds itself.</li><li><b>Use it every day.</b> Daily check on <a href="#check">Check</a>, then tick the session on <a href="#log">Log</a>.</li></ol><p class="tnote">Everything you type stays on this phone only.</p></div>`:''}${cdH}${whereH}${sessH}${sqH}
+  ${coach&&!athletes.length?`<div class="twel"><h3>Welcome, Coach 👋</h3><p>Three steps to start:</p><ol><li><b>Pick your group.</b> Open <a href="#plan">Plan</a> and choose the age group, plan length and type.</li><li><b>Add your athletes.</b> Open <a href="#athletes">Athletes</a> → ＋ Add athlete. Their whole season builds itself.</li><li><b>Use it every day.</b> Daily check on <a href="#check">Check</a>, then tick the session on <a href="#log">Log</a>.</li></ol><p class="tnote">Everything you type stays on this phone only.</p></div>`:''}${(()=>{if(!(db&&db.local&&athletes.length))return '';let lb='';try{lb=localStorage.getItem('bsa_lastbackup')||''}catch(e){}const d=lb?daysTo(lb):null,ago=d==null?null:-d;if(ago!=null&&ago<7)return '';return `<a class="bkup" href="#settings" data-bk="1">💾 ${ago==null?'Save a copy of your data':'Last copy saved '+ago+' days ago'}: tap to save a copy now, so your athletes are safe if the phone is lost.</a>`})()}${cdH}${whereH}${sessH}${sqH}
   <div class="qas">${qa.join('')}</div>
   <a class="fbk" href="https://wa.me/17845337066?text=Feedback%20on%20the%20Biomechanics%20Sprint%20App%3A%20" target="_blank" rel="noopener">💬 Send feedback to Coach Ozari on WhatsApp</a>
  </div></section>`;
