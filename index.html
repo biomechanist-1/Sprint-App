@@ -347,6 +347,18 @@ footer{background:var(--deep);color:#c9d6ee;font-size:14px;padding-top:18px;padd
 @media (max-width:640px){.blogo{width:56px;height:56px}}
 
 /* phone fit */
+.bar2[data-n="0"]{display:none}
+.acch{cursor:pointer;user-select:none;padding:12px 40px 12px 14px!important;background:var(--card);border-radius:12px;position:relative;margin:8px 0 0!important}
+.acch::after{content:'▸';position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--soft)}.acch.open::after{content:'▾'}
+.sacc{padding:8px 0 6px}
+.ajump{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;margin-bottom:4px;scrollbar-width:none}.ajump::-webkit-scrollbar{display:none}
+.ajump button{flex:none;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px Barlow,sans-serif;cursor:pointer}
+@media (max-width:760px){
+ .band .brand p{display:none}.blogo{width:46px!important;height:46px!important}.band .brand h1{font-size:20px!important}
+ header.band{padding-top:10px!important;padding-bottom:10px!important}
+ #rdf .rgrid{grid-template-columns:1fr 1fr}#rdf .rgrid label small{display:block;font-size:12px}
+}
+
 .mtgo{display:flex;align-items:center;justify-content:center;min-height:52px;margin:0 0 10px;border-radius:14px;background:#C55A11;color:#fff;font:800 16px Barlow,sans-serif;text-decoration:none;padding:0 12px;text-align:center}
 .agsel button{min-height:40px;padding:0 12px}.agsel button[style*="--ac"]{border-color:var(--ac);color:var(--ac)}.agsel button.on[style*="--ac"]{background:var(--ac);color:#fff}
 .mtlist{margin-top:8px}.mtc{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--mc);border-radius:14px;margin-bottom:8px;overflow:hidden}.mtc.past{opacity:.6}.mtc.open{box-shadow:0 4px 16px rgba(0,0,0,.15)}
@@ -1734,7 +1746,7 @@ function showGroup(){if(!stageData)getStages().catch(()=>{});showSheet('GROUP',$
    drawLoadGraph($('ggraph'),G,{items,sel,now:sel,label:'Season graph'})}})}
 // ===== TESTS (squad) =====
 const TESTWK=[['Monday','30m from a 3-point start + 200m','30m hand timed from the first movement - 2 tries. Then one 200m flat out.'],['Wednesday','30m fly + 300m','Build up over 20-30m, then time the 30m between two cones flat out - 1-2 tries. Then one 300m.'],['Friday','150m time trial','ONE 150m flat out, hand timed from the first movement - nothing hard after it.']];
-function showTests(){const V=$('v-tests');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Tests</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
+function showTests(){const V=$('v-tests');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Tests</h2>'+(db&&db.local?'<p class="lead">No athletes yet. Add your athletes first, and their season builds itself.</p><p><a class="tbtn" href="#athletes">＋ Add athletes</a></p><p class="tnote">Changing phone? Load your data file in Settings → Your data.</p>':'<p>Loading…</p>')+'</div></section>';return}
  const evs=TEV.filter(e=>e!=='Other');const best={};testList.forEach(t=>{const x=+t.time;if(!(x>0))return;const k=t.athlete+'|'+t.event;if(!best[k]||tBetter(t.event,x,best[k].t))best[k]={t:x,d:t.date}});
  const used=evs.filter(e=>athletes.some(a=>best[a.id+'|'+e]));
  const cards=athletes.map(a=>{const its=evs.map(e=>[e,best[a.id+'|'+e]]).filter(x=>x[1]);return `<div class="tcard"><h4>${esc(a.profile.name)}<small>${esc(a.profile.group.split('  ')[0])}</small></h4>${its.length?`<div class="tres">${its.map(([e,b])=>`<span><small>${esc(e)}</small><b>${b.t.toFixed(2)}</b><em>${esc(fmtD(b.d,{day:'numeric',month:'short'}))}</em></span>`).join('')}</div>`:'<p class="lead" style="margin:8px 12px">No tests yet.</p>'}</div>`}).join('');
@@ -1754,7 +1766,7 @@ function showTests(){const V=$('v-tests');if(!athletes.length){V.innerHTML='<sec
   try{await db.doc('tests/'+id).set({date:d,athlete:a.id,name:a.profile.name,event:ev,time:tm,timing:$('tq_m').value,note:'',saved:new Date().toISOString()});$('tqMsg').textContent='Added';$('tq_t').value=''}catch(err){$('tqMsg').textContent='Could not save. Try again.'}};
 }
 // ===== CHECK (squad roster) =====
-function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Check</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
+function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Check</h2>'+(db&&db.local?'<p class="lead">No athletes yet. Add your athletes first, and their season builds itself.</p><p><a class="tbtn" href="#athletes">＋ Add athletes</a></p><p class="tnote">Changing phone? Load your data file in Settings → Your data.</p>':'<p>Loading…</p>')+'</div></section>';return}
  if(!stageData)getStages().then(()=>{if(!$('v-check').hidden)showCheck()}).catch(()=>{});
  const T=todayISO();
  const rows=athletes.map(a=>{const p=a.profile,ni=athWeekIdx(a),w=a.weeks[Math.max(0,ni)]||{},it=stageData?athItems(a)[Math.max(0,ni)]:null,S2=STG[it?it.k:1];
@@ -1766,7 +1778,7 @@ function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Check</h2><p class="lead">The squad today: readiness, the decision, this week and the next meet for every athlete. Readiness comes from the 1-minute check on each athlete’s page.</p><div class="ckg">${rows}</div></div></section>`}
 // ===== WEEK =====
 let wkAth=null;
-function showWeekV(){const V=$('v-week');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Week</h2>'+(db&&db.local?'<p class="lead">No athletes on this phone yet. Go to <a href="#settings">Settings</a> → Your data → Load my data file.</p>':'<p>Loading…</p>')+'</div></section>';return}
+function showWeekV(){const V=$('v-week');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Week</h2>'+(db&&db.local?'<p class="lead">No athletes yet. Add your athletes first, and their season builds itself.</p><p><a class="tbtn" href="#athletes">＋ Add athletes</a></p><p class="tnote">Changing phone? Load your data file in Settings → Your data.</p>':'<p>Loading…</p>')+'</div></section>';return}
  if(!stageData)getStages().then(()=>{if(!$('v-week').hidden)showWeekV()}).catch(()=>{});
  const a=athletes.find(x=>x.id===wkAth)||athletes[0];wkAth=a.id;const ni=Math.max(0,athWeekIdx(a)),w=a.weeks[ni],it=stageData?athItems(a)[ni]:{k:1},S2=STG[it.k];
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Week</h2><p class="lead">This week of training for one athlete, with their own times.</p>
@@ -1971,6 +1983,7 @@ function showAthletes(){
  <button class="back" id="athBack">‹ All athletes</button>
  <div class="ahero" style="--sd:${NS.d};--sd2:${PHC[nowx.ph]||'#2F5496'}"><span class="av">${esc(initials(p.name))}</span><div style="flex:1;min-width:200px"><h2>${esc(p.name)}</h2>
  <div class="chips">${[p.age&&p.age+' years',p.group,p.event,p.school,p.status].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('')}${p.peak?`<span class="hot">★ Peak: ${esc(p.peak)} · ${esc(fmtD(p.peakDate,{day:'numeric',month:'short',year:'numeric'}))}</span>`:''}${cdChip(a)}</div></div></div>
+ <div class="ajump">${[['Plan','.aplan'],['Season','#aws'],['Graph','#agraph'],['This week','.awk'],['Journal','#ajr'],['Readiness','#rdf'],['Progress','.pcard'],['Tests','#tsf'],['Growth','#agrow'],['PBs','.pbg']].map(([t,q])=>`<button type="button" data-jump="${q}">${t}</button>`).join('')}</div>
  <div class="aplan" style="--tc:${NS.d}">${coach?`<p style="margin:0 0 8px;text-align:right"><button type="button" class="back" id="athRemove" style="margin:0;border-color:#C62828;color:#C62828">Remove this athlete</button></p>`:''}${athIn?athEditHTML(a):'<details class="aedit" id="aeditLoad"><summary>Plan for this athlete</summary><p class="lead">Loading\u2026</p></details>'}</div>
  <h3 class="sh" style="--c:${CS.d}">Macrocycle<small>${items.length} weeks · ${athPlanLen(a)}-week plan · ${esc(TYPES[athTypeIdx(a)])}</small></h3>
  <div class="bars" id="aws">${mcBoard(items,{now,sel:athWeek})}</div>
@@ -2040,7 +2053,8 @@ function inputHTML(ref,type,opts){
 }
 function nChanges(){return unsentCount()}
 document.addEventListener('click',e=>{const b=e.target.closest('.stabs button');if(!b)return;const si=+b.closest('.stabs').dataset.si;setTab[si]=+b.dataset.ti;const y=scrollY;showSettings();scrollTo(0,y)});
-async function showSettings(){
+async function showSettings(){await showSettingsCore();setAccordion()}
+async function showSettingsCore(){
  const V=$('v-settings');
  if(!settingsData||!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the settings…</p></div></section>';try{settingsData=settingsData||await getJSON('data/settings.json');meetsData=meetsData||await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the settings.</p></div></section>';return}}
  if(!chg)chg=freshChg();
@@ -2058,8 +2072,7 @@ async function showSettings(){
   return `<tr><td>${esc(fmtD(m.from,{day:'numeric',month:'short'}))}</td><td>${esc(m.name)}</td><td>${sel('type',MT,e.type??m.type)}</td><td>${sel('ageFrom',AG,e.ageFrom??m.ageFrom)}</td><td>${sel('ageTo',AG,e.ageTo??m.ageTo)}</td></tr>`}).join('');
  V.innerHTML=`<section class="vw band set"><div class="wrap">
  <h2>Settings</h2>
-${coach?`<p class="lead">Change anything here. Changed boxes turn gold and the Plan and Athletes pages show them straight away. Tap <b>Keep in the app</b> to keep them every day (green boxes), or <b>Send to Claude</b> to put them into the Excel workbook too.</p>`:'<p class="lead">Every setting of the program. Changed boxes turn gold and the Plan page shows them straight away.</p>'}
- <p class="lead">Straight away: the Plan page shows your changes (the season, every week, every day and every session, and the graphs), worked out with your workbook's own formulas. <a href="#plan" id="setSeeGraphs">See the graphs</a></p>
+${coach?`<p class="lead">Change any box: it turns gold and the plans redo straight away. Tap <b>Keep in the app</b> to keep it (green).</p>`:'<p class="lead">Every setting of the program. Changed boxes turn gold and the Plan page shows them straight away.</p>'}
  ${coach?`${keptLine}<div class="note" id="setStatus">${status}</div>`:`<div class="note" style="border:2px solid #2E75B6">Try anything: change a box and open the Plan page to see the season, weeks and graphs redo with the program’s own formulas. Your changes stay on this phone only.</div>`}
  ${secs}
  <h3 class="sh" style="--c:#1F3864">Your data on this phone</h3>
@@ -2079,7 +2092,7 @@ ${coach?`<p class="lead">Change anything here. Changed boxes turn gold and the P
  <h3>Note for Claude</h3>
  <textarea id="setNote" style="width:100%;min-height:80px;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)" placeholder="Anything else you want changed in the plan">${esc(chg.note)}</textarea>
  </div></section>
- <div class="bar2"><span id="setCount">${nChanges()} change${nChanges()===1?'':'s'}</span>${coach?`<button id="setKeep">Keep in the app</button>`:''}<button class="ghost" id="setUndo">Undo unsent changes</button></div>`;
+ <div class="bar2" data-n="${nChanges()}"><span id="setCount">${nChanges()} change${nChanges()===1?'':'s'}</span>${coach?`<button id="setKeep">Keep in the app</button>`:''}<button class="ghost" id="setUndo">Undo unsent changes</button></div>`;
  $('nmAdd').addEventListener('click',()=>{const m={from:$('nmFrom').value,to:$('nmTo').value,name:$('nmName').value.trim(),venue:$('nmVenue').value.trim(),type:$('nmType').value,ageFrom:$('nmA1').value,ageTo:$('nmA2').value};
   if(!m.from||!m.name){$('setCount').textContent='Give the meet a first day and a name.';return}chg.add.push(m);setDirty=true;showSettings()});
  $('nmList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;chg.add.splice(+b.dataset.rm,1);setDirty=true;showSettings()});
@@ -2101,7 +2114,7 @@ function onSetInput(e){
   if(t.value===(m[f]||''))delete e[f];else e[f]=t.value;
   if(Object.keys(e).length)chg.meets[k]=e;else delete chg.meets[k];t.classList.toggle('chg',f in e);setDirty=true}
  else return;
- const sc=$('setCount');if(sc)sc.textContent=`${nChanges()} change${nChanges()===1?'':'s'}`;
+ const sc=$('setCount');if(sc){sc.textContent=`${nChanges()} change${nChanges()===1?'':'s'}`;if(sc.parentNode)sc.parentNode.dataset.n=nChanges()}
 }
 $('v-settings').addEventListener('change',onSetInput);$('v-settings').addEventListener('input',e=>{if(e.target.id==='setNote'){chg.note=e.target.value;setDirty=true}});
 async function keepChanges(){
@@ -2245,8 +2258,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ck]');if(b
 document.addEventListener('change',e=>{if(e.target.id==='ckDate'){ckDate=e.target.value||todayISO();const y=scrollY;showCheck();scrollTo(0,y)}if(e.target.id==='lgDate'){lgDate=e.target.value||todayISO();const y=scrollY;showLog();scrollTo(0,y)}
  const row=e.target.closest('#ckRows .sqr');if(row&&ckTab!=='growth'){const v={};row.querySelectorAll('[data-k]').forEach(el=>v[el.dataset.k]=el.value);const [adv,ac]=ckTab==='daily'?dailyAdvice(v.pain,v.sleep,v.energy,v.sore):weeklyAdvice(v);const em=row.querySelector('.adv');em.textContent=adv||'Not checked';em.style.setProperty('--c',ac||'#c3cad6')}});
 // growth on the athlete page
-function growthHTML(a){const G=growthRows(a.id);if(!G.length)return `<h3 class="sh" style="--c:#00897B">Growth</h3><p class="lead">No measurements yet. Add them on the Check page → Growth.</p>`;
- return `<h3 class="sh" style="--c:#00897B">Growth<small>height every 2–3 months</small></h3><div class="ml">${G.slice().reverse().map(r=>{const gr=growthRate(a.id,r.date,r.height);return `<div class="mi" style="--mc:${gr!=null&&gr>=7?'#d64545':'#00897B'}"><div class="md"><b>${esc(fmtD(r.date,{day:'numeric'}))}</b><small>${esc(fmtD(r.date,{month:'short'}))}</small></div><div class="mn"><b>${cmOf(r.height).toFixed(1)} cm${r.weight?' · '+esc(r.weight)+' kg':''}</b>${gr!=null?`<small>${gr.toFixed(1)} cm a year${gr>=7?' · '+SPURT:''}</small>`:''}${r.note?`<small>${esc(r.note)}</small>`:''}</div></div>`}).join('')}</div>`}
+function growthHTML(a){const G=growthRows(a.id);if(!G.length)return `<h3 class="sh" id="agrow" style="--c:#00897B">Growth</h3><p class="lead">No measurements yet. Add them on the Check page → Growth.</p>`;
+ return `<h3 class="sh" id="agrow" style="--c:#00897B">Growth<small>height every 2–3 months</small></h3><div class="ml">${G.slice().reverse().map(r=>{const gr=growthRate(a.id,r.date,r.height);return `<div class="mi" style="--mc:${gr!=null&&gr>=7?'#d64545':'#00897B'}"><div class="md"><b>${esc(fmtD(r.date,{day:'numeric'}))}</b><small>${esc(fmtD(r.date,{month:'short'}))}</small></div><div class="mn"><b>${cmOf(r.height).toFixed(1)} cm${r.weight?' · '+esc(r.weight)+' kg':''}</b>${gr!=null?`<small>${gr.toFixed(1)} cm a year${gr>=7?' · '+SPURT:''}</small>`:''}${r.note?`<small>${esc(r.note)}</small>`:''}</div></div>`}).join('')}</div>`}
 
 // ===================== MEETS PAGE: see and set every meet (type + ages), by age group =====================
 let mtAge='all',mtOpen=null;
@@ -2286,6 +2299,17 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-mt]');if(h
  const t=e.target.closest('[data-mk2]');if(t){mtSet(t.dataset.mk2,'type',t.dataset.mv);const y=scrollY;showMeets();scrollTo(0,y);return}
  const a=e.target.closest('[data-mage]');if(a){mtAge=a.dataset.mage;const y=scrollY;showMeets();scrollTo(0,y)}});
 document.addEventListener('change',e=>{const s=e.target.closest('[data-mk3]');if(!s)return;mtSet(s.dataset.mk3,s.dataset.mf,s.value);const y=scrollY;showMeets();scrollTo(0,y)});
+
+
+// ----- settings as fold-out sections -----
+const setOpenS=new Set();
+function setAccordion(){const w=document.querySelector('#v-settings .wrap');if(!w)return;const hs=[...w.querySelectorAll(':scope > h3.sh')];
+ hs.forEach(h=>{if(h.dataset.acc)return;h.dataset.acc='1';const body=document.createElement('div');body.className='sacc';let n=h.nextSibling;while(n&&!(n.nodeType===1&&n.matches('h3.sh'))){const nx=n.nextSibling;body.appendChild(n);n=nx}h.after(body);
+  const t=h.textContent.trim();h.classList.add('acch');h.setAttribute('role','button');h.tabIndex=0;const open=setOpenS.has(t);body.hidden=!open;h.classList.toggle('open',open);
+  const tog=()=>{const o=body.hidden;body.hidden=!o;h.classList.toggle('open',o);if(o)setOpenS.add(t);else setOpenS.delete(t)};h.onclick=tog;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}}});
+ if(!w.querySelector('.acchint')&&hs.length)hs[0].insertAdjacentHTML('beforebegin','<p class="tnote acchint">Tap a section to open it.</p>')}
+// ----- athlete page: jump bar -----
+document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=document.querySelector(b.dataset.jump);if(t){const y=t.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:'smooth'})}});
 
 // ===================== FRIENDLY LAYER: Today, bottom bar, squad, countdown, progress, graph help, share, stopwatch =====================
 const NAVS={today:['Today','#0a3a8c','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],plan:['Plan','#548235','M4 5h16v15H4zM4 9h16M8 3v4M16 3v4'],athletes:['Athletes','#7030A0','M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5'],week:['Week','#2E75B6','M4 5h16v15H4zM4 9h16M8 13h2M12 13h2M16 13h2M8 17h2M12 17h2'],group:['Group','#1F3A93','M4 20V10M10 20V4M16 20v-7M22 20H2'],paces:['Paces','#00897B','M12 22a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 10v4l3 2M10 2h4'],meets:['Meets','#C55A11','M6 4h12v4a6 6 0 0 1-12 0zM12 14v4M8 21h8M6 6H3a3 3 0 0 0 3 4M18 6h3a3 3 0 0 1-3 4'],tests:['Tests','#C62828','M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3'],check:['Check','#009e60','M20 6L9 17l-5-5'],log:['Log','#6D4C41','M6 3h12v18H6zM9 8h6M9 12h6M9 16h4'],settings:['Settings','#5a6678','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z'],library:['Library','#B8860B','M4 4h6v16H4zM10 4h4v16h-4zM15 5l4-1 3 15-4 1z'],more:['More','#0a3a8c','M5 12h.01M12 12h.01M19 12h.01']};
