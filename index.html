@@ -1756,7 +1756,10 @@ const colC=c=>AGEC[c]||PLANC[c]||TYPEC[c]||({Peak:'#7030A0',Main:'#C55A11',Devel
 let setTab={};
 function setGridHTML(s,si){const cols=s.grid.cols;const ti=Math.min(setTab[si]||0,cols.length-1);const C=colC(cols[ti]);
  return `<div class="stabs" data-si="${si}">${cols.map((c,i)=>`<button type="button" data-ti="${i}" class="${i===ti?'on':''}" style="--tc:${colC(c)}">${esc(c)}</button>`).join('')}</div>
- <div class="scol" style="--tc:${C}"><div class="scolh">${esc(cols[ti])}</div>${s.grid.rows.map(r=>{const gh=limGroup(r.refs[0]);return `${gh?`<div class="sgrp">${esc(gh)}</div>`:''}<label class="srow"><span>${esc(r.label)}${r.type==='percent'?' (%)':''}</span>${inputHTML(r.refs[ti],r.type,r.options||[])}</label>`}).join('')}</div>`}
+ <div class="scol" style="--tc:${C}"><div class="scolh">${esc(cols[ti])}</div>${s.grid.rows.map(r=>{const gh=limGroup(r.refs[0]);return `${gh?`<div class="sgrp">${esc(gh)}</div>`:''}<label class="srow"><span>${esc(r.label)}${r.type==='percent'?' (%)':''}</span>${inputHTML(r.refs[ti],r.type,r.options||[])}</label>${s.id==='plans'&&r.label==='Plan type'?typePctRow(shownVal(r.refs[ti],'select')):''}`}).join('')}</div>`}
+function typePctRow(tn){const T=settingsData&&settingsData.sections.find(x=>x.id==='types');if(!T)return '';const i=T.grid.cols.indexOf(String(tn));if(i<0)return '';const n=T.grid.cols.filter((c,k)=>k!==i);
+ return `<label class="srow" style="background:#fff7d1;border-radius:10px;padding:6px 8px"><span><b>General preparation %</b> for ${esc(tn)}<br><small style="color:var(--soft)">The rest of the preparation is specific work. Change the number and the plan redoes. Every plan that uses ${esc(tn)} shares this number.</small></span>${inputHTML(T.grid.rows[0].refs[i],T.grid.rows[0].type,[])}</label>`}
+function planTypeRefs(){const P=settingsData&&settingsData.sections.find(x=>x.id==='plans');const r=P&&P.grid.rows.find(x=>x.label==='Plan type');return r?r.refs:[]}
 const LIMG={128:'Tempo and aerobic',134:'Speed - accelerations and flies',138:'Speed endurance and ladders',149:'Special endurance 1 and 2',157:'Days a week',161:'Event totals',166:'Special endurance distances',170:'Ladder start',172:'Jumps, throws, hills, circuits and drills'};
 function limGroup(ref){const m=/^SETTINGS!C(\d+)$/.exec(ref);return m?LIMG[+m[1]]||'':''}
 // ===== Plan page: plan settings, tappable meets, athletes on the board =====
@@ -2007,9 +2010,9 @@ async function showSettings(){
  const kc=keptCount(),keptLine=kc?`<div class="note" style="border:2px solid var(--green)">${kc} kept change${kc===1?'':'s'} in the app (green boxes). The Plan and Athletes pages use them every time. <button type="button" class="back" id="setUnkeep" style="margin:0 0 0 8px">Remove kept changes</button></div>`:'';
  const status=st2==='waiting'?`Sent ${esc(fmtD((changes.sent||'').slice(0,10),{day:'numeric',month:'short'}))}. Tell Claude in the chat: "update the app".`:st2==='applied'?`Applied${changes.version?' in '+esc(changes.version):''}${changes.applied?' on '+esc(fmtD(changes.applied.slice(0,10),{day:'numeric',month:'short'})):''}.`:'No changes sent yet.';
  const ORD=['Limits by age group','Main meet and peaks',"Each plan's own settings",'Plan types - general preparation (% of the preparation)','Deload before a meet (% of the plan)','Season rules','Broken runs, facility and rest'];
- const SECN={'Limits by age group':'1. Limits by age group',"Main meet and peaks":'2. Main meet and peaks for each plan',"Each plan's own settings":"3. Each plan's own settings (the defaults)",'Plan types - general preparation (% of the preparation)':'4. Plan types - general preparation %','Deload before a meet (% of the plan)':'5. Deload before a meet (% of the plan)','Season rules':'6. Season rules','Broken runs, facility and rest':'7. Broken runs, facility and rest'};
- const SECT={"Each plan's own settings":'The Plan page uses these when you open a plan. Picking an age group, type or days at the top of the Plan page shows that pick without changing these.','Broken runs, facility and rest':'The two "override" boxes beat the age-group rest values in section 1 when filled. Empty = automatic.'};
- const secs=settingsData.sections.map((s,si)=>[s,si]).sort((x,y)=>{const a=ORD.indexOf(x[0].title),b=ORD.indexOf(y[0].title);return (a<0?99:a)-(b<0?99:b)}).map(([s,si])=>`<h3 class="sh" style="--c:${SXC[si%SXC.length]}">${esc(SECN[s.title]||s.title)}</h3>${SECT[s.title]?`<p class="lead" style="margin:-4px 0 8px;font-size:14px">${esc(SECT[s.title])}</p>`:''}${s.fields?`<div class="flds">${s.fields.map(f=>`<label>${esc(f.label)}${inputHTML(f.ref,f.type,f.options||[])}</label>`).join('')}</div>`:''}${s.grid?setGridHTML(s,si):''}`).join('');
+ const SECN={'Limits by age group':'1. Limits by age group',"Main meet and peaks":'2. Main meet and peaks for each plan',"Each plan's own settings":"3. Each plan's own settings (the defaults)",'Plan types - general preparation (% of the preparation)':'4. Plan types - general preparation %','Deload before a meet (% of the plan)':'4. Deload before a meet (% of the plan)','Season rules':'5. Season rules','Broken runs, facility and rest':'6. Broken runs, facility and rest'};
+ const SECT={"Each plan's own settings":'Each plan length has its own type, and next to the type its general preparation %. When you pick an age group or plan length on the Plan page, it uses the type set here.','Broken runs, facility and rest':'The two "override" boxes beat the age-group rest values in section 1 when filled. Empty = automatic.'};
+ const secs=settingsData.sections.map((s,si)=>[s,si]).filter(([s])=>s.id!=='types').sort((x,y)=>{const a=ORD.indexOf(x[0].title),b=ORD.indexOf(y[0].title);return (a<0?99:a)-(b<0?99:b)}).map(([s,si])=>`<h3 class="sh" style="--c:${SXC[si%SXC.length]}">${esc(SECN[s.title]||s.title)}</h3>${SECT[s.title]?`<p class="lead" style="margin:-4px 0 8px;font-size:14px">${esc(SECT[s.title])}</p>`:''}${s.fields?`<div class="flds">${s.fields.map(f=>`<label>${esc(f.label)}${inputHTML(f.ref,f.type,f.options||[])}</label>`).join('')}</div>`:''}${s.grid?setGridHTML(s,si):''}`).join('');
  const MT=['',...settingsData.meetTypes],AG=['',...settingsData.ages];
  const mkey=m=>m.from+'|'+m.name;
  const meetRows=meetsData.map(m=>{const k=mkey(m),e=chg.meets[k]||{},sel=(f,opts,val)=>`<select data-mk="${esc(k)}" data-mf="${f}" class="${f in e?'chg':''}">${opts.map(o=>`<option${o===val?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
@@ -2023,7 +2026,7 @@ ${coach?`<p class="lead">Change anything here. Changed boxes turn gold and the P
  <h3 class="sh" style="--c:#1F3864">Your data on this phone</h3>
  <div class="note" style="border:2px solid #1F3864">Everything you save (athletes, journal, tests, readiness, kept settings) stays on this phone only. Save a copy now and then, and load it on a new phone.
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" class="back" id="dbExport" style="margin:0">Save a copy of my data</button><label class="back" style="margin:0;cursor:pointer">Load my data file<input type="file" id="dbImport" accept=".json,application/json" hidden></label><span id="dbMsg"></span></div></div>
- <h3 class="sh" style="--c:#7030A0">8. Meets - type and ages</h3>
+ <h3 class="sh" style="--c:#7030A0">7. Meets - type and ages</h3>
  <div class="tbl"><table><thead><tr><th>Date</th><th>Meet</th><th>Type</th><th>Ages from</th><th>Ages to</th></tr></thead><tbody id="mtb">${meetRows}</tbody></table></div>
  <h3>Add a meet</h3>
  <div class="flds">
@@ -2049,7 +2052,7 @@ ${coach?`<p class="lead">Change anything here. Changed boxes turn gold and the P
  const rk=$('setUnkeep');if(rk)rk.addEventListener('click',async()=>{if(!confirm('Remove all kept changes? The app goes back to your workbook plan.'))return;try{await db.doc('settings/kept').set({cells:{},meets:{},add:[],kept:new Date().toISOString()})}catch(e){}});
 }
 function onSetInput(e){
- const t=e.target;
+ const t=e.target;if(t.dataset&&planTypeRefs().includes(t.dataset.ref)&&e.type==='change')setTimeout(()=>{const y=scrollY;showSettings();scrollTo(0,y)},0);
  if(t.dataset.ref){const ref=t.dataset.ref,ty=t.dataset.t;let v=t.value;const cur=baseOf(ref),wb=curOf(ref);
   if(ty==='percent'&&v!==''){const n=parseFloat(v);v=isNaN(n)?v:Math.round(n)/100}
   else if((ty==='number'||ty==='text'||ty==='select')&&v!==''&&!isNaN(+v)&&(typeof cur==='number'||typeof wb==='number'))v=+v;
@@ -2093,7 +2096,9 @@ $('prev').addEventListener('click',async()=>{if(st.week>0){await leaveDay();st.w
 $('next').addEventListener('click',async()=>{if(st.week<weeks().length-1){await leaveDay();st.week++;st.day=-1;showWeek()}});
 $('today').addEventListener('click',async()=>{await leaveDay();const i=todayIdx(weeks());st.week=i>=0?i:0;st.day=-1;showWeek()});
 addEventListener('keydown',e=>{if(/SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
-['age','plan','type','days'].forEach(id=>$(id).addEventListener('change',async()=>{await leaveDay();touched=true;st.age=$('age').value;st.plan=+$('plan').value;st.type=+$('type').value;st.days=+$('days').value;save();load()}));
+['age','plan','type','days'].forEach(id=>$(id).addEventListener('change',async()=>{await leaveDay();touched=true;st.age=$('age').value;st.plan=+$('plan').value;st.type=+$('type').value;st.days=+$('days').value;
+ if(id==='age'||id==='plan'){try{if(!settingsData)settingsData=await getJSON('data/settings.json');if(!chg)chg=freshChg();const refs=planTypeRefs(),pi=PLANS.indexOf(st.plan);const tn=refs[pi]?String(shownVal(refs[pi],'select')):'';const k=TYPES.indexOf(tn);if(k>=0){st.type=k;$('type').value=String(k)}}catch(e){}}
+ save();load()}));
 // ----- phone: sheet sections as cards that fit the screen -----
 const PHONE=()=>matchMedia('(max-width:760px)').matches;
 function shSecCards(name,s,lists){const C=s.c,cs=BiomechEngine.colStr;const byR={};
