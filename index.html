@@ -1487,7 +1487,7 @@ async function connect(){
  db.collection('tests').orderBy('date','desc').limit(5000).onSnapshot(q=>{testList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#rdf,#tsf,#ajr,#aedit'))showAthletes();if(!$('v-today').hidden)showToday()},()=>{});
  db.collection('records').limit(20000).onSnapshot(q=>{recList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&athSel&&!(document.activeElement||document.body).closest('#ajr,#aedit,#rdf,#tsf'))showAthletes()},()=>{});
  db.collection('athletes').onSnapshot(q=>{
-  athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));
+  athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));athletes.forEach(a=>{a.weeks=(a.weeks||[]).map(w=>seSwap(a,w))});
   if(athSel)athSel=athletes.find(a=>a.id===athSel.id)||null;
   if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#ajr'))showAthletes();
   if(!$('v-today').hidden)showToday();
@@ -1581,7 +1581,7 @@ function athKey(a,i){const wk=a.weeks[i];return JSON.stringify([a.id,wk&&wk.w,en
 async function athWeekCompute(a,i){const key=athKey(a,i);if(athCache.has(key))return athCache.get(key);if(athBusy.has(key))return null;
  const k=athBlock(a),wk=a.weeks[i];if(k<0||!wk)return null;athBusy.add(key);
  try{const labels=((wk.rows&&wk.rows.length?wk.rows:(a.weeks[0]||{}).rows)||[]).map(r=>r[0]);
-  const r=await ewCall('athweek',{changes:engChanges(),k,w:wk.w,labels});const out={...r,start:r.start||wk.start,live:true};athCache.set(key,out);return out}
+  const r=await ewCall('athweek',{changes:engChanges(),k,w:wk.w,labels});const out=seSwap(a,{...r,start:r.start||wk.start,live:true});athCache.set(key,out);return out}
  catch(e){athCache.set(key,null);return null}finally{athBusy.delete(key)}}
 const ATH_LIM=[['Tempo - most m','C',17],['Flies - most m','C',18],['Special end. 1 - longest m','C',19],['Special end. 2 - longest m','C',20],['Longest full run (m)','C',21],['Accelerations - most m','F',17],['Speed endurance - most m','F',18],['Special end. 1 - most reps','F',19],['Special end. 2 - most reps','F',20],['Flies type','F',21,['','10+10','15+20','15+25','20+20','20+30']],['Facility (blank = default)','I',16,['','Plan default','50','75','100 - 20m','100 - 25m','150','Track']],['Speed endurance execution','I',17,['','Auto','Broken 50','Broken 75','Broken 100','Broken 150','Continuous','Ladder Auto','Ladder Up','Ladder Down','Ladder Pyramid','Ladder Wave']],['SE1 execution','I',18,['','Auto','Broken 50','Broken 75','Broken 100','Broken 150','Continuous','Ladder Auto','Ladder Up','Ladder Down','Ladder Pyramid','Ladder Wave']],['SE2 execution','I',19,['','Auto','Broken 50','Broken 75','Broken 100','Broken 150','Continuous','Ladder Auto','Ladder Up','Ladder Down','Ladder Pyramid','Ladder Wave']],['Segment rest override (s)','I',20],['Rep rest override (min)','I',21]];
 const ATH_PB=['50m','80m','100m','150m','200m','300m','400m','800m'];
@@ -1905,6 +1905,12 @@ function athTotals(w){const R={};w.rows.forEach(r=>R[r[0]]=r[1]);
  const tiles=['Tempo','Accelerations','Flies','Speed endurance','Special endurance 1','Special endurance 2'].filter(k=>R[k]).map(k=>`<div class="tt" style="--ec:${wcol(k)}"><small>${esc(k)}</small><b>${esc(R[k])}</b></div>`).join('');
  const st=R['Strength and jumps'];
  return `<div class="tts">${tiles}</div>${st?`<div class="ttx"><b>Strength and jumps this week</b>${st.split('\n').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:''}`}
+// Week before any meet: SE2 moves to Monday and SE1 to SE2's day (more recovery before the meet)
+function seSwap(a,w){if(!w||!w.start||!w.rows)return w;const s7=isoAdd(w.start,7),e7=isoAdd(w.start,13);
+ const meet=(a.meets||[]).some(m=>m[2]&&m[2]>=s7&&m[2]<=e7)||(a.profile&&a.profile.peakDate&&a.profile.peakDate>=s7&&a.profile.peakDate<=e7);if(!meet)return w;
+ const i1=w.rows.findIndex(r=>r[0]==='Special endurance 1'),i2=w.rows.findIndex(r=>r[0]==='Special endurance 2');if(i1<0||i2<0)return w;
+ const r1=w.rows[i1],r2=w.rows[i2],d2=[2,3,4,5,6].find(c=>r2[c]);if(!d2||d2===2||!r1[2]||r1[d2])return w;
+ const n1=r1.slice(),n2=r2.slice();n2[2]=r2[d2];n2[d2]='';n1[d2]=r1[2];n1[2]='';const rows=w.rows.slice();rows[i1]=n1;rows[i2]=n2;return {...w,rows,seSwapped:true}}
 function noteTxt(a,w){let t=String(w.note||'');if(!w.start)return t;
  if(/The week before a main meet/i.test(t)){const s7=isoAdd(w.start,7),e7=isoAdd(w.start,13);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=s7&&m[2]<=e7))t=t.replace(/The week before a main meet/i,'The week before a peak meet')}
  if(/Main meet week/i.test(t)){const e0=isoAdd(w.start,6);if((a.meets||[]).some(m=>m[1]==='Peak'&&m[2]>=w.start&&m[2]<=e0))t=t.replace(/Main meet week/i,'Peak meet week')}
