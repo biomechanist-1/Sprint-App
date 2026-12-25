@@ -1835,8 +1835,8 @@ async function showSheet(name,V,intro,after){
  <div class="shbar"><span id="shMsg">${nSet?`${nSet} box${nSet===1?'':'es'} changed here (gold). Your workbook is not changed.`:'Showing your workbook. Change any coloured box: everything works out again with your formulas.'}</span>${nSet?`<button type="button" class="back" id="shReset">Back to the workbook</button>`:''}</div>
  ${L.map((s,i)=>`<section class="sx" id="sx${i}"><h3 class="sh" style="--c:${SXC[i%SXC.length]}">${esc(s.t)}</h3>${name==='GROUP'&&/^4\. This week/.test(s.t)?'<div id="gweek"></div>':shSecHTML(name,s,res.lists)}${after&&after.at===i?after.html:''}</section>`).join('')}
  </div></section>`;
- shFill(name,V,res);if(after&&after.draw)after.draw(res);if(name==='GROUP'){let last=res;const d0=after&&after.draw;if(d0)after.draw=r=>{last=r;d0(r)};sheetFold(V,grpOpen,sec=>{if(sec.querySelector('#ggraph')&&d0)d0(last)})}
- const rerun=async()=>{try{const r2=await shCompute(name,extraR);shFill(name,V,r2);if(after&&after.draw)after.draw(r2);const n=Object.keys(shState[name]||{}).length;$('shMsg').textContent=n?`${n} box${n===1?'':'es'} changed here (gold). Your workbook is not changed.`:'Showing your workbook.'}catch(e){}};
+ shFill(name,V,res);try{if(after&&after.draw)after.draw(res)}catch(e){console.error(e)}if(name==='GROUP'){let last=res;const d0=after&&after.draw;if(d0)after.draw=r=>{last=r;d0(r)};sheetFold(V,grpOpen,sec=>{if(sec.querySelector('#ggraph')&&d0)d0(last)})}
+ let shSeq=0;const rerun=async()=>{const my=++shSeq;const mg=$('shMsg');if(mg)mg.textContent='Working it out…';try{const r2=await shCompute(name,extraR);if(my!==shSeq)return;shFill(name,V,r2);try{if(after&&after.draw)after.draw(r2)}catch(e2){console.error(e2)}const n=Object.keys(shState[name]||{}).length;if(mg)mg.textContent=n?`${n} box${n===1?'':'es'} changed here (gold). Your workbook is not changed.`:'Showing your workbook.'}catch(e){if(my===shSeq&&mg)mg.textContent='Could not work this out: '+String(e&&e.message||e).slice(0,140)+'. Close the app and open it again.'}};
  V.onchange=e=>{const el=e.target.closest('[data-in]');if(!el)return;const all={};L.forEach(s=>Object.assign(all,s.c));const a=el.dataset.in;shState[name]=shState[name]||{};
   const raw=el.value;if(raw===''){shState[name][a]=''}else shState[name][a]=shParse(raw,all[a]||{});shSave();rerun()};
  const rb=$('shReset');if(rb)rb.onclick=()=>{delete shState[name];shSave();showSheet(name,V,intro,after)};
@@ -1872,7 +1872,7 @@ function pacBuild(V,res){
  card.addEventListener('change',e=>{if(e.target.id==='pdD'){try{localStorage.setItem('bsa_pdrow',e.target.value)}catch(x){}pacPredDraw(V,V._pres,true);shFill('PACES',V,V._pres);pacPredDraw(V,V._pres,false)}});
  // race calculator: one event at a time
  const S1=pacSec(V,/^1\./);if(S1){const G=pacCards(S1);if(G.length>1){const nm=g=>(g.head.querySelector('.cct>span')||{}).textContent.split(/\s+-\s+/)[0].trim();
-  let pick=localStorage.getItem('bsa_pcev')||nm(G[0]);if(!G.some(g=>nm(g)===pick))pick=nm(G[0]);
+  let pick=nm(G[0]);try{pick=localStorage.getItem('bsa_pcev')||pick}catch(e){}if(!G.some(g=>nm(g)===pick))pick=nm(G[0]);
   const box=document.createElement('label');box.className='pcpick';box.innerHTML=`<span>Event</span><select id="pcEv">${G.map(g=>`<option${nm(g)===pick?' selected':''}>${esc(nm(g))}</option>`).join('')}</select>`;
   const w=S1.querySelector('.ccw');w.insertBefore(box,w.querySelector('.cc'));
   const show=()=>{const v=$('pcEv').value;G.forEach(g=>g.cards.forEach(c=>c.hidden=nm(g)!==v))};show();
@@ -1895,7 +1895,7 @@ function pacBuild(V,res){
 }
 function pacPredDraw(V,res,rebuild){const card=$('pacPred');if(!card)return;
  const O=JSON.parse(card.dataset.opts||'{}');
- let r=+(localStorage.getItem('bsa_pdrow')||143);if(!PAC_TROWS.includes(r))r=143;
+ let r=143;try{r=+(localStorage.getItem('bsa_pdrow')||143)}catch(e){}if(!PAC_TROWS.includes(r))r=143;
  if(rebuild){
   const dist=PAC_TROWS.map(x=>[x,pacNum(res.v['B'+x])]).filter(x=>x[1]);
   const sel=(col,arr)=>`<select data-in="${col}${r}" data-sh="PACES"><option value=""></option>${(arr||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
@@ -1945,7 +1945,7 @@ function pacAth(V,res){const d=$('pcAth');if(!d)return;const v=a=>pacNum(res.v[a
  const has=v('C114')!=null||v('D114')!=null||v('E114')!=null;
  d.innerHTML=!has?'':notes.length?`<div class="pcwarn pcnotes"><b>Check: ${esc(nm)}</b>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}<p class="pcsm">Training times come from the goals. Change goals on the athlete’s page.</p></div>`:`<div class="pcok">Goals and training paces fit together.</div>`}
 function pacMin(V){V.querySelectorAll('#pacPred .pcout b[data-o],section.sx b[data-o]').forEach(b=>{const a=b.dataset.o,m=/^([HIJK])(\d+)$/.exec(a);if(!m||+m[2]<133||+m[2]>149&&!b.closest('#pacPred'))return;const t=b.textContent.trim();if(/^\d+(\.\d+)?$/.test(t)&&+t>=60){const x=+t;b.textContent=Math.floor(x/60)+':'+(x%60).toFixed(2).padStart(5,'0')}})}
-function pacesDraw(V,res){V._pres=res;pacBuild(V,res);pacPredDraw(V,res,false);pacRows(V,res);pacAth(V,res);pacMin(V)}
+function pacesDraw(V,res){V._pres=res;for(const f of [pacBuild,pacPredDraw,pacRows,pacAth])try{f(V,res,false)}catch(e){console.error(e)}try{pacMin(V)}catch(e){}}
 const SXC=['#1F3864','#2E75B6','#548235','#C55A11','#7030A0','#0070C0','#2F5496','#00897b'];
 function showPaces(){const V=$('v-paces');showSheet('PACES',V,`<h2>Paces</h2><p class="lead">Predict race times, race targets and training paces. Worked out with your workbook’s own formulas.</p>`,{draw:r=>pacesDraw(V,r)})}
 function groupRows(res){const out=[];for(let r=53;r<=100;r++){const w=res.v['EH'+r];if(w==null||w==='')continue;const n=k=>{const x=res.v[k+r];return typeof x==='number'?x:0};const ok=k=>{const x=res.v[k+r];return x!=null&&!(typeof x==='object')};
