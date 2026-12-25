@@ -1945,7 +1945,16 @@ function pacAth(V,res){const d=$('pcAth');if(!d)return;const v=a=>pacNum(res.v[a
  const has=v('C114')!=null||v('D114')!=null||v('E114')!=null;
  d.innerHTML=!has?'':notes.length?`<div class="pcwarn pcnotes"><b>Check: ${esc(nm)}</b>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}<p class="pcsm">Training times come from the goals. Change goals on the athlete’s page.</p></div>`:`<div class="pcok">Goals and training paces fit together.</div>`}
 function pacMin(V){V.querySelectorAll('#pacPred .pcout b[data-o],section.sx b[data-o]').forEach(b=>{const a=b.dataset.o,m=/^([HIJK])(\d+)$/.exec(a);if(!m||+m[2]<133||+m[2]>149&&!b.closest('#pacPred'))return;const t=b.textContent.trim();if(/^\d+(\.\d+)?$/.test(t)&&+t>=60){const x=+t;b.textContent=Math.floor(x/60)+':'+(x%60).toFixed(2).padStart(5,'0')}})}
-function pacesDraw(V,res){V._pres=res;for(const f of [pacBuild,pacPredDraw,pacRows,pacAth])try{f(V,res,false)}catch(e){console.error(e)}try{pacMin(V)}catch(e){}}
+
+const PAC_S6T={118:'100m acceleration targets (hand)',121:'Flying sprints, fast part only (hand)',124:'200m race splits (hand)',127:'400m race splits (hand)'};
+function pacS6(V,res){const S6=pacSec(V,/^6\./);if(!S6)return;
+ S6.querySelectorAll('.ccnote').forEach(p=>{if(/^Training times are pulled individually/.test(p.textContent.trim()))p.textContent='Each athlete’s own times. A blank box = not entered yet.'});
+ S6.querySelectorAll('.ccw>.cc').forEach(c=>{const b=c.querySelector('b[data-o]');if(!b)return;const r=+(/\d+$/.exec(b.dataset.o)||[0])[0];
+  const t=c.querySelector('.cct');if(t&&PAC_S6T[r]){const sp=t.querySelector('span')||t;if(!t.dataset.en0){t.dataset.en0='1';sp.textContent=PAC_S6T[r]}}
+  if(r>=111&&r<=114){let any=false;c.querySelectorAll('.cci').forEach(x=>{const v=x.querySelector('b[data-o]');const e=!v||v.textContent.trim()==='';x.hidden=e;if(!e)any=true});
+   let n=c.querySelector('.pcempty');if(!n){n=document.createElement('p');n.className='ccnote pcempty';c.appendChild(n)}
+   n.hidden=any;n.textContent=r===112?'None yet this season. It fills in from the race results you add in the athlete’s Meets list.':'Not entered yet.'}})}
+function pacesDraw(V,res){V._pres=res;for(const f of [pacBuild,pacPredDraw,pacRows,pacAth,pacS6])try{f(V,res,false)}catch(e){console.error(e)}try{pacMin(V)}catch(e){}}
 const SXC=['#1F3864','#2E75B6','#548235','#C55A11','#7030A0','#0070C0','#2F5496','#00897b'];
 function showPaces(){const V=$('v-paces');showSheet('PACES',V,`<h2>Paces</h2><p class="lead">Predict race times, race targets and training paces. Worked out with your workbook’s own formulas.</p>`,{draw:r=>pacesDraw(V,r)})}
 function groupRows(res){const out=[];for(let r=53;r<=100;r++){const w=res.v['EH'+r];if(w==null||w==='')continue;const n=k=>{const x=res.v[k+r];return typeof x==='number'?x:0};const ok=k=>{const x=res.v[k+r];return x!=null&&!(typeof x==='object')};
