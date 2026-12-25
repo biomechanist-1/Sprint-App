@@ -1807,14 +1807,47 @@ function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Check</h2><p class="lead">The squad today: readiness, the decision, this week and the next meet for every athlete. Readiness comes from the 1-minute check on each athlete’s page.</p><div class="ckg">${rows}</div></div></section>`}
 // ===== WEEK =====
 let wkAth=null;
-function showWeekV(){const V=$('v-week');if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap"><h2>Week</h2>'+(db&&db.local?'<p class="lead">No athletes yet. Add your athletes first, and their season builds itself.</p><p><a class="tbtn" href="#athletes">＋ Add athletes</a></p><p class="tnote">Changing phone? Load your data file in Settings → Your data.</p>':'<p>Loading…</p>')+'</div></section>';return}
- if(!stageData)getStages().then(()=>{if(!$('v-week').hidden)showWeekV()}).catch(()=>{});
- const a=athletes.find(x=>x.id===wkAth)||athletes[0];wkAth=a.id;const ni=Math.max(0,athWeekIdx(a)),w=a.weeks[ni],it=stageData?athItems(a)[ni]:{k:1},S2=STG[it.k];
- V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Week</h2><p class="lead">This week of training for one athlete, with their own times.</p>
- <div class="achips" id="wkp">${athletes.map(x=>`<button data-id="${esc(x.id)}" class="${x.id===a.id?'on':''}">${esc(x.profile.name.split(' ')[0])}</button>`).join('')}</div>
- ${w?`<div class="awk" style="--sd:${S2.d}">${athHead(a,w,ni,ni,it,S2)}<div class="awk-b">${athDays(w,true,'wv')}${w.own?`<div class="own"><b>Own times</b> · ${esc(w.own.replace(/^Own times[^:]*:\s*/,''))}</div>`:''}</div></div>`:'<p>No week.</p>'}
- </div></section>`;
- $('wkp').onclick=e=>{const b=e.target.closest('button');if(!b)return;wkAth=b.dataset.id;showWeekV()}}
+let wkMode='g',wkOpenG=null;
+const ELCOL=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
+function wkPlanPick(){let P=st.plan,t=st.type,d=st.days;try{if(settingsData){if(!chg)chg=freshChg();const pl=settingsData.sections.find(x=>x.id==='plans');const piu=parseInt(String(shownVal(pl.fields[0].ref,'select')||''));if(PLANS.includes(piu))P=piu;const pi=PLANS.indexOf(P);
+ const dr=pl.grid.rows.find(x=>x.label==='Training days a week');if(dr){const v=+shownVal(dr.refs[pi],'select');if(v===3||v===5)d=v}
+ const tr=pl.grid.rows.find(x=>x.label==='Plan type');if(tr){const k=TYPES.indexOf(String(shownVal(tr.refs[pi],'select')));if(k>=0)t=k}}}catch(e){}return {P,t,d}}
+function wkLimits(age){try{const L=settingsData.sections.find(x=>x.id==='limits');const i=AGES.indexOf(age);if(!L||i<0)return '';
+ return `<table class="gwt"><tbody>${L.grid.rows.map(r=>{const v=shownVal(r.refs[i],r.type);return v===''||v==null?'':`<tr style="--ec:${wcol(r.label)}"><td>${esc(r.label)}</td><td class="n" colspan="2">${esc(v)}</td></tr>`}).join('')}</tbody></table>`}catch(e){return ''}}
+async function showWeekV(){const V=$('v-week');
+ const seg=`<div class="segs" id="wkSeg" style="margin:6px 0 12px"><button type="button" data-wm="g" class="${wkMode==='g'?'on':''}">By group</button><button type="button" data-wm="a" class="${wkMode==='a'?'on':''}">By athlete</button></div>`;
+ const head=`<h2>Week</h2><p class="lead">This week of training. By group: tap an age group, then a day. By athlete: tap a name.</p>`;
+ if(wkMode==='a'){
+  if(!athletes.length){V.innerHTML='<section class="vw band"><div class="wrap">'+head+seg+(db&&db.local?'<p class="lead">No athletes yet. Add your athletes first, and their season builds itself.</p><p><a class="tbtn" href="#athletes">＋ Add athletes</a></p>':'<p>Loading…</p>')+'</div></section>';return}
+  if(!stageData)getStages().then(()=>{if(!$('v-week').hidden)showWeekV()}).catch(()=>{});
+  const a=athletes.find(x=>x.id===wkAth)||athletes[0];wkAth=a.id;const ni=Math.max(0,athWeekIdx(a)),w=a.weeks[ni],it=stageData?athItems(a)[ni]:{k:1},S2=STG[it.k];
+  V.innerHTML=`<section class="vw band"><div class="wrap">${head}${seg}
+  <div class="achips" id="wkp">${athletes.map(x=>`<button data-id="${esc(x.id)}" class="${x.id===a.id?'on':''}">${esc(x.profile.name.split(' ')[0])}</button>`).join('')}</div>
+  ${w?`<div class="awk" style="--sd:${S2.d}">${athHead(a,w,ni,ni,it,S2)}<div class="awk-b">${athDays(w,true,'wv')}${w.own?`<div class="own"><b>Own times</b> · ${esc(w.own.replace(/^Own times[^:]*:\s*/,''))}</div>`:''}<p style="margin:10px 0 0"><a class="back" href="#athletes" data-openath="${esc(a.id)}" style="margin:0">Full details on the Athletes page ›</a></p></div></div>`:'<p>No week.</p>'}
+  </div></section>`;
+  $('wkp').onclick=e=>{const b=e.target.closest('button');if(!b)return;wkAth=b.dataset.id;showWeekV()};return}
+ V.innerHTML=`<section class="vw band"><div class="wrap">${head}${seg}<p>Loading…</p></div></section>`;
+ try{if(!settingsData)settingsData=await getJSON('data/settings.json')}catch(e){}
+ const {P,t,d}=wkPlanPick(),key=`p${P}-t${t}-d${d}`;let F;
+ try{if(!cache.has(key)){const r=await fetch(`data/${key}.json`);if(!r.ok)throw 0;cache.set(key,await r.json())}F=cache.get(key)}catch(e){V.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="note">Could not load the plan. Check your connection.</p>');return}
+ if(wkMode!=='g'||$('v-week').hidden)return;
+ const T=new Date();T.setHours(0,0,0,0);const sOf=w=>{const m=/(\d+) (\w{3}) (\d{4})/.exec(F.s[w[5]]||'');return m?new Date(+m[3],MON[m[2]],+m[1]):null};
+ const groups=AGES.filter(g=>(F.a[g]||[]).length).map(g=>{const W=F.a[g];let i=W.findIndex(w=>{const s0=sOf(w);return s0&&T>=s0&&T<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7)});const now=i>=0;if(i<0)i=0;return {g,W,i,now}});
+ if(wkOpenG==null){const my=athletes.map(a=>String(a.profile.group||'').split(/\s/)[0]);const cnt=g=>my.filter(x=>x===g).length;wkOpenG=(groups.slice().sort((x,y)=>cnt(y.g)-cnt(x.g))[0]||{}).g;if(!wkOpenG||!cnt(wkOpenG))wkOpenG=st.age}
+ const tdi=(new Date().getDay()+6)%7;
+ const body=groups.map(({g,W,i,now})=>{const w=W[i],s0=sOf(w),c=AGEC[g]||'#2F5496';const km=x=>Math.round((+x||0)*1000).toLocaleString('en-US');
+  const ath=athletes.filter(a=>String(a.profile.group||'').split(/\s/)[0]===g).map(a=>a.profile.name.split(' ')[0]);
+  const days=DAYS.slice(0,d===3?7:7).map((dn,k)=>{const dt=s0?new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+k):null;return {d:dn,long:LONG[k],dn:dt?String(dt.getDate()):'',dt:dt?dt.toLocaleString('en-GB',{day:'numeric',month:'short'}):'',today:now&&k===tdi,items:w[8].map((r,e)=>[EL[e][0],F.s[r[1+k]],ELCOL[e]]).filter(x=>x[1])}}).filter((x,k)=>k<5||x.items.length);
+  const p=(F.s[w[1]]||'').split(/\s{2,}-\s{2,}/).slice(1).filter(Boolean);
+  const inner=`<p class="tnote" style="margin:0 0 4px">Week ${i+1} of ${W.length}${now?' · this week':''} · ${esc(F.s[w[3]]?capW(F.s[w[3]]):'')}${p.length?' · '+p.map(esc).join(' · '):''}${natW(P,i%P)?` · Natural deload · end of block ${Math.floor(i/P)+1}`:''}</p>
+   ${wkTabs('wg_'+g+'_'+i,days,now&&tdi<days.length?tdi:null)}
+   <p class="tnote" style="margin:10px 0 0">Athletes in ${g}: ${ath.length?esc(ath.join(', ')):'none yet'}</p>
+   ${fold('wl_'+g,'Limits for '+g,wkLimits(g),{sub:1,c:c,sm:'from Settings'})}`;
+  return fold('wg_'+g,g,inner,{c,open:g===wkOpenG,sm:`${km(w[6])} m · plan ${km(w[7])} m`})}).join('');
+ V.innerHTML=`<section class="vw band"><div class="wrap">${head}${seg}<p class="tnote">${P}-week plan · ${esc(TYPES[t])} · ${d} days (the plan in use in Settings)</p><div id="wkG">${body}</div></div></section>`;
+ $('wkG').addEventListener('toggle',e=>{const dd=e.target;if(dd.dataset&&/^wg_/.test(dd.dataset.f||'')&&dd.open){wkOpenG=dd.dataset.f.slice(3);$('wkG').querySelectorAll('details.afold[open]').forEach(o=>{if(o!==dd)o.open=false})}},true)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(b){wkMode=b.dataset.wm;showWeekV();return}
+ const o=e.target.closest('[data-openath]');if(o){const a=athletes.find(x=>x.id===o.dataset.openath);if(a){athSel=a;athWeek=Math.max(0,athWeekIdx(a))}}});
 // ===== LOG =====
 function showLogList(){const V=$('v-log');const E=[...entries.entries()].sort((x,y)=>(y[1].date||'').localeCompare(x[1].date||''));
  V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Log</h2><p class="lead">Your LOG: what was planned and what was done, newest first. Write entries from a training day on the Plan page or from an athlete’s week.</p>
