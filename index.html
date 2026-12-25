@@ -57,6 +57,10 @@ details.asub{border-left-width:4px;margin:8px 0}details.asub>summary{font-size:1
 .mtbox textarea{min-height:140px;font-family:inherit;margin-bottom:8px}
 .mtdel{margin-top:12px;min-height:44px;width:100%;border-radius:12px;border:1.5px solid #C62828;background:transparent;color:#C62828;font:700 15px Barlow,sans-serif;cursor:pointer}
 .nlist{display:grid;gap:6px;margin:6px 0 10px}.nrow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:500 15px Barlow,sans-serif}.nrow input{width:22px;height:22px;flex:none;margin-top:1px}.nrow.bad{opacity:.6;border-color:#C62828}.nrow small{color:var(--soft)}.nrow .dup{color:#C55A11}
+
+body.haskb .wrap{padding-bottom:70px}
+body.haskb #toTop{bottom:calc(150px + env(safe-area-inset-bottom))!important}
+#keepBar{flex-wrap:nowrap;gap:8px;padding:8px 10px}#keepBar span{white-space:nowrap}#keepBar button{min-height:42px;padding:0 12px;white-space:nowrap}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sprint App"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
 </head>
@@ -1642,7 +1646,7 @@ function athEditHTML(a){
  ${fold('e-pbs','PBs and targets',`<div class="tbl"><table><thead><tr><th>Event</th><th>PB</th><th>Target</th></tr></thead><tbody>${pb}</tbody></table></div>`,{sub:1,c:'#2e9d4f'})}
  ${fold('e-lim','Their limits',`<div class="flds">${lim}</div>`,{sub:1,c:'#2E75B6',sm:'most per week'})}
  ${fold('e-mt','Meets',`<div class="tbl" id="amt"><table><thead><tr><th>Meet</th><th>Type override</th></tr></thead><tbody>${mt.join('')}</tbody></table></div><button type="button" class="sqall" onclick="document.getElementById('amt').classList.toggle('mtall');this.textContent=document.getElementById('amt').classList.contains('mtall')?'Show fewer rows':'Show all 15 rows'">Show all 15 rows</button>`,{sub:1,c:'#C55A11',sm:a.meets.length+' chosen'})}
- <div class="bar2" style="position:static;margin-top:12px"><span id="aCount">${nChangesLive()} change${nChangesLive()===1?'':'s'}</span><button type="button" id="aKeep">Keep in the app</button><button type="button" class="ghost" id="aSend">Send to Claude for the workbook</button><button type="button" class="ghost" id="aUndo">Undo this athlete\u2019s changes</button></div>
+ <div class="bar2" style="position:static;margin-top:12px"><span id="aCount">${nChangesLive()} change${nChangesLive()===1?'':'s'}</span><button type="button" id="aKeep" hidden>Keep in the app</button><button type="button" class="ghost" id="aSend">Send to Claude for the workbook</button><button type="button" class="ghost" id="aUndo">Undo this athlete\u2019s changes</button></div>
  </details>`;
 }
 function onAthInput(e){const t=e.target;if(!t.dataset||!t.dataset.aref)return;if(!chg)chg=freshChg();const ref=t.dataset.aref,ad=ref.slice(9);let v=t.value;const kc=keptC().cells||{};const cur=ref in kc?kc[ref]:(athIn&&athIn.ATHLETES?athIn.ATHLETES[ad]:'');
@@ -1909,7 +1913,7 @@ function drawPlanSet(){const box=$('planSet');if(!box)return;
  const n=nChanges();
  box.innerHTML=`<a class="mtgo" href="#meets" data-mage="${esc(st.age)}">🏁 Meets for ${esc(st.age)}: set Development · Main · Peak ›</a><div class="pset" style="--tc:${pc}"><div class="pseth"><b>Plan settings · ${st.plan} weeks · ${esc(st.age)} · ${esc(TYPES[st.type])}</b><a href="#settings">All settings ›</a></div>
  <div class="psetb">${g.rows.map(row).join('')}<label><span>${esc(f.label)}</span>${inputHTML(f.ref,f.type,f.options||[])}</label>${(()=>{const S3=settingsData.sections.find(x=>/^Plan types/.test(x.title));if(!S3)return '';const tn=TYPES[st.type],ti=S3.grid.cols.indexOf(tn);if(ti<0)return '';const r=S3.grid.rows[0];return `<label><span>General preparation % · <b style="color:${TYPEC[tn]}">${esc(tn)}</b></span>${inputHTML(r.refs[ti],r.type,r.options||[])}</label>`})()}</div>
- <div class="psetf"><span id="psCount">${n?`${n} change${n===1?'':'s'} - the season below already shows ${n===1?'it':'them'}`:'Change a box and the season, graphs and weeks redo straight away. Tap a meet on the board to change it.'}</span>${n&&coach?`<button type="button" id="psKeep">Keep in the app</button><button type="button" class="ghost" id="psUndo">Undo</button>`:''}</div></div>`;
+ <div class="psetf"><span id="psCount">${n?`${n} change${n===1?'':'s'}: the season below already shows ${n===1?'it':'them'}. Keep or undo with the bar at the bottom.`:'Change a box and the season, graphs and weeks redo straight away. Tap a meet on the board to change it.'}</span></div></div>`;
  const k=$('psKeep');if(k)k.onclick=async()=>{await keepChanges();applyLive()};
  const u=$('psUndo');if(u)u.onclick=()=>{chg=freshChg();setDirty=false;applyLive();drawPlanSet()};
 }
@@ -2428,7 +2432,7 @@ async function showMeets(){const V=$('v-meets');
  <div class="filter" id="mf" style="margin-top:8px">${[['all','All meets'],['plan','In the plan'],['Peak','★ Peak'],['Main','▲ Main'],['Development','◆ Development']].map(([k,t])=>`<button data-f="${k}" class="${meetFilter===k?'on':''}">${t} (${cnt(k)})</button>`).join('')}</div>
  ${natR.length?`<p class="tnote" style="margin:8px 0 0"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#00897B"></i> <b>Natural deload</b> = the meet falls at the end of a block of the ${st.plan}-week plan (${esc(mtAge!=='all'?mtAge:st.age)}). It gets only the natural deload, whatever its type.</p>`:''}<div class="mtlist">${html||'<p class="lead">No meets here.</p>'}</div>
  </div></section>
- ${nC?`<div class="mtbar"><span>${nC} meet change${nC===1?'':'s'}</span>${coach?'<button type="button" id="mtKeep">Keep in the app</button>':''}<button type="button" class="ghost" id="mtUndo">Undo</button></div>`:''}`;
+ `;
  $('mf').onclick=e=>{const b=e.target.closest('button');if(!b)return;meetFilter=b.dataset.f;showMeets()};
  const kp=$('mtKeep');if(kp)kp.onclick=async()=>{kp.disabled=true;await keepChanges();showMeets()};
  const ud=$('mtUndo');if(ud)ud.onclick=()=>{chg.meets={};chg.add=[];athMeetsSync();athCache.clear();liveKey='';if(data)applyLive();showMeets()};
@@ -2466,6 +2470,16 @@ function setAccordion(){const w=document.querySelector('#v-settings .wrap');if(!
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(!b)return;const t=document.querySelector(b.dataset.jump);if(t&&t.tagName==='DETAILS'&&!t.open)t.open=true;if(t){const y=t.getBoundingClientRect().top+scrollY-12;scrollTo({top:y,behavior:'smooth'})}});
 
 
+
+// ===== ONE KEEP BAR: same place on every page =====
+function keepBar(){let b=document.getElementById('keepBar');const n=(chg&&coach)?unsentCount():0,onSet=location.hash.replace('#','')==='settings';
+ if(!n||onSet){if(b)b.remove();document.body.classList.remove('haskb');return}
+ if(!b){b=document.createElement('div');b.id='keepBar';b.className='mtbar';document.body.appendChild(b)}
+ const t=`<span>${n} not kept</span><button type="button" id="kbKeep">Keep in the app</button><button type="button" class="ghost" id="kbUndo">Undo</button>`;
+ if(b.dataset.n!==String(n)){b.dataset.n=n;b.innerHTML=t}document.body.classList.add('haskb')}
+document.addEventListener('click',async e=>{const k=e.target.closest('#kbKeep');if(k){k.disabled=true;k.textContent='Keeping…';await keepChanges();keepBar();route();return}
+ if(e.target.closest('#kbUndo')){chg=freshChg();setDirty=false;athMeetsSync();athCache.clear();liveKey='';if(data)applyLive();keepBar();route()}});
+setInterval(keepBar,700);addEventListener('hashchange',keepBar);
 // ===== ORGANIZE: week tabs (like the Plan page), folds, drop-down rows =====
 const wkSel={},wkData={},aFold=new Set(),sqOpen=new Set();
 function wkList(x){return `<h4 class="wkdh">${esc(x.long||x.d)}${x.dt?' '+esc(x.dt):''}</h4>`+(x.items.length?`<ul class="sess wks">${x.items.map(([n,t,c])=>`<li style="--ec:${c}"><div class="el">${esc(n)}</div><div class="tx">${esc(t)}</div></li>`).join('')}</ul>`:`<div class="wks"><div class="rest">Rest day. Recover well: sleep, eat and stretch lightly.</div></div>`)}
