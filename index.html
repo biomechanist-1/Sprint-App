@@ -61,6 +61,9 @@ details.asub{border-left-width:4px;margin:8px 0}details.asub>summary{font-size:1
 body.haskb .wrap{padding-bottom:70px}
 body.haskb #toTop{bottom:calc(150px + env(safe-area-inset-bottom))!important}
 #keepBar{flex-wrap:nowrap;gap:8px;padding:8px 10px}#keepBar span{white-space:nowrap}#keepBar button{min-height:42px;padding:0 12px;white-space:nowrap}
+
+.langb{margin-left:6px;vertical-align:middle;min-height:30px;min-width:40px;padding:0 8px;border-radius:999px;border:1.5px solid #fcd116;background:transparent;color:#fcd116;font:800 13px Barlow,sans-serif;cursor:pointer}
+.langrow{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;font:700 15px Barlow,sans-serif}.langrow button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 15px Barlow,sans-serif;color:var(--ink);cursor:pointer}.langrow button.on{background:#1F3864;color:#fff;border-color:#1F3864}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sprint App"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
 </head>
@@ -89,7 +92,7 @@ header p{margin:4px 0 0;color:#c9d6ee;font-size:15px}
  <div class="wrap">
   <div class="brand">
    <img class="blogo" src="data/logo.png" alt="Biomechanics Track and Field logo" width="72" height="72">
-   <div><h1>Biomechanics Sprint App <span class="pro">PRO</span></h1><p>Biomechanics Track and Field · from program v106</p></div>
+   <div><h1>Biomechanics Sprint App <span class="pro">PRO</span> <button type="button" class="langb" id="langB" data-notr aria-label="Language / Idioma"></button></h1><p>Biomechanics Track and Field · from program v106</p></div>
   </div>
   <nav class="views" id="views" aria-label="Sections">
    <a href="#plan" data-v="plan">Plan</a><a href="#athletes" data-v="athletes" id="navAth" hidden>Athletes</a><a href="#week" data-v="week" class="cnav" hidden>Week</a><a href="#group" data-v="group">Group</a><a href="#paces" data-v="paces">Paces</a><a href="#meets" data-v="meets">Meets</a><a href="#tests" data-v="tests" class="cnav" hidden>Tests</a><a href="#check" data-v="check" class="cnav" hidden>Check</a><a href="#log" data-v="log" class="cnav" hidden>Log</a><a href="#settings" data-v="settings" id="navSet">Settings</a><a href="#library" data-v="library">Library</a>
@@ -1189,6 +1192,41 @@ async function engHandle(S,t,a){
  throw new Error('unknown '+t)}
 </script>
 <script>
+// ===== LANGUAGES: one app, many languages. Add a language = add data/i18n-xx.json and a button. =====
+const LANGS={en:'English',es:'Español'};
+const LANG=(()=>{try{const v=localStorage.getItem('bsa_lang');if(v&&LANGS[v])return v}catch(e){}return /^es/i.test(navigator.language||'')?'es':'en'})();
+const LOCD={en:'en-GB',es:'es-ES'}[LANG]||'en-GB';
+document.documentElement.lang=LANG;
+let I18N=null;const I18C=new Map();
+function i18nNorm(t){const nums=[];let k='';let i=0;const n=t.length;
+ while(i<n){const c=t[i],p=i?t[i-1]:'';const isD=c>='0'&&c<='9';const prevAN=/[A-Za-z0-9]/.test(p)&&!(p==='x'&&i>1&&/[0-9]/.test(t[i-2]));
+  if(c==='U'&&!prevAN&&t[i+1]>='0'&&t[i+1]<='9'){let j=i+1;while(j<n&&t[j]>='0'&&t[j]<='9')j++;if(!/[A-Za-z]/.test(t[j]||'')){nums.push(t.slice(i,j));k+='{}';i=j;continue}}
+  if(isD&&!prevAN){let j=i;while(j<n&&((t[j]>='0'&&t[j]<='9')||((t[j]==='.'||t[j]===','||t[j]===':')&&t[j+1]>='0'&&t[j+1]<='9')))j++;nums.push(t.slice(i,j));k+='{}';i=j;continue}
+  k+=c;i++}
+ return [k,nums]}
+function T(t){if(LANG==='en'||!I18N||t==null)return t;t=String(t);if(!/[A-Za-z]/.test(t))return t;if(I18C.has(t))return I18C.get(t);
+ const m=/^(\s*)([\s\S]*?)(\s*)$/.exec(t),core=m[2];let out=null;
+ const [k,nums]=i18nNorm(core.replace(/\s+/g,' '));const x=I18N.x[k];
+ if(x!=null){let i=0;out=x.replace(/\{\}/g,()=>nums[i++]??'')}
+ else{out=core;for(const [re,r] of I18N.R)out=out.replace(re,r)}
+ out=m[1]+out+m[3];if(I18C.size<20000)I18C.set(t,out);return out}
+const I18O=new WeakMap();
+function i18nText(n){const p=n.parentElement;if(!p||p.closest('script,style,textarea,[data-notr],[contenteditable]'))return;const v=n.nodeValue;const r=I18O.get(n);if(r&&r.out===v)return;
+ const out=T(v);if(out!==v){if(p.tagName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',v.trim());if(p.childNodes.length===1&&!p.dataset.en)p.dataset.en=v.trim();I18O.set(n,{out});n.nodeValue=out}}
+function i18nAttrs(e){for(const a of ['placeholder','aria-label','title']){const v=e.getAttribute&&e.getAttribute(a);if(v&&!e.dataset['i18'+a.replace('-','')]){const o=T(v);if(o!==v){e.setAttribute(a,o);e.dataset['i18'+a.replace('-','')]='1'}}}}
+function i18nWalk(root){if(!root)return;if(root.nodeType===3){i18nText(root);return}if(root.nodeType!==1)return;if(root.closest&&root.closest('script,style,textarea,[data-notr]'))return;
+ i18nAttrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3)i18nText(n);else i18nAttrs(n)}}
+function i18nStart(){if(LANG==='en')return;
+ const conv=R=>R.map(([p,r])=>[new RegExp(p,'g'),r.replace(/\\(\d)/g,'$$$1')]);
+ fetch('data/i18n-'+LANG+'.json').then(r=>r.json()).then(d=>{I18N={x:d.x,R:conv(d.R)};i18nWalk(document.body);document.title=T(document.title);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')i18nText(m.target);else if(m.type==='attributes'){const e=m.target;delete e.dataset['i18'+m.attributeName.replace('-','')];i18nAttrs(e)}else m.addedNodes.forEach(i18nWalk)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']});
+ }).catch(()=>{})}
+if(LANG!=='en'){const _a=window.alert.bind(window),_c=window.confirm.bind(window);window.alert=m=>_a(T(m));window.confirm=m=>_c(T(m));
+ const ft=CanvasRenderingContext2D.prototype.fillText;CanvasRenderingContext2D.prototype.fillText=function(t,...r){return ft.call(this,T(t),...r)}}
+function setLang(l){try{localStorage.setItem('bsa_lang',l)}catch(e){}location.reload()}
+document.addEventListener('DOMContentLoaded',i18nStart);
+</script>
+<script>
 {
 const AGES=['U7','U9','U11','U13','U15','U17','U20','Senior'];
 const PLANS=[9,12,16,18,24];
@@ -1295,7 +1333,7 @@ function drawTabs(){
 function planned(){const w=weeks()[st.week],S=data.s;return w[8].map((r,i)=>[i,S[r[1+st.day]]]).filter(x=>x[1])}
 function showDay(){
  const w=weeks()[st.week],d=st.day,S=data.s,dt=dayDate();
- $('dayTitle').textContent=`${LONG[d]}${dt?' '+dt.getDate()+' '+dt.toLocaleString('en-GB',{month:'short'}):''}`;
+ $('dayTitle').textContent=`${LONG[d]}${dt?' '+dt.getDate()+' '+dt.toLocaleString(LOCD,{month:'short'}):''}`;
  const items=planned();
  const col=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
  $('sess').innerHTML=items.length?items.map(([i,t])=>`<li style="--ec:${col[i]}"><i style="background:${col[i]}"></i><div><div class="el">${EL[i][0]}</div><div class="tx">${esc(t)}</div></div></li>`).join(''):`<li style="display:block;border:0"><div class="rest">Rest day. Recover well: sleep, eat and stretch lightly.</div></li>`;
@@ -1431,8 +1469,8 @@ function fillJournal(){
  if(!dirty)JF.forEach(id=>{$(id).value=map[id]??''});
  $('jDel').hidden=!entries.has(curKey);
  const dt=dayDate();
- $('jSub').textContent=dt?`${LONG[st.day]} ${dt.getDate()} ${dt.toLocaleString('en-GB',{month:'long'})} · ${glabel(st)}`:'';
- if(db&&coach&&!busy)jmsg(entries.has(curKey)?(e.saved?`Saved ${new Date(e.saved).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'Saved'):'Not written yet');
+ $('jSub').textContent=dt?`${LONG[st.day]} ${dt.getDate()} ${dt.toLocaleString(LOCD,{month:'long'})} · ${glabel(st)}`:'';
+ if(db&&coach&&!busy)jmsg(entries.has(curKey)?(e.saved?`Saved ${new Date(e.saved).toLocaleString(LOCD,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:'Saved'):'Not written yet');
 }
 async function saveEntry(){
  if(!db||!coach||!curKey||busy)return;
@@ -1462,7 +1500,7 @@ function renderList(){
   const d=new Date((e.date||'2000-01-01')+'T00:00:00');
   const g=e.group||{};
   const who=e.athlete?esc(e.name||e.athlete):esc(glabel({age:g.age,plan:g.plan,type:g.type??0,days:g.days}));
-  return `<li><button data-k="${esc(k)}"><span><b>${esc(d.toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short'}))}</b><small>${esc(d.getFullYear())}</small></span><span>${esc(e.status||'Journal')} · week ${esc(e.week)}<small>${who}</small><small>${esc((e.done||e.notes||'').slice(0,120))}</small></span></button></li>`}).join(''):'<li style="padding:10px 0;color:var(--soft)">No entries yet. Pick a day above and write your first one.</li>';
+  return `<li><button data-k="${esc(k)}"><span><b>${esc(d.toLocaleString(LOCD,{weekday:'short',day:'numeric',month:'short'}))}</b><small>${esc(d.getFullYear())}</small></span><span>${esc(e.status||'Journal')} · week ${esc(e.week)}<small>${who}</small><small>${esc((e.done||e.notes||'').slice(0,120))}</small></span></button></li>`}).join(''):'<li style="padding:10px 0;color:var(--soft)">No entries yet. Pick a day above and write your first one.</li>';
  $('jMore').hidden=all.length<=shown;
 }
 $('jMore').addEventListener('click',()=>{shown+=30;renderList()});
@@ -1563,7 +1601,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
-const fmtD=(iso,o)=>{if(!iso)return '';const d=new Date(iso+'T00:00:00');return d.toLocaleString('en-GB',o||{weekday:'short',day:'numeric',month:'short'})};
+const fmtD=(iso,o)=>{if(!iso)return '';const d=new Date(iso+'T00:00:00');return d.toLocaleString(LOCD,o||{weekday:'short',day:'numeric',month:'short'})};
 function todayISO(){return ymd(new Date())}
 
 // meets
@@ -1599,7 +1637,7 @@ function rowsHTML(rows){
 const LIBC=['#548235','#2E75B6','#C55A11','#7030A0','#0070C0','#2F5496','#2e9d4f','#9b59d0','#d64545','#00897b'];
 async function showLibrary(){
  const V=$('v-library');
- if(!libData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading…</p></div></section>';try{libData=await getJSON('data/library.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the library.</p></div></section>';return}}
+ if(!libData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading…</p></div></section>';try{libData=await getJSON(LANG==='es'?'data/library-es.json':'data/library.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the library.</p></div></section>';return}}
  if(!libSel){V.innerHTML=`<section class="vw band"><div class="wrap lib"><h2>Library</h2><p class="lead">Drills, exercises and guides from the program.</p><div class="ltiles" id="libc">${libData.map((l,i)=>`<button class="ltile" data-i="${i}" style="--lc:${LIBC[i%LIBC.length]}"><b>${esc(l.title)}</b><small>${l.rows.filter(r=>r.some(c=>c!=='')).length} lines · open ›</small></button>`).join('')}</div></div></section>`;
   $('libc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;libSel=libData[+b.dataset.i];showLibrary();scrollTo(0,0)});return}
  V.innerHTML=`<section class="vw band"><div class="wrap lib"><button class="back" id="libBack">‹ Library</button><div class="lhead" style="--lc:${LIBC[libData.indexOf(libSel)%LIBC.length]}"><h2>${esc(libSel.title)}</h2></div>${rowsHTML(libSel.rows)}</div></section>`;
@@ -1859,7 +1897,7 @@ async function showWeekV(){const V=$('v-week');
   const gi=AGES.indexOf(g),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const days=DAYS.slice(0,7).map((dn,k)=>{const dt=s0?new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+k):null,ds=dt?iso(dt):'';
    const mt=ds?mtEffList().filter(m=>{const to=m.to||m.from;if(!(m.from<=ds&&ds<=to))return false;const f=AGES.indexOf(m.ageFrom),t=AGES.indexOf(m.ageTo);return !m.type||((f<0||gi>=f)&&(t<0||gi<=t))}).map(m=>meetItem(m.name,m.type,m.type?(m.venue||''):'not in the plan')):[];
-   return {d:dn,long:LONG[k],dn:dt?String(dt.getDate()):'',dt:dt?dt.toLocaleString('en-GB',{day:'numeric',month:'short'}):'',today:now&&k===tdi,items:[...mt,...w[8].map((r,e)=>[EL[e][0],F.s[r[1+k]],ELCOL[e]]).filter(x=>x[1])]}});
+   return {d:dn,long:LONG[k],dn:dt?String(dt.getDate()):'',dt:dt?dt.toLocaleString(LOCD,{day:'numeric',month:'short'}):'',today:now&&k===tdi,items:[...mt,...w[8].map((r,e)=>[EL[e][0],F.s[r[1+k]],ELCOL[e]]).filter(x=>x[1])]}});
   const p=(F.s[w[1]]||'').split(/\s{2,}-\s{2,}/).slice(1).filter(Boolean);
   const inner=`<p class="tnote" style="margin:0 0 4px">Week ${i+1} of ${W.length}${now?' · this week':''} · ${esc(F.s[w[3]]?capW(F.s[w[3]]):'')}${p.length?' · '+p.map(esc).join(' · '):''}${natW(P,i%P)?` · Natural deload · end of block ${Math.floor(i/P)+1}`:''}</p>
    ${wkTabs('wg_'+g+'_'+i,days,now&&tdi<days.length?tdi:null)}
@@ -2463,7 +2501,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-bk]')){setOpenS
 const setOpenS=new Set();
 function setAccordion(){const w=document.querySelector('#v-settings .wrap');if(!w)return;const hs=[...w.querySelectorAll(':scope > h3.sh')];
  hs.forEach(h=>{if(h.dataset.acc)return;h.dataset.acc='1';const body=document.createElement('div');body.className='sacc';let n=h.nextSibling;while(n&&!(n.nodeType===1&&n.matches('h3.sh'))){const nx=n.nextSibling;body.appendChild(n);n=nx}h.after(body);
-  const t=h.textContent.trim();h.classList.add('acch');h.setAttribute('role','button');h.tabIndex=0;const open=setOpenS.has(t);body.hidden=!open;h.classList.toggle('open',open);
+  const t=(h.dataset.en||h.textContent).trim();h.classList.add('acch');h.setAttribute('role','button');h.tabIndex=0;const open=setOpenS.has(t);body.hidden=!open;h.classList.toggle('open',open);
   const tog=()=>{const o=body.hidden;body.hidden=!o;h.classList.toggle('open',o);if(o)setOpenS.add(t);else setOpenS.delete(t)};h.onclick=tog;h.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}}});
  if(!w.querySelector('.acchint')&&hs.length)hs[0].insertAdjacentHTML('beforebegin','<p class="tnote acchint">Tap a section to open it.</p>')}
 // ----- athlete page: jump bar -----
@@ -2471,6 +2509,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if
 
 
 
+
+// language button
+(function(){const b=document.getElementById('langB');if(b){b.textContent=LANG==='es'?'EN':'ES';b.title=LANG==='es'?'English':'Español';b.onclick=()=>setLang(LANG==='es'?'en':'es')}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&b.dataset.lang!==LANG)setLang(b.dataset.lang)});
 // ===== ONE KEEP BAR: same place on every page =====
 function keepBar(){let b=document.getElementById('keepBar');const n=(chg&&coach)?unsentCount():0,onSet=location.hash.replace('#','')==='settings';
  if(!n||onSet){if(b)b.remove();document.body.classList.remove('haskb');return}
@@ -2527,7 +2569,7 @@ function drawBBar(){let b=$('bbar');if(!b){b=document.createElement('nav');b.id=
 }
 function openMore(){let s=$('msheet');if(!s){s=document.createElement('div');s.id='msheet';s.className='msheet';document.body.appendChild(s);s.addEventListener('click',e=>{if(e.target===s||e.target.closest('a,[data-x]'))closeMore();const sw=e.target.closest('[data-sw]');if(sw)openSW()})}
  const all=VIEWS.filter(k=>coach||!COACHV.includes(k));
- s.innerHTML=`<div role="dialog" aria-label="All sections"><div class="mhd"><b>All sections</b><button type="button" data-x aria-label="Close">✕</button></div><div class="mtiles">${all.map(k=>`<a href="#${k}" style="--tc:${NAVS[k][1]}">${ICO(k,28)}<span>${NAVS[k][0]}</span></a>`).join('')}<button type="button" data-sw style="--tc:#1d2433">${icoP(SWI,28)}<span>Stopwatch</span></button></div><a class="fbk" href="https://wa.me/17845337066?text=Feedback%20on%20the%20Biomechanics%20Sprint%20App%3A%20" target="_blank" rel="noopener">💬 Send feedback to Coach Ozari on WhatsApp</a></div>`;
+ s.innerHTML=`<div role="dialog" aria-label="All sections"><div class="mhd"><b>All sections</b><button type="button" data-x aria-label="Close">✕</button></div><div class="mtiles">${all.map(k=>`<a href="#${k}" style="--tc:${NAVS[k][1]}">${ICO(k,28)}<span>${NAVS[k][0]}</span></a>`).join('')}<button type="button" data-sw style="--tc:#1d2433">${icoP(SWI,28)}<span>Stopwatch</span></button></div><div class="langrow" data-notr>🌐 ${Object.entries(LANGS).map(([k,v])=>`<button type="button" data-lang="${k}" class="${k===LANG?'on':''}">${v}</button>`).join('')}</div><a class="fbk" href="https://wa.me/17845337066?text=Feedback%20on%20the%20Biomechanics%20Sprint%20App%3A%20" target="_blank" rel="noopener">💬 Send feedback to Coach Ozari on WhatsApp</a></div>`;
  s.hidden=false;document.body.style.overflow='hidden'}
 function closeMore(){const s=$('msheet');if(s)s.hidden=true;document.body.style.overflow=''}
 addEventListener('hashchange',()=>{closeMore();drawBBar();scrollTo(0,0)});
@@ -2582,7 +2624,7 @@ function showToday(){const V=$('v-today');if(!V)return;
  // quick actions
  const qa=[[`<button type="button" class="qa" id="qaSW" style="--tc:#1d2433">${icoP(SWI,26)}<span>Stopwatch</span></button>`],coach?[`<a class="qa" href="#tests" style="--tc:#C62828">${ICO('tests',26)}<span>Add a time</span></a>`]:[`<a class="qa" href="#paces" style="--tc:#00897B">${ICO('paces',26)}<span>Paces</span></a>`],[`<a class="qa" href="#meets" style="--tc:#C55A11">${ICO('meets',26)}<span>Meets</span></a>`],[`<a class="qa" href="#group" style="--tc:#1F3A93">${ICO('group',26)}<span>Season graph</span></a>`]];
  V.innerHTML=`<section class="vw band tday"><div class="wrap">
-  <div class="thero"><small>${esc(now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</small><h2>${greet}${coach?', Coach':''}</h2></div>
+  <div class="thero"><small>${esc(now.toLocaleDateString(LOCD,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</small><h2>${greet}${coach?', Coach':''}</h2></div>
   ${coach&&!athletes.length?`<div class="twel"><h3>Welcome, Coach 👋</h3><p>Three steps to start:</p><ol><li><b>Pick your group.</b> Open <a href="#plan">Plan</a> and choose the age group, plan length and type.</li><li><b>Add your athletes.</b> Open <a href="#athletes">Athletes</a> → ＋ Add athlete. Their whole season builds itself.</li><li><b>Use it every day.</b> Daily check on <a href="#check">Check</a>, then tick the session on <a href="#log">Log</a>.</li></ol><p class="tnote">Everything you type stays on this phone only.</p></div>`:''}${(()=>{if(!(db&&db.local&&athletes.length))return '';let lb='';try{lb=localStorage.getItem('bsa_lastbackup')||''}catch(e){}const d=lb?daysTo(lb):null,ago=d==null?null:-d;if(ago!=null&&ago<7)return '';return `<a class="bkup" href="#settings" data-bk="1">💾 ${ago==null?'Save a copy of your data':'Last copy saved '+ago+' days ago'}: tap to save a copy now, so your athletes are safe if the phone is lost.</a>`})()}${cdH}${whereH}${sessH}${sqH}
   <div class="qas">${qa.join('')}</div>
   <a class="fbk" href="https://wa.me/17845337066?text=Feedback%20on%20the%20Biomechanics%20Sprint%20App%3A%20" target="_blank" rel="noopener">💬 Send feedback to Coach Ozari on WhatsApp</a>
