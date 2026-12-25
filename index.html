@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="author" content="Ozari Williams">
+<meta name="copyright" content="© 2026 Ozari Williams · Biomechanics Track and Field. All rights reserved.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Biomechanics Sprint App</title>
@@ -64,6 +66,8 @@ body.haskb #toTop{bottom:calc(150px + env(safe-area-inset-bottom))!important}
 
 .langb{margin-left:6px;vertical-align:middle;min-height:30px;min-width:40px;padding:0 8px;border-radius:999px;border:1.5px solid #fcd116;background:transparent;color:#fcd116;font:800 13px Barlow,sans-serif;cursor:pointer}
 .langrow{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;font:700 15px Barlow,sans-serif}.langrow button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 15px Barlow,sans-serif;color:var(--ink);cursor:pointer}.langrow button.on{background:#1F3864;color:#fff;border-color:#1F3864}
+
+footer .copy{margin-top:8px;font-weight:700;opacity:.9}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sprint App"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
 </head>
@@ -701,7 +705,7 @@ nav.views{flex-wrap:wrap}
 <div id="v-tests" hidden></div>
 <div id="v-check" hidden></div>
 <div id="v-log" hidden></div>
-<footer class="band"><div class="wrap">Sessions come from the Biomechanics Sprint Development Program v106 with its saved settings (50 m facility, the 2026–27 meet calendar). Built by Ozari Williams · Biomechanics Track and Field.</div></footer>
+<footer class="band"><div class="wrap">Sessions come from the Biomechanics Sprint Development Program v106 with its saved settings (50 m facility, the 2026–27 meet calendar). Built by Ozari Williams · Biomechanics Track and Field.<div class="copy">© 2026 Ozari Williams · Biomechanics Track and Field. All rights reserved. Do not copy, share or sell without written permission.</div></div></footer>
 
 <script id="engsrc">
 // Biomechanics engine: works out the workbook's own formulas (as written in Excel) in the browser.
@@ -2682,7 +2686,7 @@ async function shareSession(title,sub,items,col){const W=1080,P=56,lg=await getL
  if(lg)x.drawImage(lg,P,40,170,170);
  x.fillStyle='#fff';x.font='800 60px Barlow,Arial,sans-serif';x.fillText(title,P+200,115);x.font='500 36px Barlow,Arial,sans-serif';x.fillStyle='#dbe5f7';x.fillText(sub,P+200,170);
  let y=320;items.forEach(([n,t,cl],i)=>{x.fillStyle=cl||'#0a3a8c';x.fillRect(P,y-36,12,54+blocks[i].length*48-10);x.font='800 40px Barlow,Arial,sans-serif';x.fillText(n,P+36,y);x.fillStyle='#1d2433';x.font='500 38px Barlow,Arial,sans-serif';blocks[i].forEach((l,j)=>x.fillText(l,P+36,y+54+j*48));y+=74+blocks[i].length*48});
- x.fillStyle='#06244f';x.fillRect(0,H-80,W,80);x.fillStyle='#fcd116';x.font='700 30px Barlow,Arial,sans-serif';x.fillText('Biomechanics Track and Field',P,H-30);
+ x.fillStyle='#06244f';x.fillRect(0,H-80,W,80);x.fillStyle='#fcd116';x.font='700 30px Barlow,Arial,sans-serif';x.fillText('© 2026 Ozari Williams · Biomechanics Track and Field',P,H-30);
  const text=`${title}\n${sub}\n\n`+items.map(([n,t])=>`• ${n}: ${t}`).join('\n')+'\n\nBiomechanics Track and Field';
  c.toBlob(async blob=>{const f=new File([blob],'session.png',{type:'image/png'});
   try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title,text:title});return}}catch(e){if(e&&e.name==='AbortError')return}
