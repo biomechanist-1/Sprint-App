@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>My crayon words</title>
-<meta name="claude:search" content="A talking drawing and picture-word app for a young child. The child colours pictures or draws freely, and each crayon and picture says its word. It paints with a finger under the black lines. It also has jigsaw puzzles, missing-part, shadow and pairs puzzles, line tracing, stacking blocks, a color and shape match, talking picture buttons, toilet steps and a first-then board. Big crayon colours on paper. Also called a talking board, AAC board or colouring book.">
+<meta name="claude:search" content="A talking drawing and picture-word app for a young child. The child colours pictures or draws freely, and each crayon and picture says its word. It paints with a finger under the black lines. It also has jigsaw puzzles, missing-part, shadow and pairs puzzles, line tracing, stacking blocks, a color and shape match, talking picture buttons, toilet steps, a first-then board and a part about body, feelings, sounds, safety and taking turns. Big crayon colours on paper. Also called a talking board, AAC board or colouring book.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="theme-color" content="#ffc93c"><meta name="apple-mobile-web-app-title" content="Crayon">
@@ -121,6 +121,35 @@ svg{display:block}
 #steps button{flex:1;height:52px;border-radius:12px;background:#fff;border:3px solid #8ecbd6;display:grid;place-items:center}
 #steps svg{width:100%;height:42px}#steps .did{background:#bfe8cb;border-color:#2f8f5b}#steps .on{border-color:#23262f;background:#ffd62e}
 </style>
+<style>
+#meMenu{flex:1;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(150px,1fr);gap:12px;padding:12px;background:#ff8a1f}
+#meMenu button{background:#fff;border-radius:22px;font-size:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px}
+#meMenu svg{width:84px;height:84px}
+.cap{font-size:27px;text-align:center;padding:10px 12px;min-height:58px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%;color:var(--ink)}
+.cap svg{width:34px;height:34px;flex:none}
+.fill{flex:1;min-height:0;display:grid;place-items:center;padding:4px 12px 12px}
+#boPic{height:100%;width:100%}#boPic [data-b]{cursor:pointer}#boPic .hit *{stroke:#1f5fae;stroke-width:9}
+.big{background:#fff;border:5px solid #23262f;border-radius:26px;width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:28px;padding:10px;overflow:hidden}
+.big>:is(svg,img,canvas){flex:1;min-height:0;max-width:100%;object-fit:contain}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px 12px}
+.two button{border-radius:22px;min-height:104px;font-size:24px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:5px solid transparent}
+.two svg{width:52px;height:52px}
+.four{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px;padding:0 12px 12px}
+.four button{background:#fff;border:4px solid #23262f;border-radius:20px;font-size:21px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px;overflow:hidden;transition:opacity .3s}
+.four :is(svg,canvas,img){flex:1;min-height:0;max-width:100%;object-fit:contain}.four .dim{opacity:.25}.four .yay{border-color:#2f8f5b;background:#e3f6ea;border-width:7px}
+#air{width:min(42vw,190px);aspect-ratio:1;border-radius:50%;background:#5bb8f0;border:6px solid #1f5fae;transition:transform 4s ease-in-out;transform:scale(.6);margin:auto}#air.in{transform:scale(1.45)}
+#tower{display:flex;flex-direction:column-reverse;align-items:center;height:100%;width:100%;border-bottom:12px solid #58b368}
+#tower i{display:block;width:44%;height:9%;border:4px solid #23262f;border-radius:9px;margin-bottom:-4px}
+.off{opacity:.28}
+</style>
+<section id="me" hidden><div id="meMenu"></div></section>
+<section id="body" hidden style="background:#fff3cf"><div class="bar" id="boBar"></div><button class="cap" id="boCap"></button><div class="fill" id="boFill"></div></section>
+<section id="feel" hidden style="background:#ffe3ea"><div class="bar" id="feBar"></div><button class="cap" id="feCap"></button><div class="four" id="feOpts"></div></section>
+<section id="hunt" hidden style="background:#cfe9d8"><div class="bar" id="huBar"></div><div class="fill"><button class="big" id="huBig"></button></div><div class="two" style="grid-template-columns:1fr"><button id="huGot" style="background:#2f8f5b">I found it!</button></div></section>
+<section id="listen" hidden style="background:#dcebff"><div class="bar" id="liBar"></div><button class="cap" id="liCap"></button><div class="four" id="liOpts"></div></section>
+<section id="safe" hidden style="background:#e9edf3"><div class="bar" id="saBar"></div><div class="fill"><button class="big" id="saBig"></button></div><div class="two"><button id="saYes" style="background:#2f8f5b"></button><button id="saNo" style="background:#d7263d"></button></div></section>
+<section id="turns" hidden style="background:#bfe6ff"><div class="bar" id="tuBar"></div><div class="cap" id="tuCap"></div><div class="fill" style="padding-bottom:0"><div id="tower"></div></div><div class="two" style="padding-top:12px"><button id="tuA" style="background:#1f5fae">My turn</button><button id="tuB" style="background:#ffd62e;color:#23262f">Your turn</button></div></section>
+
 <section id="potty" hidden><div id="kind"></div><button id="step"></button><div id="steps"></div></section>
 
 <style>
@@ -161,6 +190,15 @@ svg{display:block}
     <li>Praise him right away for each part he does, even just walking in. Never punish an accident.</li>
     <li>If standing is hard, let him sit for both. If he has pain, very hard stool or stops peeing as usual, see a doctor.</li>
   </ul>
+  <h2>Using the Me page</h2>
+  <ul>
+    <li>Do it with him, away from the phone too. In Look around, walk with him and find the real thing together.</li>
+    <li>My body: touch your own nose first, then wait for him to touch his. Don't move his hand unless he is happy with it.</li>
+    <li>Feelings: name yours out loud in the day. "Daddy is happy." "Daddy is tired."</li>
+    <li>My turn, your turn: he is blue and you are yellow. Wait for your turn, and look at him when it is his.</li>
+    <li>Some sounds may bother him. Start with the phone turned low.</li>
+    <li>The safety pictures teach words. They do not keep him safe: stay beside him near roads, water and the stove.</li>
+  </ul>
   <h2>Your photos and your voice</h2>
   <p>Change a picture to a real photo, like his mommy or his own crayons. Record the word, or choose a sound file. These stay on this phone only.</p>
   <p id="msg" role="status"></p>
@@ -170,8 +208,8 @@ svg{display:block}
 </main>
 
 <style>
-nav{display:grid;grid-template-columns:.9fr 1.1fr .9fr .95fr .9fr 40px;background:#fff;border-top:3px solid var(--line);padding:4px 4px 6px}
-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;padding:5px 0;border-radius:12px;min-height:60px;justify-content:center}
+nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) 36px;background:#fff;border-top:3px solid var(--line);padding:4px 4px 6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;padding:5px 0;border-radius:12px;min-height:60px;justify-content:center}
 nav button.on{background:var(--box)}nav svg{width:32px;height:32px}
 #gear{position:relative;overflow:hidden;font-size:11px;font-weight:400}#gear svg{width:22px;height:22px}
 #gear.hold{background:linear-gradient(var(--box),var(--box)) bottom/100% 100% no-repeat;animation:h 2s linear}@keyframes h{from{background-size:100% 0}}
@@ -255,7 +293,7 @@ $('toPz').onclick=()=>{const n=page;go('puzzle');pzStart(n);speak('puzzle')};
 $('size').onclick=()=>{big=!big;tools()};
 $('back1').onclick=()=>{const c=past.pop();if(!c)return;cx.clearRect(0,0,800,1080);cx.drawImage(c,0,0);keepArt()};
 $('fresh').onclick=()=>{remember();cx.clearRect(0,0,800,1080);saidPart='';keepArt();show('paper');speak('paper')};
-const GROUPS=[['christmas','Christmas'],['house','In the house'],['bathroom','Bathroom'],['outside','Outside'],['animals','Animals'],['food','Food'],['fun','Fun']];
+const GROUPS=[['christmas','Christmas'],['house','In the house'],['bathroom','Bathroom'],['outside','Outside'],['trees','Trees'],['animals','Animals'],['food','Food'],['fun','Fun']];
 $('more').onclick=async()=>{flush();const g=$('gallery');g.hidden=false;g.scrollTop=0;
   g.innerHTML=`<div class="pics"><button data-n="draw"><canvas width="200" height="270" id="g-draw"></canvas>My drawing</button></div>`+GROUPS.map(([k,t])=>`<h2>${t}</h2><div class="pics">${PAGES.filter(p=>p.g===k).map(p=>`<button data-n="${p.n}" data-g="${p.n}"><canvas width="200" height="270"></canvas>${p.n}</button>`).join('')}</div>`).join('');
   const u=await art.get('draw'),im=u&&await image(u),q=$('g-draw')?.getContext('2d');if(q){if(im)q.drawImage(im,0,0,200,270);else{q.lineWidth=14;q.lineCap='round';q.strokeStyle='#e0263a';q.stroke(new Path2D('M30 180Q70 50 100 140T170 100'))}}
@@ -274,7 +312,7 @@ const SH={circle:'<circle cx="50" cy="50" r="44"/>',square:'<rect x="8" y="8" wi
 const shp=(s,f,o='')=>`<svg viewBox="0 0 100 100" fill="${f}" stroke="#23262f" stroke-width="5" stroke-linejoin="round" ${o}>${SH[s]}</svg>`;
 $('menu').innerHTML=[['puzzle','Puzzle',`<svg viewBox="0 0 32 32">${PICS.puzzle||''}</svg>`],['parts','Missing part','<svg viewBox="0 0 100 100" stroke="#23262f" stroke-width="4" stroke-linejoin="round"><path fill="#e0263a" d="M6 62V46h16l14-20h32l16 20h10v16z"/><circle cx="28" cy="66" r="13" fill="#3a3f4a"/><circle cx="74" cy="66" r="13" fill="#fff" stroke-dasharray="6 5"/></svg>'],['shadow','Shadows','<svg viewBox="0 0 100 100" stroke-linejoin="round"><g transform="translate(24 14) scale(.72)" fill="#23262f">'+SH.star+'</g><g transform="translate(2 2) scale(.72)" fill="#ffd62e" stroke="#23262f" stroke-width="6">'+SH.star+'</g></svg>'],['pairs','Pairs','<svg viewBox="0 0 100 100" stroke="#23262f" stroke-width="4"><rect x="6" y="18" width="40" height="60" rx="7" fill="#fff"/><rect x="54" y="18" width="40" height="60" rx="7" fill="#fff"/><g transform="translate(12 34) scale(.28)" fill="#e0263a">'+SH.heart+'</g><g transform="translate(60 34) scale(.28)" fill="#e0263a">'+SH.heart+'</g></svg>'],['trace','Trace','<svg viewBox="0 0 100 100" fill="none" stroke-linecap="round"><path d="M10 70Q30 10 50 50T92 30" stroke="#a9b0ba" stroke-width="9" stroke-dasharray="1 15"/><path d="M10 70Q22 32 34 34" stroke="#e0263a" stroke-width="11"/></svg>'],['blocks','Blocks','<svg viewBox="0 0 100 100" stroke="#23262f" stroke-width="4" stroke-linejoin="round"><path fill="#ff8a1f" d="M50 6 78 36H22z"/><path fill="#2f7de1" d="M22 36h56v28H22z"/><path fill="#e0263a" d="M6 64h44v30H6z"/><path fill="#ffd62e" d="M50 64h44v30H50z"/></svg>'],['match','Match',shp('star','#ffd62e')],['find','Find',`<svg viewBox="0 0 32 32">${PICS.ball||''}</svg>`]].map(([i,l,s])=>`<button data-go="${i}">${s}${l}</button>`).join('');
 $('menu').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
-document.querySelector('main').addEventListener('click',e=>{if(e.target.closest('[data-home]'))go('play')});
+document.querySelector('main').addEventListener('click',e=>{const h=e.target.closest('[data-home]');if(h)go(['body','feel','hunt','listen','safe','turns'].includes(h.closest('section').id)?'me':'play')});
 
 /* ---------- puzzle: his own painted picture, cut up ---------- */
 let pz={n:null,cut:store.get('cut',0)};const CUT=[[2,2],[2,3],[3,3]];
@@ -357,7 +395,83 @@ function trStart(){gameNo++;const[n,d]=TR[trI%TR.length],S=$('trStage'),me=gameN
   const mark=(a,b)=>{x.strokeStyle=co;x.lineWidth=24*k+4;x.beginPath();x.moveTo(...a);x.lineTo(...b);x.stroke();const st=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/8));for(let i=0;i<=st;i++){const u=a[0]+(b[0]-a[0])*i/st,v=a[1]+(b[1]-a[1])*i/st;for(const q of P)if(!q.hit&&Math.hypot(q.x-u,q.y-v)<32)q.hit=true}
     if(!done&&P.filter(q=>q.hit).length>=P.length*.93){done=true;trI++;store.set('tr',trI);speak(n,'You did it!');if(me===gameNo)later('trace',trStart,3000)}};
   c.onpointerdown=m=>{m.preventDefault();try{c.setPointerCapture(m.pointerId)}catch{}on=pos(m);mark(on,on)};c.onpointermove=m=>{if(!on)return;for(const v of m.getCoalescedEvents?.().length?m.getCoalescedEvents():[m]){const b=pos(v);mark(on,b);on=b}};c.onpointerup=c.onpointercancel=()=>on=null}
-document.querySelector('main').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(!a)return;const id=a.closest('section').id;if(id==='trace'){trI++;store.set('tr',trI)}({parts:ptStart,shadow:shStart,pairs:prStart,trace:trStart})[id]()});
+document.querySelector('main').addEventListener('click',e=>{const a=e.target.closest('[data-again]');if(!a)return;const id=a.closest('section').id;if(id==='trace'){trI++;store.set('tr',trI)}({parts:ptStart,shadow:shStart,pairs:prStart,trace:trStart,body:boNext,hunt:huStart,listen:liStart,safe:saStart,turns:tuStart})[id]()});
+
+/* ================= ME: body, feelings, things and sounds around him, safety, turns ================= */
+const ic=k=>`<svg viewBox="0 0 32 32" aria-hidden="true">${PICS[k]||''}</svg>`;
+const EAR=`<svg viewBox="0 0 24 24" fill="none" stroke="#23262f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#23262f" d="M3 9v6h4l5 5V4L7 9z"/><path d="M16 8.500q3 3.500 0 7M19 5.500q5 6.500 0 13"/></svg>`;
+const plain=(n,w=300,cut)=>{const p=pageOf(n);if(!p)return mk(1,1);if(cut)return cut1(p,w);const c=mk(w,w*1.35),x=c.getContext('2d');drawReady(x,p,w/400);const l=mk(w,w*1.35);drawLines(l.getContext('2d'),p,w/400);x.drawImage(l,0,0);return c};
+const KID=(()=>{const a='stroke="#23262f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',K='#a86a3a',g=(n,x)=>`<g data-b="${n}">${x}</g>`;
+ return `<svg id="boPic" viewBox="0 0 400 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="A boy to touch"><g ${a}>`+
+ g('leg',`<path d="M140 400h52v100h-52zM208 400h52v100h-52z" fill="${K}"/>`)+g('foot','<path d="M192 494v40h-84q-4-34 32-40zM208 494v40h84q4-34-32-40z" fill="#e0263a"/>')+
+ `<path d="M132 356h136l4 70h-62l-10-24-10 24h-62z" fill="#1f5fae"/>`+
+ g('arm',`<path d="M136 254 60 340l28 26 66-62zM264 254l76 86-28 26-66-62z" fill="${K}"/>`)+g('hand',`<circle cx="60" cy="362" r="29" fill="${K}"/><circle cx="340" cy="362" r="29" fill="${K}"/>`)+
+ g('tummy','<path d="M128 250q72-24 144 0l6 116H122z" fill="#ffd62e"/>')+
+ g('ear',`<circle cx="84" cy="148" r="27" fill="${K}"/><circle cx="316" cy="148" r="27" fill="${K}"/>`)+`<ellipse cx="200" cy="140" rx="116" ry="106" fill="${K}"/>`+
+ g('hair','<path d="M86 126Q82 20 200 18T314 126q-24-50-60-52-54 14-108 0-36 2-60 52z" fill="#2b2b2b"/>')+
+ g('eyes','<ellipse cx="154" cy="134" rx="25" ry="27" fill="#fff"/><ellipse cx="246" cy="134" rx="25" ry="27" fill="#fff"/><circle cx="156" cy="137" r="9" fill="#23262f"/><circle cx="244" cy="137" r="9" fill="#23262f"/>')+
+ g('nose','<ellipse cx="200" cy="170" rx="23" ry="16" fill="#8b5230"/>')+g('mouth','<path d="M156 198h88q-10 36-44 36t-44-36z" fill="#fff"/>')+'</g></svg>'})();
+$('meMenu').innerHTML=[['body','My body',KID.replace('id="boPic"','')],['feel','Feelings',ic('happy')],['hunt','Look around',ic('look')],['listen','Listen',ic('listen')],['safe','Safe or stop',ic('stop')],['turns','My turn, your turn','<svg viewBox="0 0 100 100" stroke="#23262f" stroke-width="4"><rect x="24" y="70" width="52" height="24" rx="5" fill="#2f7de1"/><rect x="24" y="44" width="52" height="24" rx="5" fill="#ffd62e"/><rect x="24" y="18" width="52" height="24" rx="5" fill="#2f7de1"/></svg>']].map(([i,l,p])=>`<button data-go="${i}">${p}${l}</button>`).join('');
+$('meMenu').onclick=e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)};
+
+/* my body: touch and hear, or press the arrow to be asked */
+const PARTS=['nose','eyes','ear','mouth','hair','hand','tummy','foot','arm','leg'];let boQ=null,boI=0;
+const boSay=()=>{$('boCap').innerHTML=boQ?`${EAR}Touch your ${boQ}`:'Touch and hear'};
+function boStart(){boQ=null;bar('boBar','My body');$('boFill').innerHTML=KID;boSay()}
+function boNext(){boQ=PARTS[boI++%PARTS.length];$('boFill').querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));boSay();speak('b-'+boQ)}
+$('boCap').onclick=()=>boQ?speak('b-'+boQ):boNext();
+$('boFill').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;const n=b.dataset.b;$('boFill').querySelectorAll('.hit').forEach(x=>x.classList.remove('hit'));b.classList.add('hit');
+  if(!boQ){$('boCap').textContent=n;return speak(n)}if(n===boQ){speak(n,'You did it!');later('body',boNext,3400)}else speak(n,'b-'+boQ)};
+
+/* feelings, and what can help */
+const FEEL=['happy','sad','angry','tired','hurt','scared'];let feOn=null,air=0;
+function feStart(){feOn=null;air++;$('feBar').innerHTML=HOME+'<b>Feelings</b><span style="width:47px"></span>';$('feCap').innerHTML=EAR+'How do you feel?';$('feOpts').innerHTML=FEEL.map(f=>`<button data-f="${f}">${pic(f)}${f}</button>`).join('');speak('f-ask')}
+$('feCap').onclick=()=>speak(feOn?'f-'+feOn:'f-ask');
+$('feOpts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const f=b.dataset.f,h=b.dataset.h;
+  if(f){feOn=f;$('feCap').innerHTML=EAR+(f==='hurt'?'I am hurt':'I feel '+f);if(f==='happy')$('feOpts').innerHTML=`<button data-h="again" style="grid-column:1/-1">${pic(f)}</button>`;
+    else $('feOpts').innerHTML=`<button data-h="again" style="grid-column:1/-1">${pic(f)}</button>`+(f==='tired'?['bed','hug']:f==='hurt'?['help','hug']:['breathe','hug']).map(k=>`<button data-h="${k}">${ic(k)}${k}</button>`).join('');
+    return f==='happy'?speak('f-'+f):speak('f-'+f,'better')}
+  if(h==='again')return feStart();if(h==='breathe')return breathe();speak('I want',h)};
+async function breathe(){const me=++air,ok=()=>me===air&&!$('feel').hidden,w=t=>new Promise(q=>setTimeout(q,t));$('feOpts').innerHTML='<button data-h="again" style="grid-column:1/-1;border:0;background:none"><div id="air"></div></button>';await w(500);
+  for(let i=0;i<4&&ok();i++){$('feCap').textContent='Breathe in';$('air')?.classList.add('in');speak('in');await w(4200);if(!ok())return;$('feCap').textContent='Breathe out';$('air')?.classList.remove('in');speak('out');await w(5000)}
+  if(ok())feStart()}
+
+/* look around: find the real thing in the room */
+const dot=c=>`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="${hex(c)}" stroke="#23262f" stroke-width="5"/></svg>`;
+const HUNT=[...['red','blue','yellow','green','white','black'].map(c=>['h-'+c,'Find something '+c,()=>dot(c)]),...['chair','cup','shoe','bed','book','shirt'].map(n=>['h-'+n,'Find a '+n,()=>plain(n,400,true)]),
+ ['h-door','Find a door',()=>'<svg viewBox="0 0 100 130" stroke="#23262f" stroke-width="4"><rect x="18" y="6" width="64" height="118" rx="3" fill="#8b5a33"/><rect x="28" y="18" width="44" height="40" fill="#b57a45"/><rect x="28" y="70" width="44" height="42" fill="#b57a45"/><circle cx="74" cy="64" r="5" fill="#ffd62e"/></svg>'],
+ ['h-window','Find a window',()=>'<svg viewBox="0 0 100 100" stroke="#23262f" stroke-width="4"><rect x="8" y="8" width="84" height="84" rx="4" fill="#bfe6ff"/><path d="M50 8v84M8 50h84"/></svg>'],
+ ['h-soft','Find something soft',()=>'<svg viewBox="0 0 100 80" stroke="#23262f" stroke-width="4" stroke-linejoin="round"><path fill="#ff86b3" d="M8 12q42 12 84 0-10 28 0 56-42-12-84 0 10-28 0-56z"/></svg>'],['h-hi','Say hi to someone',()=>ic('hi')]];
+let huBag=[],huOn=null;
+function huStart(){gameNo++;bar('huBar','Look around');if(!huBag.length)huBag=mix(HUNT);huOn=huBag.pop();const B=$('huBig'),v=huOn[2]();B.innerHTML=typeof v==='string'?v:'';if(typeof v!=='string')B.append(v);const t=document.createElement('span');t.textContent=huOn[1];B.append(t);$('huGot').textContent=huOn[0]==='h-hi'?'I did it!':'I found it!';$('huGot').disabled=false;speak(huOn[0])}
+$('huBig').onclick=()=>speak(huOn[0]);$('huGot').onclick=()=>{$('huGot').disabled=true;speak(huOn[0]==='h-hi'?'You did it!':'You found it!');later('hunt',huStart,2200)};
+
+/* listen: what is that sound? */
+const SND={bell:'bell',drum:'drum',clock:'clock',water:'shower',bee:'bee',bus:'bus'};let liOn=null,liN=0,liLast='';
+function liStart(){gameNo++;bar('liBar','Listen');$('liCap').innerHTML=EAR+'What is that sound?';const n=liN<3?2:4,L=mix(Object.keys(SND).filter(k=>k!==liLast)).slice(0,n);liOn=liLast=L[Math.floor(Math.random()*n)];const O=$('liOpts');O.innerHTML='';L.forEach(k=>{const b=document.createElement('button');b.dataset.s=k;b.append(plain(SND[k],240,k!=='water'),k);O.append(b)});O.locked=false;speak('l-ask','~'+liOn)}
+$('liCap').onclick=()=>speak('~'+liOn);
+$('liOpts').onclick=e=>{const b=e.target.closest('button'),O=$('liOpts');if(!b||O.locked)return;if(b.dataset.s===liOn){O.locked=true;liN++;b.classList.add('yay');speak(liOn,'You did it!');later('listen',liStart,3200)}else{b.classList.add('dim');speak(b.dataset.s,'~'+liOn)}};
+
+/* safe, or stop? */
+const SAFE=[['pot','s-hot','Stop. Hot!',0],['road','s-road','Stop. Hold hands.',0],['sea','s-wait','Stop. Wait for a grown-up.',0],['fire','s-hot','Stop. Hot!',0],['socket','s-no','Stop. Do not touch.',0],['medicine','s-no','Stop. Do not touch.',0],...['ball','book','teddy bear','banana','crayon','pillow'].map(n=>[n,'s-ok','Yes. This is safe.',1])];
+const DR={road:'<rect width="200" height="200" fill="#58b368"/><path d="M60 0h80l40 200H20z" fill="#7d8592"/><path d="M100 10v30M100 62v36M100 122v50" stroke="#fff" stroke-width="8"/><path d="M58 112q0-12 12-14l12-22h38l14 22q12 2 12 14v26H58z" fill="#e0263a"/><path d="M84 96l7-12h22l8 12z" fill="#bfe6ff"/><circle cx="74" cy="138" r="11" fill="#2b2b2b"/><circle cx="130" cy="138" r="11" fill="#2b2b2b"/>',
+ sea:'<rect width="200" height="200" fill="#bfe6ff"/><circle cx="156" cy="36" r="20" fill="#ffd62e"/><path d="M0 80q17-14 34 0t33 0 33 0 33 0 34 0 33 0v90H0z" fill="#2f7de1"/><path d="M20 116q16-12 32 0t32 0M108 130q16-12 32 0t32 0" fill="none" stroke="#fff" stroke-width="6"/><path d="M0 164q100-24 200 0v36H0z" fill="#f5d08a"/>',
+ fire:'<rect width="200" height="200" fill="#ffe9c2"/><path d="M40 164l120-22M40 142l120 22" stroke="#8b5a33" stroke-width="18"/><path d="M100 24q58 62 40 108-14 24-40 24t-40-24q-12-34 16-58 4 18 14 20 14-30 10-70z" fill="#ff8a1f"/><path d="M100 88q26 30 16 50-6 14-16 14t-16-14q-8-20 16-50z" fill="#ffd62e"/>',
+ socket:'<rect width="200" height="200" fill="#dff3f5"/><rect x="40" y="40" width="120" height="120" rx="14" fill="#fff"/><rect x="90" y="62" width="20" height="30" rx="3" fill="#2b2b2b"/><rect x="62" y="112" width="26" height="15" rx="3" fill="#2b2b2b"/><rect x="112" y="112" width="26" height="15" rx="3" fill="#2b2b2b"/>',
+ medicine:'<rect width="200" height="200" fill="#e9dcf7"/><rect x="58" y="26" width="84" height="32" rx="6" fill="#fff"/><path d="M66 58h68v14q12 6 12 20v82H54V92q0-14 12-20z" fill="#ff8a1f"/><rect x="54" y="98" width="92" height="48" fill="#fff"/><path d="M100 106v32M84 122h32" stroke="#e0263a" stroke-width="10"/><rect x="10" y="164" width="34" height="17" rx="8" fill="#e0263a"/><rect x="156" y="164" width="34" height="17" rx="8" fill="#2f7de1"/>',
+ pillow:'<rect width="200" height="200" fill="#ffe3ea"/><path fill="#5bb8f0" d="M22 52q78 20 156 0-16 48 0 96-78-20-156 0 16-48 0-96z"/>'};
+$('saYes').innerHTML=ic('yes')+'Safe';$('saNo').innerHTML=ic('stop')+'Stop';let saBag=[],saOn=null,saLock=false;
+function saStart(){gameNo++;saLock=false;bar('saBar','Safe or stop');if(!saBag.length)saBag=mix(SAFE);saOn=saBag.pop();const B=$('saBig'),n=saOn[0];B.style.borderColor='';B.innerHTML='';if(DR[n])B.innerHTML=`<svg viewBox="0 0 200 200" stroke="#23262f" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">${DR[n]}</svg>`;else B.append(plain(n,400));const t=document.createElement('span');t.textContent=n==='pot'?'stove':n;B.append(t);$('saYes').className=$('saNo').className='';const w=n==='pot'?'stove':n;speak(w,'s-ask')}
+$('saBig').onclick=()=>speak(saOn[0]==='pot'?'stove':saOn[0],saLock?saOn[1]:'s-ask');
+const saPick=y=>{if(saLock)return;saLock=true;$(saOn[3]?'saNo':'saYes').classList.add('off');$('saBig').style.borderColor=saOn[3]?'#2f8f5b':'#d7263d';$('saBig').lastChild.textContent=saOn[2];const ok=y===!!saOn[3];speak(saOn[1],...(ok?['You did it!']:[]));later('safe',saStart,ok?4600:4200)};
+$('saYes').onclick=()=>saPick(true);$('saNo').onclick=()=>saPick(false);
+
+/* my turn, your turn: one tower, two people */
+let tuN=0;
+function tuDraw(t=true){const a=tuN%2===0;$('tuCap').textContent=tuN>9?'You did it!':a?'My turn':'Your turn';$('tuA').classList.toggle('off',!a||tuN>9);$('tuB').classList.toggle('off',a||tuN>9);$('tower').innerHTML=Array.from({length:tuN},(_,i)=>`<i style="background:${i%2?'#ffd62e':'#2f7de1'}"></i>`).join('');if(t)speak(tuN>9?'You did it!':a?'My turn':'Your turn')}
+function tuStart(){gameNo++;tuN=0;bar('tuBar','Take turns');tuDraw()}
+const tuTap=k=>{if(tuN>9)return;if(tuN%2!==k)return speak(tuN%2?'Your turn':'My turn');tuN++;tuDraw();if(tuN>9)later('turns',tuStart,4000)};
+$('tuA').onclick=()=>tuTap(0);$('tuB').onclick=()=>tuTap(1);
 
 /* ---------- blocks ---------- */
 const BT={square:[2,2],long:[4,2],triangle:[2,2],circle:[2,2],tall:[1,3]},NC=8;let bk=store.get('blocks',[]),tint={};
@@ -444,12 +558,12 @@ $('rows').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;co
 $('back').onclick=()=>go('talk');
 
 /* ---------- moving around ---------- */
-const TABS=[['draw','Color','color'],['play','Puzzles','puzzle'],['talk','Talk','I want'],['potty','Toilet','toilet'],['next','Next','finished']],GAMES=['parts','shadow','pairs','trace','puzzle','match','blocks','find'];
+const TABS=[['draw','Color','color'],['play','Puzzles','puzzle'],['talk','Talk','I want'],['potty','Toilet','toilet'],['me','Me','happy'],['next','Next','finished']],AWARE=['body','feel','hunt','listen','safe','turns'],GAMES=['parts','shadow','pairs','trace','puzzle','match','blocks','find'];
 $('nav').innerHTML=TABS.map(([i,l,w])=>`<button data-t="${i}"><svg viewBox="0 0 32 32" aria-hidden="true">${PICS[w]||''}</svg>${l}</button>`).join('')+
  '<button id="gear" aria-label="Grown-ups, press and hold for two seconds"><svg viewBox="0 0 24 24" fill="none" stroke="#23262f" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z"/></svg>Hold</button>';
 function go(t,talk=true){flush();if(rec)rec.stop();for(const s of document.querySelectorAll('section'))s.hidden=s.id!==t;
-  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===(GAMES.includes(t)?'play':t)));turn++;player.pause();
-  $('gallery').hidden=true;if(t==='find')round(talk);if(t==='draw')fit();pz.n=null;gameNo++;if(t==='puzzle')pzMenu();({parts:ptStart,shadow:shStart,pairs:prStart,trace:trStart})[t]?.();if(t==='match')mtStart();if(t==='blocks')bkStart();if(t==='potty'){st=0;pottyDraw()}if(t!=='grown'&&!GAMES.includes(t))store.set('tab',t)}
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===(GAMES.includes(t)?'play':AWARE.includes(t)?'me':t)));turn++;player.pause();
+  $('gallery').hidden=true;if(t==='find')round(talk);if(t==='draw')fit();pz.n=null;gameNo++;if(t==='puzzle')pzMenu();({parts:ptStart,shadow:shStart,pairs:prStart,trace:trStart,body:boStart,feel:feStart,hunt:huStart,listen:liStart,safe:saStart,turns:tuStart})[t]?.();if(t==='match')mtStart();if(t==='blocks')bkStart();if(t==='potty'){st=0;pottyDraw()}if(t!=='grown'&&!GAMES.includes(t)&&!AWARE.includes(t))store.set('tab',t)}
 $('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
 let hold;const g=$('gear'),off=()=>{clearTimeout(hold);g.classList.remove('hold')};
 g.onpointerdown=()=>{g.classList.add('hold');hold=setTimeout(()=>{off();go('grown')},2000)};g.onpointerup=g.onpointerleave=g.onpointercancel=off;
