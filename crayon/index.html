@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My crayon words</title>
+<meta name="claude:search" content="A talking drawing and picture-word app for a young child. The child colours pictures or draws freely, and each crayon and picture says its word. It also has talking picture buttons, a listen-and-find game and a first-then board. Big crayon colours on paper. Also called a talking board, AAC board or colouring book.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#ffc93c"><meta name="apple-mobile-web-app-title" content="Crayon">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--paper:#fffdf6;--ink:#23262f;--box:#ffc93c;--box2:#f0ae12;--blue:#1f5fae;--line:#e6dfca}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:700 17px/1.2 Andika,"Trebuchet MS",sans-serif;display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+button:focus-visible,label:focus-within{outline:4px solid var(--blue);outline-offset:2px}
+main{flex:1;min-height:0;position:relative}
+section{position:absolute;inset:0;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main>
+
+<style>
+#top{display:flex;gap:8px;padding:10px 12px;align-items:center;overflow-x:auto}
+#top button{flex:1 1 0;max-width:72px;height:52px;border-radius:12px;background:#fff;border:3px solid var(--line);display:grid;place-items:center;overflow:hidden}
+#top button.on{border-color:var(--blue)}
+#top svg{width:100%;height:100%}
+#sheet{flex:1;min-height:0;margin:0 12px;background:#fff;border:3px solid var(--line);border-radius:16px;overflow:hidden;position:relative}
+#sheet>svg,#sheet>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#sheet [data-n]{fill:#fff;stroke:#23262f;stroke-width:4;stroke-linejoin:round;cursor:pointer}
+#said{position:absolute;left:10px;bottom:8px;background:var(--ink);color:#fff;padding:5px 14px;border-radius:12px;font-size:24px;pointer-events:none}
+#said:empty{display:none}
+#box{background:var(--box);margin-top:10px;padding:0 8px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;height:92px;overflow:hidden;border-bottom:16px solid var(--box2)}
+#box button{height:100px;transform:translateY(26px);transition:transform .15s}
+#box button.on{transform:translateY(4px)}
+#box svg{width:100%;height:100%}
+</style>
+<section id="draw">
+  <div id="top"></div>
+  <div id="sheet"><div id="said" aria-live="polite"></div></div>
+  <div id="box"></div>
+</section>
+
+<style>
+#strip{display:flex;gap:8px;padding:10px 12px;background:var(--blue);align-items:center;min-height:88px}
+#strip #sent{flex:1;display:flex;gap:6px;overflow-x:auto;background:#fff;border-radius:12px;height:68px;padding:4px 6px;align-items:center}
+#sent div{flex:none;text-align:center;font-size:13px;width:54px}#sent :is(svg,img){width:38px;height:38px;margin:auto;object-fit:cover;border-radius:8px}
+#strip>button{width:60px;height:68px;border-radius:12px;background:var(--box);display:grid;place-items:center}
+#strip>button svg{width:36px}
+#strip>#undo{background:#fff}
+.grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;padding:12px;align-content:start;touch-action:pan-y}
+.card{background:#fff;border:4px solid var(--c,var(--line));border-radius:16px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px}
+.card:active{background:#fff3cf}
+.card :is(svg,img){width:min(64px,100%);height:64px;object-fit:cover;border-radius:10px}
+</style>
+<section id="talk" hidden>
+  <div id="strip"><div id="sent" aria-label="Your sentence"></div>
+    <button id="undo" aria-label="Take one away"><svg viewBox="0 0 24 24" fill="none" stroke="#23262f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5 2 12l7 7h12V5zM12 9l5 6m0-6-5 6"/></svg></button>
+    <button id="say" aria-label="Say it"><svg viewBox="0 0 24 24" fill="none" stroke="#23262f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path fill="#23262f" d="M3 9v6h4l5 5V4L7 9z"/><path d="M16 8.500q3 3.500 0 7M19 5.500q5 6.500 0 13"/></svg></button></div>
+  <div class="grid" id="words"></div>
+</section>
+
+<style>
+#ask{display:flex;align-items:center;justify-content:center;gap:14px;padding:18px;font-size:34px;background:#2f8f5b;color:#fff;width:100%}
+#ask svg{width:44px}
+#opts{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:14px;padding:14px}
+#opts .card{justify-content:center;font-size:24px;transition:opacity .3s}
+#opts .card :is(svg,img){width:min(130px,80%);height:auto;max-height:70%;aspect-ratio:1}
+#opts .dim{opacity:.25}#opts .yay{border-color:#2f8f5b;background:#e3f6ea}
+#stars{display:flex;gap:6px;justify-content:center;padding:0 0 12px;height:42px}#stars svg{width:30px}
+</style>
+<section id="find" hidden>
+  <button id="ask"></button><div id="opts"></div><div id="stars" aria-hidden="true"></div>
+</section>
+
+<style>
+#ft{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;background:#e4572e}
+#ft button{background:#fff;border-radius:18px;padding:12px 6px;font-size:22px;display:flex;flex-direction:column;align-items:center;gap:8px;min-height:176px;border:5px solid #fff}
+#ft button.on{border-color:var(--box)}#ft button.done{opacity:.5}
+#ft :is(svg,img){width:88px;height:88px;object-fit:cover;border-radius:12px}
+</style>
+<section id="next" hidden><div id="ft"></div><div class="grid" id="pick"></div></section>
+
+<style>
+#grown{background:var(--paper);overflow-y:auto;padding:18px 16px 40px;display:block;font-weight:400;line-height:1.45;user-select:text;touch-action:pan-y}
+#grown h1{font-size:30px;margin:0 0 6px;line-height:1.1}#grown h2{font-size:21px;margin:26px 0 6px}#grown p{margin:0 0 10px;max-width:60ch}
+#grown li{margin-bottom:6px}#grown ul{padding-left:22px;margin:0;max-width:60ch}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:2px solid var(--line)}
+.row :is(svg,img){width:48px;height:48px;object-fit:cover;border-radius:8px}
+.row span{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:6px 13px;border-radius:12px;background:#fff;border:2px solid var(--ink);font-weight:700;font-size:15px;cursor:pointer;position:relative}
+.btn input{position:absolute;inset:0;opacity:0;width:100%;font-size:16px}.btn.rec{background:#d7263d;color:#fff}
+#msg{color:var(--blue);font-weight:700}#msg:empty{display:none}
+</style>
+<section id="grown" hidden>
+  <button class="btn" id="back">Back to the app</button>
+  <h1 style="margin-top:16px">For grown-ups</h1>
+  <h2>How to use it with him</h2>
+  <ul>
+    <li>When he takes your finger to show you something, tap the picture yourself, say the word, then give it to him.</li>
+    <li>Tap, say it, and wait about five seconds. Don't make him repeat it.</li>
+    <li>If he says one word, add one: he says "crayon", you say "red crayon".</li>
+    <li>If he taps "no" or "stop", respect it when you can. That shows him words work.</li>
+    <li>Pictures stay in the same place so he can learn where each one is.</li>
+  </ul>
+  <h2>Your photos and your voice</h2>
+  <p>Change a picture to a real photo, like his mommy or his own crayons. Record the word, or choose a sound file. These stay on this phone only.</p>
+  <p id="msg" role="status"></p>
+  <div id="rows"></div>
+  <p style="margin-top:20px">This app is for practice and everyday talking. It does not test or treat him. If he sees a speech therapist, show them this app.</p>
+</section>
+</main>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(4,1fr) 46px;background:#fff;border-top:3px solid var(--line);padding:4px 4px 6px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px;padding:5px 0;border-radius:12px;min-height:60px;justify-content:center}
+nav button.on{background:var(--box)}nav svg{width:32px;height:32px}
+#gear{position:relative;overflow:hidden;font-size:11px;font-weight:400}#gear svg{width:22px;height:22px}
+#gear.hold{background:linear-gradient(var(--box),var(--box)) bottom/100% 100% no-repeat;animation:h 2s linear}@keyframes h{from{background-size:100% 0}}
+</style>
+<nav id="nav"></nav>
+
+<script src="pictures.js"></script>
+<script src="voice.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const PICS=window.PICS||{},VOICE=window.VOICE||{};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('mcw-'+k))??d}catch{return d}},set(k,v){try{const t=JSON.stringify(v);if(t.length>(k==='own'?1.2e6:6e5))return false;localStorage.setItem('mcw-'+k,t);return true}catch{return false}}};
+const own=store.get('own',{});            // {word:{pic,snd}} saved on this phone
+
+/* ---------- speaking ---------- */
+const player=new Audio();let turn=0;
+const src=w=>own[w]?.snd||(VOICE[w]&&'data:audio/mpeg;base64,'+VOICE[w]);
+function one(w){return new Promise(ok=>{
+  const s=src(w);if(!s)return ok();
+  const t=setTimeout(ok,6000),end=()=>{clearTimeout(t);ok()};
+  player.onended=player.onerror=end;player.src=s;player.play().catch(end)})}
+async function speak(...ws){const me=++turn;player.pause();for(const w of ws){if(me!==turn)return;await one(w)}}
+
+/* ---------- pictures ---------- */
+const pic=w=>own[w]?.pic?`<img alt="" src="${own[w].pic}">`:`<svg viewBox="0 0 32 32" aria-hidden="true">${PICS[w]||''}</svg>`;
+const card=w=>`<button class="card" data-w="${w}" style="--c:${KIND[w]||'#e6dfca'}">${pic(w)}<span>${w}</span></button>`;
+const G=[['#f0ae12',['I want','more','yes','no','help','stop','finished']],['#1f5fae',['mommy','daddy']],
+['#e4572e',['crayon','book','paper','draw','color','music','ball','TV']],['#2f8f5b',['water','juice','food','toilet','bath','bed','outside','home','school']],
+['#8a4fbf',['happy','sad','angry','tired','hurt','scared']]];
+const KIND={};G.forEach(([c,ws])=>ws.forEach(w=>KIND[w]=c));const WORDS=Object.keys(KIND);
+
+/* ---------- colouring ---------- */
+const COL=[['red','#e0263a'],['orange','#ff8a1f'],['yellow','#ffd62e'],['green','#35a853'],['blue','#2f7de1'],['purple','#8a4fbf'],['pink','#ff86b3'],['brown','#8b5a33'],['black','#2b2b2b'],['white','#ffffff']];
+const p=(n,d)=>`<path data-n="${n}" d="${d}"/>`,c=(n,x,y,r)=>`<circle data-n="${n}" cx="${x}" cy="${y}" r="${r}"/>`;
+const PAGES=[
+ ['boat',p('sky','M0 0H400V300H0z')+c('sun',325,75,42)+p('sea','M0 262q33-24 67 0t67 0 67 0 67 0 66 0 66 0V400H0z')+p('sand','M0 360q200-46 400 0V400H0z')+p('sail','M190 60V220H80z')+p('sail','M206 88V220H296z')+p('boat','M58 236H330L290 304H98z')],
+ ['house',p('sky','M0 0H400V300H0z')+c('sun',62,62,36)+p('grass','M0 290q200-40 400 0V400H0z')+p('house','M70 180H250V330H70z')+p('house','M48 184 160 88 272 184z')+p('door','M138 240H184V330H138z')+p('window','M88 208H124V244H88z')+p('window','M198 208H234V244H198z')+p('tree','M318 230H342V330H318z')+p('leaf','M330 110c40-8 60 34 40 62 14 34-14 66-40 60-26 6-54-26-40-60-20-28 0-70 40-62z')],
+ ['fish',p('sea','M0 0H400V400H0z')+p('sand','M0 350q200-50 400 0V400H0z')+p('fish','M290 180 370 110V260z')+p('fish','M40 190C90 70 250 70 305 186 250 300 90 300 40 190z')+p('fish','M160 200q60-34 76 6-30 40-76-6z')+c('white',105,165,17)+`<circle cx="103" cy="166" r="7" fill="#23262f" pointer-events="none"/><path d="M66 218q22 16 42 4" fill="none" stroke="#23262f" stroke-width="4" stroke-linecap="round" pointer-events="none"/>`+c('bubble',60,80,18)+c('bubble',96,42,12)+c('bubble',330,60,20)],
+ ['flower',p('sky','M0 0H400V400H0z')+p('grass','M0 330q200-40 400 0V400H0z')+p('leaf','M192 220H208V360H192z')+p('leaf','M208 320q20-60 90-56-14 62-90 56z')+p('leaf','M192 300q-20-60-90-56 14 62 90 56z')+[0,60,120,180,240,300].map(a=>`<ellipse data-n="flower" cx="200" cy="88" rx="33" ry="48" transform="rotate(${a} 200 150)"/>`).join('')+c('sun',200,150,34)]];
+let page=0,col='red',fills=store.get('fills',{}),marks=store.get('marks','');
+const hex=n=>COL.find(x=>x[0]===n)[1];
+const crayon=(h)=>`<svg viewBox="0 0 30 100" preserveAspectRatio="none" aria-hidden="true"><path d="M11 3h8l6 22H5z" fill="${h}" stroke="#23262f" stroke-width="1.500"/><path d="M3 25h24v75H3z" fill="${h}" stroke="#23262f" stroke-width="1.500"/><path d="M3 34h24M3 40h24" stroke="#23262f" stroke-width="2" opacity=".55"/><path d="M6 26h4v74H6z" fill="#fff" opacity=".3"/></svg>`;
+const ERASE='<svg viewBox="0 0 24 24" fill="none" stroke="#23262f" stroke-width="2" stroke-linejoin="round" style="padding:10px"><path fill="#fff" d="M5 2h10l4 4v16H5z"/><path d="M15 2v4h4"/></svg>';
+function drawTop(){$('top').innerHTML=`<button data-p="-1" class="${page<0?'on':''}" aria-label="Free drawing"><svg viewBox="0 0 58 52"><path d="M8 34Q16 8 25 28T42 22 50 36" fill="none" stroke="#e0263a" stroke-width="6" stroke-linecap="round"/></svg></button>`+
+  PAGES.map(([n,s],i)=>`<button data-p="${i}" class="${page===i?'on':''}" aria-label="Color the ${n}"><svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" fill="#fff" stroke="#23262f" stroke-width="10">${s}</svg></button>`).join('')+
+  `<button id="fresh" aria-label="New paper" style="margin-left:auto">${ERASE}</button>`}
+function drawBox(){$('box').innerHTML=COL.map(([n,h])=>`<button data-c="${n}" class="${n===col?'on':''}" aria-label="${n} crayon">${crayon(h)}</button>`).join('')}
+function drawSheet(){
+  $('sheet').querySelectorAll('svg,canvas').forEach(e=>e.remove());$('said').textContent='';
+  if(page<0)return canvas();
+  $('said').insertAdjacentHTML('beforebegin',`<svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid meet">${PAGES[page][1]}</svg>`);
+  $('sheet').querySelectorAll('[data-n]').forEach((e,i)=>{const f=fills[page+'-'+i];if(f)e.style.fill=hex(f);
+    e.onclick=()=>{fills[page+'-'+i]=col;e.style.fill=hex(col);store.set('fills',fills);const n=e.dataset.n;
+      if(n==='white'){show(col);speak(col)}else{show(col+' '+n);speak(col,n)}}})}
+const show=t=>$('said').textContent=t;
+let cv,cx;
+function canvas(){cv=document.createElement('canvas');cv.setAttribute('aria-label','Drawing paper');$('sheet').prepend(cv);
+  const r=$('sheet').getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);cv.width=r.width*d;cv.height=r.height*d;cx=cv.getContext('2d');cx.scale(d,d);cx.lineCap=cx.lineJoin='round';
+  if(marks){const im=new Image();im.onload=()=>cx.drawImage(im,0,0,r.width,r.height);im.src=marks}
+  const at={},pos=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  const seg=(a,b)=>{cx.strokeStyle=hex(col);cx.globalAlpha=.85;cx.lineWidth=col==='white'?26:11;cx.beginPath();cx.moveTo(...a);cx.lineTo(...b);cx.stroke();
+    if(col!=='white'){cx.globalAlpha=.4;cx.lineWidth=1.5;for(let i=0;i<3;i++){const o=()=>(Math.random()-.5)*14,x=o(),y=o();cx.beginPath();cx.moveTo(a[0]+x,a[1]+y);cx.lineTo(b[0]+x,b[1]+y);cx.stroke()}}};
+  cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);at[e.pointerId]=pos(e);seg(pos(e),pos(e))};
+  cv.onpointermove=e=>{const a=at[e.pointerId];if(!a)return;const b=pos(e);seg(a,b);at[e.pointerId]=b};
+  cv.onpointerup=cv.onpointercancel=e=>{delete at[e.pointerId];marks=cv.toDataURL('image/png');if(!store.set('marks',marks)){const j=document.createElement('canvas');j.width=cv.width/2;j.height=cv.height/2;const x=j.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,j.width,j.height);x.drawImage(cv,0,0,j.width,j.height);store.set('marks',j.toDataURL('image/jpeg',.7))}}}
+$('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='fresh'){if(page<0)marks='',store.set('marks','');else{Object.keys(fills).forEach(k=>k.startsWith(page+'-')&&delete fills[k]);store.set('fills',fills)}drawSheet();speak('paper');return}
+  page=+b.dataset.p;drawTop();drawSheet();const n=page<0?'draw':PAGES[page][0];show(n);speak(n)};
+$('box').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;$('box').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));show(col);speak(col)};
+
+/* ---------- talking board ---------- */
+let sent=[];
+const drawSent=()=>{$('sent').innerHTML=sent.map(w=>`<div>${pic(w)}${w}</div>`).join('');$('sent').scrollLeft=9999};
+$('words').onclick=e=>{const b=e.target.closest('.card');if(!b)return;const w=b.dataset.w;if(sent.length>=6)sent=[];sent.push(w);drawSent();speak(w)};
+$('undo').onclick=()=>{sent.pop();drawSent()};$('say').onclick=()=>speak(...sent);
+
+/* ---------- listen and find ---------- */
+const POOL=['crayon','book','paper','ball','water','juice','food','bed','home','mommy','music','TV','toilet','happy','sad'];
+let goal,won=0,last='',lock=false;
+const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="#fff" d="M3 9v6h4l5 5V4L7 9z"/><path d="M16 8.500q3 3.500 0 7M19 5.500q5 6.500 0 13"/></svg>';
+function round(talk=true){lock=false;const n=won<3?2:4,s=POOL.filter(w=>w!==last).sort(()=>Math.random()-.5).slice(0,n);goal=s[Math.floor(Math.random()*n)];last=goal;
+  $('ask').innerHTML=SPK+goal;$('opts').innerHTML=s.map(card).join('');if(talk)speak('find',goal);
+  $('stars').innerHTML=Array.from({length:5},(_,i)=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.300 4.700L18.300 22 12 17.800 5.700 22l1.600-7.700L2 9.600 9 9z" fill="${i<(won%5||(won?5:0))?'#ffc93c':'#eee7d3'}"/></svg>`).join('')}
+$('ask').onclick=()=>speak('find',goal);
+$('opts').onclick=async e=>{const b=e.target.closest('.card');if(!b||lock)return;
+  if(b.dataset.w===goal){lock=true;won++;b.classList.add('yay');await speak(goal,'You found it!');setTimeout(()=>{if(lock&&!$('find').hidden)round()},700)}
+  else{b.classList.add('dim');speak(b.dataset.w,'find',goal)}};
+
+/* ---------- first / then ---------- */
+let ft=store.get('ft',['food','crayon']),slot=0,done=false;
+function drawFT(){$('ft').innerHTML=['first','then'].map((l,i)=>`<button data-i="${i}" class="${slot===i?'on':''}">${l}${pic(ft[i])}<span>${ft[i]}</span></button>`).join('')}
+$('ft').onclick=e=>{const b=e.target.closest('button');if(!b)return;slot=+b.dataset.i;drawFT();speak(slot?'then':'first',ft[slot])};
+$('pick').onclick=e=>{const b=e.target.closest('.card');if(!b)return;ft[slot]=b.dataset.w;store.set('ft',ft);drawFT();speak(slot?'then':'first',ft[slot])};
+const DO=['crayon','book','draw','color','music','ball','TV','water','juice','food','toilet','bath','bed','outside','home','school'];
+
+/* ---------- grown-ups ---------- */
+let rec=null;
+const say=t=>$('msg').textContent=t;
+function drawRows(){$('rows').innerHTML=WORDS.map(w=>`<div class="row" data-w="${w}">${pic(w)}<b>${w}</b><span>
+  <label class="btn">Photo<input type="file" accept="image/*" data-k="pic" aria-label="Photo for ${w}"></label>
+  <button class="btn" data-a="rec">Record</button><label class="btn">Sound<input type="file" accept="audio/*" data-k="snd" aria-label="Sound for ${w}"></label>
+  <button class="btn" data-a="play">Hear</button>${own[w]?'<button class="btn" data-a="reset">Undo</button>':''}</span></div>`).join('')}
+function keep(w,k,v){const old=own[w]&&{...own[w]};(own[w]??={})[k]=v;
+  if(store.set('own',own)){say('Saved: '+w);build()}else{if(old)own[w]=old;else delete own[w];say('That did not save. The phone has no room for it, so try a shorter sound.')}}
+const read=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+$('rows').onchange=async e=>{const f=e.target.files?.[0],w=e.target.closest('.row').dataset.w;if(!f)return;
+  try{if(e.target.dataset.k==='snd'){if(f.size>400000)return say('That sound is too long. Use just the one word.');return keep(w,'snd',await read(f))}
+    const im=new Image();im.src=await read(f);await im.decode();const s=Math.min(im.width,im.height),k=document.createElement('canvas');k.width=k.height=220;
+    k.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,220,220);keep(w,'pic',k.toDataURL('image/jpeg',.8))}catch{say('That file could not be opened. Try another one.')}};
+$('rows').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;const w=b.closest('.row').dataset.w,a=b.dataset.a;
+  if(a==='play')return speak(w);if(a==='reset'){delete own[w];store.set('own',own);say('Back to the first picture and voice: '+w);return build()}
+  if(rec)return rec.stop();
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true}),bits=[],r=rec=new MediaRecorder(st,{audioBitsPerSecond:32000});
+    r.ondataavailable=x=>bits.push(x.data);r.onstop=async()=>{st.getTracks().forEach(t=>t.stop());rec=null;keep(w,'snd',await read(new Blob(bits,{type:r.mimeType})))};
+    r.start();b.textContent='Stop';b.classList.add('rec');say('Say: '+w);setTimeout(()=>r.state==='recording'&&r.stop(),4000)}
+  catch{rec=null;say('Recording is not allowed here. Record the word in your phone\'s voice recorder, then use Sound to choose it.')}};
+$('back').onclick=()=>go('talk');
+
+/* ---------- moving around ---------- */
+const TABS=[['draw','Color','color'],['talk','Talk','I want'],['find','Find','ball'],['next','Next','finished']];
+$('nav').innerHTML=TABS.map(([i,l,w])=>`<button data-t="${i}"><svg viewBox="0 0 32 32" aria-hidden="true">${PICS[w]||''}</svg>${l}</button>`).join('')+
+ '<button id="gear" aria-label="Grown-ups, press and hold for two seconds"><svg viewBox="0 0 24 24" fill="none" stroke="#23262f" stroke-width="2.500" stroke-linecap="round" aria-hidden="true"><path d="M7 11V7a5 5 0 0 1 10 0v4M5 11h14v10H5z"/></svg>Hold</button>';
+function go(t,talk=true){if(rec)rec.stop();for(const s of document.querySelectorAll('section'))s.hidden=s.id!==t;
+  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));turn++;player.pause();
+  if(t==='find')round(talk);if(t==='draw')drawSheet();if(t!=='grown')store.set('tab',t)}
+$('nav').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
+let hold;const g=$('gear'),off=()=>{clearTimeout(hold);g.classList.remove('hold')};
+g.onpointerdown=()=>{g.classList.add('hold');hold=setTimeout(()=>{off();go('grown')},2000)};g.onpointerup=g.onpointerleave=g.onpointercancel=off;
+g.onkeydown=e=>{if(e.key==='Enter')go('grown')};g.oncontextmenu=e=>e.preventDefault();
+
+function build(){$('words').innerHTML=WORDS.map(card).join('');$('pick').innerHTML=DO.map(card).join('');drawFT();drawSent();drawRows()}
+build();drawTop();drawBox();
+const t0=store.get('tab','draw');go(TABS.some(t=>t[0]===t0)?t0:'draw',false);
+let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(()=>{if(page<0&&!$('draw').hidden)drawSheet()},200)});
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body></html>
