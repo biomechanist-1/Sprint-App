@@ -68,6 +68,22 @@ body.haskb #toTop{bottom:calc(150px + env(safe-area-inset-bottom))!important}
 .langrow{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0 4px;font:700 15px Barlow,sans-serif}.langrow button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 15px Barlow,sans-serif;color:var(--ink);cursor:pointer}.langrow button.on{background:#1F3864;color:#fff;border-color:#1F3864}
 
 footer .copy{margin-top:8px;font-weight:700;opacity:.9}
+
+.pac .pcard{background:#fff;border:2px solid #00897B;border-radius:16px;padding:12px;margin:10px 0 16px}
+.pac .pcard .pch{margin-top:0}
+.pac .pcin{grid-template-columns:repeat(2,1fr)}
+.pac .pcin .cci:first-child{grid-column:1/-1}
+.pac .pcout{grid-template-columns:repeat(2,1fr);margin-top:8px}
+.pac .pcout b{font-size:22px}
+.pac .cci select{font-size:15px;padding:6px 4px;min-width:0;width:100%;text-overflow:ellipsis}
+.pac .pcpick{display:flex;align-items:center;gap:10px;margin:6px 0 10px;font-weight:700}
+.pac .pcpick select{flex:1;font-size:17px;padding:8px}
+.pcwarn{background:#fff4e0;border:1px solid #f0b44c;color:#7a4a00;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:600}
+.pcwarn p{margin:4px 0;font-weight:500}.pcwarn .pcsm{font-size:13px;opacity:.85}
+.pcok{background:#e8f5e9;border:1px solid #81c784;color:#1b5e20;border-radius:10px;padding:8px 10px;margin:8px 0;font-weight:600}
+.pac .pcadd{margin:6px 0 4px}
+.pac .pcsurf{margin-top:12px}
+.pac .ccg:has(select){grid-template-columns:repeat(2,1fr)}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sprint App"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
 </head>
@@ -1814,7 +1830,7 @@ async function showSheet(name,V,intro,after){
  if(sheetEng!=='ready'){V.innerHTML=`<section class="vw band"><div class="wrap">${intro}<div class="glive">Loading your workbook’s formulas (first time only, a few seconds)…</div></div></section>`;const ok=await ensureSheetEng();if(!ok){V.innerHTML=`<section class="vw band"><div class="wrap">${intro}<div class="note">This phone could not load the formulas. Try again with a good connection.</div></div></section>`;return}}
  const extraR=name==='GROUP'?[[138,53,147,100]]:[];
  let res;try{res=await shCompute(name,extraR)}catch(e){V.innerHTML=`<section class="vw band"><div class="wrap">${intro}<div class="note">Could not work this out. ${esc(String(e&&e.message||e))}</div></div></section>`;return}
- let sxn=0;const L=sheetLay[name].filter(x=>!/^5\. How the times/.test(x.t)).map(x=>/^\d+\.\s/.test(x.t)?{...x,t:(++sxn)+'. '+x.t.replace(/^\d+\.\s*/,'')}:x);const nSet=Object.keys(shState[name]||{}).length;
+ let sxn=0;const L=name==='PACES'?sheetLay[name]:sheetLay[name].filter(x=>!/^5\. How the times/.test(x.t)).map(x=>/^\d+\.\s/.test(x.t)?{...x,t:(++sxn)+'. '+x.t.replace(/^\d+\.\s*/,'')}:x);const nSet=Object.keys(shState[name]||{}).length;
  V.innerHTML=`<section class="vw band"><div class="wrap">${intro}
  <div class="shbar"><span id="shMsg">${nSet?`${nSet} box${nSet===1?'':'es'} changed here (gold). Your workbook is not changed.`:'Showing your workbook. Change any coloured box: everything works out again with your formulas.'}</span>${nSet?`<button type="button" class="back" id="shReset">Back to the workbook</button>`:''}</div>
  ${L.map((s,i)=>`<section class="sx" id="sx${i}"><h3 class="sh" style="--c:${SXC[i%SXC.length]}">${esc(s.t)}</h3>${name==='GROUP'&&/^4\. This week/.test(s.t)?'<div id="gweek"></div>':shSecHTML(name,s,res.lists)}${after&&after.at===i?after.html:''}</section>`).join('')}
@@ -1825,8 +1841,109 @@ async function showSheet(name,V,intro,after){
   const raw=el.value;if(raw===''){shState[name][a]=''}else shState[name][a]=shParse(raw,all[a]||{});shSave();rerun()};
  const rb=$('shReset');if(rb)rb.onclick=()=>{delete shState[name];shSave();showSheet(name,V,intro,after)};
 }
+
+// ===================== PACES LAYER: Predict card, folds, one event, one row, clear words, warnings =====================
+const PAC_OPEN=(()=>{try{return new Set(JSON.parse(localStorage.getItem('bsa_pacopen')||'["1"]'))}catch(e){return new Set(['1'])}})();
+const pacKeep=()=>{try{localStorage.setItem('bsa_pacopen',JSON.stringify([...PAC_OPEN]))}catch(e){}};
+const PAC_TROWS=[];for(let r=133;r<=149;r++)PAC_TROWS.push(r);
+const PAC_QROWS=[27,28,29,30,31,32];
+let pacQshow=0;
+// fastest believable average speed (m/s) for a distance; slower than 2.5 m/s is not a sprint test
+function pacVmax(d){const T=[[20,7.6],[30,8.4],[50,9.2],[60,9.6],[100,10.5],[200,10.5],[300,9.9],[400,9.4],[600,8.5],[800,8.0],[1500,7.3]];if(d<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(d<=T[i][0]){const [a,va]=T[i-1],[b,vb]=T[i];return va+(vb-va)*(d-a)/(b-a)}return 7.3}
+function pacOdd(d,t){d=+d;t=+t;if(!(d>0)||!(t>0))return '';const v=d/t;if(v>pacVmax(d)*1.02)return 'Check this time: too fast for '+d+' m.';if(v<2.5)return 'Check this time: too slow for a sprint test.';return ''}
+function pacNum(v){return typeof v==='number'&&isFinite(v)?v:(v!==''&&v!=null&&isFinite(+v)?+v:null)}
+const PAC_WORDS=[[/^Observed seconds$/,'Time (s)'],[/^Track-adjusted hand \/ same method$/,'Hand-time version'],[/^(\d+)m \(FAT est\.\)$/,'$1m electronic'],[/^Test distance$/,'Distance (m)']];
+function pacWords(root){root.querySelectorAll('.cci>small,.cct>span').forEach(x=>{const t=x.textContent.trim();for(const [re,to] of PAC_WORDS)if(re.test(t)){x.textContent=t.replace(re,to);break}})}
+function pacSec(V,re){return [...V.querySelectorAll('section.sx')].find(sec=>{const h=sec.querySelector('h3.sh');return h&&re.test(h.textContent)})}
+function pacCards(sec){const out=[];let cur=null;sec.querySelectorAll('.ccw>.cc').forEach(c=>{if(c.querySelector('label.cct.big')){cur={head:c,cards:[c]};out.push(cur)}else if(cur)cur.cards.push(c)});return out}
+function pacOpts(sel){return sel?[...sel.options].map(o=>o.value).filter(Boolean):[]}
+function pacBuild(V,res){
+ if($('pacPred')&&V.contains($('pacPred')))return;V.dataset.pcall='0';pacQshow=0;
+ V.classList.add('pac');
+ // folds (workbook numbers kept)
+ sheetFold(V,PAC_OPEN,()=>{});V.querySelectorAll('section.sx>h3.sh').forEach(h=>h.addEventListener('click',pacKeep));
+ // Predict card at the top
+ const first=V.querySelector('section.sx');const T7=pacSec(V,/^7\./);
+ const tsel=T7?T7.querySelector('select[data-in^="D"]'):null,ssel=T7?T7.querySelector('select[data-in^="E"]'):null,fsel=T7?T7.querySelector('select[data-in^="F"]'):null;
+ const card=document.createElement('section');card.className='sx pcard';card.id='pacPred';
+ card.dataset.opts=JSON.stringify({t:pacOpts(tsel),s:pacOpts(ssel),f:pacOpts(fsel)});
+ first.parentNode.insertBefore(card,first);
+ pacPredDraw(V,res,true);
+ card.addEventListener('change',e=>{if(e.target.id==='pdD'){try{localStorage.setItem('bsa_pdrow',e.target.value)}catch(x){}pacPredDraw(V,V._pres,true);shFill('PACES',V,V._pres);pacPredDraw(V,V._pres,false)}});
+ // race calculator: one event at a time
+ const S1=pacSec(V,/^1\./);if(S1){const G=pacCards(S1);if(G.length>1){const nm=g=>(g.head.querySelector('.cct>span')||{}).textContent.split(/\s+-\s+/)[0].trim();
+  let pick=localStorage.getItem('bsa_pcev')||nm(G[0]);if(!G.some(g=>nm(g)===pick))pick=nm(G[0]);
+  const box=document.createElement('label');box.className='pcpick';box.innerHTML=`<span>Event</span><select id="pcEv">${G.map(g=>`<option${nm(g)===pick?' selected':''}>${esc(nm(g))}</option>`).join('')}</select>`;
+  const w=S1.querySelector('.ccw');w.insertBefore(box,w.querySelector('.cc'));
+  const show=()=>{const v=$('pcEv').value;G.forEach(g=>g.cards.forEach(c=>c.hidden=nm(g)!==v))};show();
+  $('pcEv').onchange=()=>{try{localStorage.setItem('bsa_pcev',$('pcEv').value)}catch(e){}show()}}}
+ // surface % → one box in Effort settings
+ const SQ=pacSec(V,/^Quick test/);const S4=pacSec(V,/^4\./);
+ if(SQ){const ins=[...SQ.querySelectorAll('input[data-in^="K"]')];if(ins.length){const bx=document.createElement('div');bx.className='cc pcsurf';
+  bx.innerHTML=`<div class="cct" style="--ac:#548235">Surface: % slower than a track</div><p class="ccnote">Used by Predict, Quick test and the training test predictors.</p><div class="ccg"></div>`;
+  const g=bx.querySelector('.ccg');ins.forEach(i=>{const r=i.dataset.in.slice(1);const cell=i.closest('.cci');const nm=fmtX(res.v['J'+r])||'Surface';cell.querySelector('small').textContent=nm;g.appendChild(cell)});
+  const dest=S4?(S4.querySelector('.sacc')||S4):SQ.querySelector('.sacc')||SQ;dest.appendChild(bx)}
+  const add=document.createElement('button');add.type='button';add.className='back pcadd';add.id='pcQadd';add.textContent='+ Add another';
+  const w=SQ.querySelector('.ccw');w.appendChild(add);add.onclick=()=>{pacQshow++;pacRows(V,V._pres)}}
+ // training test predictors: rows with a time, plus all on request
+ if(T7){const w=T7.querySelector('.ccw');const nb=document.createElement('p');nb.className='ccnote pcnone';nb.id='pcTnone';nb.textContent='No tests yet. Use Predict at the top: pick the distance and type the time.';
+  w.insertBefore(nb,w.querySelector('.cc'));const all=document.createElement('button');all.type='button';all.className='back pcadd';all.id='pcTall';all.textContent='Show all distances';w.appendChild(all);
+  all.onclick=()=>{V.dataset.pcall=V.dataset.pcall==='1'?'0':'1';pacRows(V,V._pres)}}
+ // athlete targets: notes box
+ const S6=pacSec(V,/^6\./);if(S6){const d=document.createElement('div');d.id='pcAth';(S6.querySelector('.ccw')||S6).appendChild(d)}
+ pacWords(V);shFill('PACES',V,res);
+}
+function pacPredDraw(V,res,rebuild){const card=$('pacPred');if(!card)return;
+ const O=JSON.parse(card.dataset.opts||'{}');
+ let r=+(localStorage.getItem('bsa_pdrow')||143);if(!PAC_TROWS.includes(r))r=143;
+ if(rebuild){
+  const dist=PAC_TROWS.map(x=>[x,pacNum(res.v['B'+x])]).filter(x=>x[1]);
+  const sel=(col,arr)=>`<select data-in="${col}${r}" data-sh="PACES"><option value=""></option>${(arr||[]).map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+  card.innerHTML=`<h3 class="sh pch" style="--c:#00897B">Predict</h3><p class="ccnote">Type a time from training or a race. See what it points to.</p>
+  <div class="cc"><div class="ccg pcin">
+   <div class="cci"><small>Distance</small><select id="pdD">${dist.map(([x,d])=>`<option value="${x}"${x===r?' selected':''}>${d} m</option>`).join('')}</select></div>
+   <div class="cci"><small>Time (s)</small><input data-in="C${r}" data-sh="PACES" inputmode="decimal" autocomplete="off" placeholder="e.g. 47.47"></div>
+   <div class="cci"><small>Timing</small>${sel('D',O.t)}</div>
+   <div class="cci"><small>Start</small>${sel('E',O.s)}</div>
+   <div class="cci"><small>Surface</small>${sel('F',O.f)}</div>
+  </div>
+  <div class="pcwarn" id="pdWarn" hidden></div>
+  <div class="ccg pcout">
+   <div class="cci"><small>100m electronic</small><b data-o="H${r}"></b></div>
+   <div class="cci"><small>200m electronic</small><b data-o="I${r}"></b></div>
+   <div class="cci"><small>400m electronic</small><b data-o="J${r}"></b></div>
+   <div class="cci"><small>800m electronic</small><b data-o="K${r}"></b></div>
+   <div class="cci"><small>Hand-time version</small><b data-o="G${r}"></b></div>
+   <div class="cci"><small>Status</small><b data-o="L${r}"></b></div>
+  </div>
+  <p class="ccnote">Electronic gun start = a real race. Hand times read about 0.24 s (100–200) or 0.14 s (400) faster than electronic. A standing start has no reaction time. Grass and turf are slower than a track (set the % in section 4).</p></div>`}
+ const w=$('pdWarn');if(w){const m=pacOdd(res.v['B'+r],res.v['C'+r]);w.hidden=!m;w.textContent=m}
+}
+function pacRows(V,res){
+ // Quick test rows
+ const SQ=pacSec(V,/^Quick test/);if(SQ){const G=pacCards(SQ);const filled=G.map((g,i)=>pacNum(res.v['C'+PAC_QROWS[i]])!=null);
+  let last=-1;filled.forEach((f,i)=>{if(f)last=i});const showN=Math.min(G.length,Math.max(last+1,1)+pacQshow);
+  G.forEach((g,i)=>{const on=i<showN||filled[i];g.cards.forEach(c=>c.hidden=!on);
+   let w=g.head.querySelector('.pcwarn');if(!w){w=document.createElement('div');w.className='pcwarn';g.head.appendChild(w)}const m=pacOdd(res.v['B'+PAC_QROWS[i]],res.v['C'+PAC_QROWS[i]]);w.hidden=!m;w.textContent=m});
+  const b=$('pcQadd');if(b)b.hidden=showN>=G.length}
+ // training test rows
+ const T7=pacSec(V,/^7\./);if(T7){const G=pacCards(T7);const all=V.dataset.pcall==='1';let n=0;
+  G.forEach((g,i)=>{const r=PAC_TROWS[i];const f=pacNum(res.v['C'+r])!=null;if(f)n++;g.cards.forEach(c=>c.hidden=!(all||f));
+   let w=g.head.querySelector('.pcwarn');if(!w){w=document.createElement('div');w.className='pcwarn';g.head.appendChild(w)}const m=pacOdd(res.v['B'+r],res.v['C'+r]);w.hidden=!m;w.textContent=m});
+  const nb=$('pcTnone');if(nb)nb.hidden=n>0||all;const b=$('pcTall');if(b)b.textContent=all?'Show only my tests':'Show all distances'}
+}
+function pacAth(V,res){const d=$('pcAth');if(!d)return;const v=a=>pacNum(res.v[a]);
+ const nm=fmtX(res.v.C109)||'This athlete';const f2=x=>x.toFixed(2);const notes=[];
+ const g100=v('C113'),g200=v('D113'),pb100=v('C111'),pb200=v('D111'),a=v('C101'),b=v('D101');
+ if(g100&&g200&&a!=null&&b!=null){const p=a*(g100-0.24)+b+0.24;if(Math.abs(p-g200)/g200>0.015)notes.push(`Goals do not match: a 100m goal of ${f2(g100)} points to about ${f2(p)} in the 200m. The 200m goal is ${f2(g200)}.`)}
+ const s100=v('G124');if(s100!=null&&pb100&&s100+0.24<pb100)notes.push(`Goal pace: the 200m plan runs the 1st 100 in ${f2(s100)} hand (about ${f2(s100+0.24)} electronic). The 100m PB is ${f2(pb100)}.`);
+ const s200=v('G127');if(s200!=null&&pb200&&s200+0.24<pb200)notes.push(`Goal pace: the 400m plan runs the 1st 200 in ${f2(s200)} hand (about ${f2(s200+0.24)} electronic). The 200m PB is ${f2(pb200)}.`);
+ const has=v('C114')!=null||v('D114')!=null||v('E114')!=null;
+ d.innerHTML=!has?'':notes.length?`<div class="pcwarn pcnotes"><b>Check: ${esc(nm)}</b>${notes.map(n=>`<p>${esc(n)}</p>`).join('')}<p class="pcsm">Training times come from the goals. Change goals on the athlete’s page.</p></div>`:`<div class="pcok">Goals and training paces fit together.</div>`}
+function pacMin(V){V.querySelectorAll('#pacPred .pcout b[data-o],section.sx b[data-o]').forEach(b=>{const a=b.dataset.o,m=/^([HIJK])(\d+)$/.exec(a);if(!m||+m[2]<133||+m[2]>149&&!b.closest('#pacPred'))return;const t=b.textContent.trim();if(/^\d+(\.\d+)?$/.test(t)&&+t>=60){const x=+t;b.textContent=Math.floor(x/60)+':'+(x%60).toFixed(2).padStart(5,'0')}})}
+function pacesDraw(V,res){V._pres=res;pacBuild(V,res);pacPredDraw(V,res,false);pacRows(V,res);pacAth(V,res);pacMin(V)}
 const SXC=['#1F3864','#2E75B6','#548235','#C55A11','#7030A0','#0070C0','#2F5496','#00897b'];
-function showPaces(){showSheet('PACES',$('v-paces'),`<h2>Paces</h2><p class="lead">Your PACES page: type a race time (electronic) and get the hand-timed splits, the same level in other events, group session times and the athlete targets. Worked out with your workbook’s own formulas.</p>`)}
+function showPaces(){const V=$('v-paces');showSheet('PACES',V,`<h2>Paces</h2><p class="lead">Predict race times, race targets and training paces. Worked out with your workbook’s own formulas.</p>`,{draw:r=>pacesDraw(V,r)})}
 function groupRows(res){const out=[];for(let r=53;r<=100;r++){const w=res.v['EH'+r];if(w==null||w==='')continue;const n=k=>{const x=res.v[k+r];return typeof x==='number'?x:0};const ok=k=>{const x=res.v[k+r];return x!=null&&!(typeof x==='object')};
  out.push([Math.round(n('EI')),n('EJ'),n('EK'),n('EL'),n('EM'),n('EN'),ok('EP')?3:ok('EO')?2:ok('EQ')?1:0])}return out}
 function showGroup(){if(!stageData)getStages().catch(()=>{});showSheet('GROUP',$('v-group'),`<h2>Group</h2><p class="lead">Your GROUP page: pick the age group, plan, week, peak meet, start date, group times and type. Tap a section to open it. Tap a day in section 4 to see that day’s training.</p>`,
