@@ -46,6 +46,17 @@ details.asub{border-left-width:4px;margin:8px 0}details.asub>summary{font-size:1
 .sqrs .sqr.open .sqr-h{margin-bottom:8px}.sqrs .sqr.open .sqr-h::after{transform:rotate(180deg)}
 .sqrs .sqr:not(.open) .sqr-g,.sqrs .sqr:not(.open) .spurt{display:none}
 .sqall{background:none;border:0;color:var(--blue,#0a3a8c);font:700 14px Barlow,sans-serif;padding:6px 0;cursor:pointer;text-decoration:underline}
+
+.mtbtns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pbtn{min-height:46px;padding:0 16px;border-radius:12px;border:0;background:#1F3864;color:#fff;font:700 16px Barlow,sans-serif;cursor:pointer}.pbtn.alt{background:#7030A0}.pbtn[disabled]{opacity:.5}
+.mtbtns .ghost,.filebtn{min-height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:700 15px Barlow,sans-serif;display:inline-flex;align-items:center;cursor:pointer;color:var(--ink)}
+.mtbox{background:var(--card);border:1px solid var(--line);border-left:6px solid #1F3864;border-radius:14px;padding:12px 14px;margin:10px 0}.mtbox h3{margin:0 0 8px;font:800 18px Barlow,sans-serif}
+.mtf{display:grid;gap:10px;margin-bottom:10px}.mtf2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.mtf label,.mtbox label:not(.nrow):not(.filebtn){display:grid;gap:4px;font:700 14px Barlow,sans-serif}.mtf label small{font-weight:500;color:var(--soft)}
+.mtf input,.mtbox input[type=text],.mtbox input[type=date],.mtbox select,.mtbox textarea{width:100%;box-sizing:border-box;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg,#fff);color:var(--ink)}
+.mtbox textarea{min-height:140px;font-family:inherit;margin-bottom:8px}
+.mtdel{margin-top:12px;min-height:44px;width:100%;border-radius:12px;border:1.5px solid #C62828;background:transparent;color:#C62828;font:700 15px Barlow,sans-serif;cursor:pointer}
+.nlist{display:grid;gap:6px;margin:6px 0 10px}.nrow{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:500 15px Barlow,sans-serif}.nrow input{width:22px;height:22px;flex:none;margin-top:1px}.nrow.bad{opacity:.6;border-color:#C62828}.nrow small{color:var(--soft)}.nrow .dup{color:#C55A11}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sprint App"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
 </head>
@@ -1328,10 +1339,13 @@ function curOfAny(r){if(r.startsWith('ATHLETES!')){const v=athIn&&athIn.ATHLETES
 function engChanges(){const E=effChg();if(!chg&&!kept)return [];
  const out=Object.entries(E.cells).filter(([r,v])=>String(v)!==String(curOfAny(r)));
  const ser=d=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||'');return m?(Date.UTC(+m[1],+m[2]-1,+m[3])-Date.UTC(1899,11,30))/86400000:''};
- if(meetsData){for(const [k,e] of Object.entries(E.meets||{})){const mt=meetsData.find(x=>x.from+'|'+x.name===k);if(!mt||!mt.row)continue;
-   if('type' in e)out.push(['MEETS!D'+mt.row,e.type]);if('ageFrom' in e)out.push(['MEETS!I'+mt.row,e.ageFrom]);if('ageTo' in e)out.push(['MEETS!J'+mt.row,e.ageTo]);}
+ if(meetsData){const ren=[];for(const [k,e] of Object.entries(E.meets||{})){const mt=meetsData.find(x=>x.from+'|'+x.name===k);if(!mt||!mt.row)continue;const r=mt.row;
+   if(e.del){out.push(['MEETS!B'+r,''],['MEETS!C'+r,''],['MEETS!E'+r,''],['MEETS!F'+r,''],['MEETS!D'+r,'']);ren.push([mt.name,'']);continue}
+   if('type' in e)out.push(['MEETS!D'+r,e.type]);if('ageFrom' in e)out.push(['MEETS!I'+r,e.ageFrom]);if('ageTo' in e)out.push(['MEETS!J'+r,e.ageTo]);
+   if('from' in e)out.push(['MEETS!B'+r,ser(e.from)]);if('to' in e)out.push(['MEETS!C'+r,ser(e.to)]);if('venue' in e)out.push(['MEETS!F'+r,e.venue]);if('name' in e){out.push(['MEETS!E'+r,e.name]);ren.push([mt.name,e.name])}}
   let free=Math.max(5,...meetsData.map(x=>x.row||0))+1;
-  for(const a of E.add||[]){if(free>105)break;const r=free++;out.push(['MEETS!B'+r,ser(a.from)],['MEETS!C'+r,ser(a.to)],['MEETS!E'+r,a.name],['MEETS!F'+r,a.venue||''],['MEETS!D'+r,a.type||''],['MEETS!I'+r,a.ageFrom||''],['MEETS!J'+r,a.ageTo||'']);}}
+  for(const a0 of E.add||[]){const o=(E.meets||{})[a0.from+'|'+a0.name]||{};if(o.del)continue;const a={...a0,...o};if(o.name)ren.push([a0.name,o.name]);if(free>105)break;const r=free++;out.push(['MEETS!B'+r,ser(a.from)],['MEETS!C'+r,ser(a.to)],['MEETS!E'+r,a.name],['MEETS!F'+r,a.venue||''],['MEETS!D'+r,a.type||''],['MEETS!I'+r,a.ageFrom||''],['MEETS!J'+r,a.ageTo||'']);}
+  if(ren.length&&athIn&&athIn.ATHLETES){for(const [ad,v] of Object.entries(athIn.ATHLETES)){const mm=/^B(\d+)$/.exec(ad);if(!mm)continue;const rr=+mm[1],off=(rr-18)%59;if(off<39||off>53)continue;const hit=ren.find(([o])=>o===v);if(hit&&!out.some(([ref])=>ref==='ATHLETES!'+ad))out.push(['ATHLETES!'+ad,hit[1]])}}}
  return out}
 function nChangesLive(){const E=effChg();return Object.entries(E.cells).filter(([r,v])=>String(v)!==String(curOfAny(r))).length+Object.keys(E.meets||{}).length+(E.add||[]).length}
 function redrawPlan(){if(st.week>=weeks().length)st.week=0;drawBars();showWeek()}
@@ -1513,12 +1527,12 @@ async function connect(){
  db.collection('tests').orderBy('date','desc').limit(5000).onSnapshot(q=>{testList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#rdf,#tsf,#ajr,#aedit'))showAthletes();if(!$('v-today').hidden)showToday()},()=>{});
  db.collection('records').limit(20000).onSnapshot(q=>{recList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&athSel&&!(document.activeElement||document.body).closest('#ajr,#aedit,#rdf,#tsf'))showAthletes()},()=>{});
  db.collection('athletes').onSnapshot(q=>{
-  athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));athletes.forEach(a=>{a.weeks=(a.weeks||[]).map(w=>seSwap(a,w))});
+  athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));athletes.forEach(a=>{a.weeks=(a.weeks||[]).map(w=>seSwap(a,w))});athMeetsSync();
   if(athSel)athSel=athletes.find(a=>a.id===athSel.id)||null;
   if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#ajr'))showAthletes();
   if(!$('v-today').hidden)showToday();
  },()=>{});
- db.doc('settings/kept').onSnapshot(async sn=>{kept=sn.exists?sn.data():null;if(kept&&!kept.cells)kept=null;
+ db.doc('settings/kept').onSnapshot(async sn=>{kept=sn.exists?sn.data():null;if(kept&&!kept.cells)kept=null;if(meetsData)athMeetsSync();
   if(kept&&(Object.keys(kept.meets||{}).length||(kept.add||[]).length)&&!meetsData){try{meetsData=await getJSON('data/meets.json')}catch(e){}}
   liveKey='';
   if(keptCount()>0&&(engState==='off'||engState==='failed'))loadEngine();else if(data)applyLive();
@@ -1617,7 +1631,7 @@ function athField(ref,val,opts){const kc=keptC().cells||{};const cur=chg&&ref in
 function athEditHTML(a){
  const k=athBlock(a);if(k<0)return '<p class="note">Could not find this athlete\u2019s inputs.</p>';
  const r0=18+59*k,V=ad=>{const x=athIn.ATHLETES[ad];return x==null?'':(typeof x==='number'?ATX(x):x)};
- const names=['',...[...new Set((meetsData||[]).map(m=>m.name))]],plans=['','9 WEEKS','12 WEEKS','16 WEEKS','18 WEEKS','24 WEEKS'],types=['',"Kids' Athletics",'Multi-Event','Event Group Development','Specialisation','Performance'],ov=['','Auto','Development','Main','Peak'];
+ const names=['',...[...new Set(mtEffList().map(m=>m.name))]],plans=['','9 WEEKS','12 WEEKS','16 WEEKS','18 WEEKS','24 WEEKS'],types=['',"Kids' Athletics",'Multi-Event','Event Group Development','Specialisation','Performance'],ov=['','Auto','Development','Main','Peak'];
  const pb=ATH_PB.map((e,i)=>`<tr><th>${e}</th><td>${athField('ATHLETES!C'+(r0+7+i),V('C'+(r0+7+i)))}</td><td>${athField('ATHLETES!E'+(r0+7+i),V('E'+(r0+7+i)))}</td></tr>`).join('');
  const lim=ATH_LIM.map(([l,c,dr,op])=>`<label>${esc(l)}${athField('ATHLETES!'+c+(r0+dr),V(c+(r0+dr)),op)}</label>`).join('');
  const mt=[];let shownE=false;for(let i=0;i<15;i++){const r=r0+39+i;const filled=String(V('B'+r)||'')!==''||('ATHLETES!B'+r) in effChg().cells;let cl='';if(!filled){if(shownE)cl=' class="mtx"';shownE=true}mt.push(`<tr${cl}><td>${athField('ATHLETES!B'+r,V('B'+r),names)}</td><td>${athField('ATHLETES!E'+r,V('E'+r),ov)}</td></tr>`)}
@@ -1839,7 +1853,7 @@ async function showWeekV(){const V=$('v-week');
   const ath=athletes.filter(a=>String(a.profile.group||'').split(/\s/)[0]===g).map(a=>a.profile.name.split(' ')[0]);
   const gi=AGES.indexOf(g),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const days=DAYS.slice(0,7).map((dn,k)=>{const dt=s0?new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+k):null,ds=dt?iso(dt):'';
-   const mt=ds?(meetsData||[]).filter(m=>{const to=m.to||m.from;if(!(m.from<=ds&&ds<=to))return false;const E=mtEff(m),f=AGES.indexOf(E.ageFrom),t=AGES.indexOf(E.ageTo);return !E.type||((f<0||gi>=f)&&(t<0||gi<=t))}).map(m=>{const E=mtEff(m);return meetItem(m.name,E.type,E.type?(m.venue||''):'not in the plan')}):[];
+   const mt=ds?mtEffList().filter(m=>{const to=m.to||m.from;if(!(m.from<=ds&&ds<=to))return false;const f=AGES.indexOf(m.ageFrom),t=AGES.indexOf(m.ageTo);return !m.type||((f<0||gi>=f)&&(t<0||gi<=t))}).map(m=>meetItem(m.name,m.type,m.type?(m.venue||''):'not in the plan')):[];
    return {d:dn,long:LONG[k],dn:dt?String(dt.getDate()):'',dt:dt?dt.toLocaleString('en-GB',{day:'numeric',month:'short'}):'',today:now&&k===tdi,items:[...mt,...w[8].map((r,e)=>[EL[e][0],F.s[r[1+k]],ELCOL[e]]).filter(x=>x[1])]}});
   const p=(F.s[w[1]]||'').split(/\s{2,}-\s{2,}/).slice(1).filter(Boolean);
   const inner=`<p class="tnote" style="margin:0 0 4px">Week ${i+1} of ${W.length}${now?' · this week':''} · ${esc(F.s[w[3]]?capW(F.s[w[3]]):'')}${p.length?' · '+p.map(esc).join(' · '):''}${natW(P,i%P)?` · Natural deload · end of block ${Math.floor(i/P)+1}`:''}</p>
@@ -1920,7 +1934,7 @@ document.addEventListener('click',e=>{const m=e.target.closest('#bars .mc-m.tap'
 // ===== Add / remove athlete (uses the ATHLETES page formulas) =====
 const AEVS=['50m','80m','100m','150m','200m','300m','400m','800m'];let addOpen=false;
 function freeBlock(){const used=new Set(Object.values(athBlocks||{}));for(let k=0;k<35;k++)if(!used.has(k))return k;return -1}
-function addAthHTML(){const names=['',...[...new Set((meetsData||[]).map(m=>m.name))]];
+function addAthHTML(){const names=['',...[...new Set(mtEffList().map(m=>m.name))]];
  return `<form class="pset" id="addAth" style="--tc:#00897B" autocomplete="off"><div class="pseth"><b>Add an athlete</b><button type="button" class="ghost" id="aaClose">Close</button></div>
  <div class="psetb"><label><span>Name *</span><input id="aa_name" required></label><label><span>Date of birth *</span><input id="aa_dob" type="date" required></label>
  <label><span>School</span><input id="aa_school"></label><label><span>Main event</span><select id="aa_ev">${AEVS.map(e=>`<option${e==='100m'?' selected':''}>${e}</option>`).join('')}</select></label>
@@ -2201,7 +2215,7 @@ async function keepChanges(){
  if(!db||!coach)return;const E=effChg(),cells={};
  for(const [r,v] of Object.entries(E.cells))if(String(v)!==String(curOfAny(r)))cells[r]=v;
  const msgEl=$('setCount')||$('aCount');
- try{await db.doc('settings/kept').set({cells,meets:E.meets,add:E.add,kept:new Date().toISOString()});chg=freshChg();setDirty=false;if(msgEl)msgEl.textContent='\u2713 Kept in the app';athCache.clear();liveKey='';if(!$('v-settings').hidden)showSettings();if(!$('v-athletes').hidden)showAthletes()}
+ try{await db.doc('settings/kept').set({cells,meets:E.meets,add:E.add,kept:new Date().toISOString()});chg=freshChg();setDirty=false;athMeetsSync();if(msgEl)msgEl.textContent='\u2713 Kept in the app';athCache.clear();liveKey='';if(!$('v-settings').hidden)showSettings();if(!$('v-athletes').hidden)showAthletes()}
  catch(e){if(msgEl)msgEl.textContent='Could not keep. Try again.'}
 }
 async function sendChanges(){
@@ -2343,44 +2357,100 @@ function growthHTML(a){const G=growthRows(a.id);if(!G.length)return `<h3 class="
 
 // ===================== MEETS PAGE: see and set every meet (type + ages), by age group =====================
 let mtAge='all',mtOpen=null;
-function mtEff(m){const k=m.from+'|'+m.name,E=(effChg().meets||{})[k]||{};return {type:E.type??m.type??'',ageFrom:E.ageFrom??m.ageFrom??'',ageTo:E.ageTo??m.ageTo??''}}
 function mtInAge(e,age){if(age==='all')return true;const i=AGES.indexOf(age),f=AGES.indexOf(e.ageFrom),t=AGES.indexOf(e.ageTo);return (f<0||i>=f)&&(t<0||i<=t)}
-function mtSet(k,f,v){if(!chg)chg=freshChg();const m=meetsData.find(x=>x.from+'|'+x.name===k);if(!m)return;const kc=(keptC().meets||{})[k]||{};const base=f in kc?kc[f]:(m[f]||'');const e=chg.meets[k]||{};
- if(v===base)delete e[f];else e[f]=v;if(Object.keys(e).length)chg.meets[k]=e;else delete chg.meets[k];setDirty=true;athCache.clear();liveKey='';if(data)applyLive()}
+function mtBaseOf(k){const m=(meetsData||[]).find(x=>x.from+'|'+x.name===k);if(m)return m;return (effChg().add||[]).find(x=>x.from+'|'+x.name===k)||null}
+function mtEff(m){const k=m.from+'|'+m.name,o=(effChg().meets||{})[k]||{};return {from:o.from??m.from,to:o.to??(m.to||''),name:o.name??m.name,venue:o.venue??(m.venue||''),type:o.type??(m.type||''),ageFrom:o.ageFrom??(m.ageFrom||''),ageTo:o.ageTo??(m.ageTo||''),del:!!o.del}}
+function mtEffList(withDel){const E=effChg();return [...(meetsData||[]).map(m=>({m,add:false})),...(E.add||[]).map(m=>({m,add:true}))].map(({m,add})=>({...mtEff(m),_k:m.from+'|'+m.name,_add:add,_m:m})).filter(x=>withDel||!x.del)}
+function mtSet(k,f,v){if(!chg)chg=freshChg();const m=mtBaseOf(k);if(!m)return;const kc=(keptC().meets||{})[k]||{};const base=f in kc?kc[f]:(f==='del'?false:(m[f]||''));const e=chg.meets[k]||{};
+ if(v===base)delete e[f];else e[f]=v;if(Object.keys(e).length)chg.meets[k]=e;else delete chg.meets[k];setDirty=true;athMeetsSync();athCache.clear();liveKey='';if(data)applyLive()}
+function athMeetsSync(){if(!athletes||!athletes.length)return;const L=mtEffList(true);
+ athletes.forEach(a=>{if(!a._m0)a._m0=(a.meets||[]).map(x=>[...x]);a.meets=a._m0.map(x=>{const e=L.find(y=>y._m.name===x[0]&&(y._m.from===x[2]||!L.some(z=>z._m.name===x[0]&&z._m.from===x[2])));if(!e)return x;if(e.del)return null;const y=[...x];y[0]=e.name;y[2]=e.from;if(!x[1]&&e.type)y[1]=e.type;return y}).filter(Boolean).sort((p,q)=>p[2]<q[2]?-1:1)})}
+// ---- parse a pasted season list ----
+const MONN={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function mtParseLine(line,yr0){let t=line.replace(/\t+/g,' | ').replace(/\s+/g,' ').trim();if(!t)return null;
+ const iso=(y,mo,d)=>{const dt=new Date(y,mo,d);return dt.getMonth()===mo?y+'-'+String(mo+1).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''};
+ const yGuess=mo=>mo>=8?yr0:yr0+1;let from='',to='',rest=t,m;
+ const W='(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\\.?,?\\s*';
+ if((m=new RegExp('^(?:'+W+')?(\\d{4})-(\\d{1,2})-(\\d{1,2})(?:\\s*(?:-|–|to)\\s*(\\d{4})-(\\d{1,2})-(\\d{1,2}))?','i').exec(t))){from=iso(+m[1],+m[2]-1,+m[3]);if(m[4])to=iso(+m[4],+m[5]-1,+m[6]);rest=t.slice(m[0].length)}
+ else if((m=new RegExp('^(?:'+W+')?(\\d{1,2})(?:st|nd|rd|th)?(?:\\s*(?:-|–|&|to)\\s*(?:'+W+')?(\\d{1,2})(?:st|nd|rd|th)?)?[\\s\\-/.,]*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?,?[\\s\\-/.,]*(\\d{4})?','i').exec(t))){const mo=MONN[m[3].toLowerCase()],y=m[4]?+m[4]:yGuess(mo);from=iso(y,mo,+m[1]);if(m[2])to=iso(y,mo,+m[2]);rest=t.slice(m[0].length)}
+ else if((m=new RegExp('^(?:'+W+')?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\.?\\s*(\\d{1,2})(?:st|nd|rd|th)?(?:\\s*(?:-|–|&|to)\\s*(\\d{1,2})(?:st|nd|rd|th)?)?,?\\s*(\\d{4})?','i').exec(t))){const mo=MONN[m[1].toLowerCase()],y=m[4]?+m[4]:yGuess(mo);from=iso(y,mo,+m[2]);if(m[3])to=iso(y,mo,+m[3]);rest=t.slice(m[0].length)}
+ else if((m=new RegExp('^(?:'+W+')?(\\d{1,2})[/.](\\d{1,2})[/.](\\d{2,4})','i').exec(t))){let y=+m[3];if(y<100)y+=2000;from=iso(y,+m[2]-1,+m[1]);rest=t.slice(m[0].length)}
+ rest=rest.replace(new RegExp('^\\s*(?:[-–—|:,;]\\s*)*(?:'+W+')?','i'),'').trim();
+ let parts=rest.split(/\s+[-–—|]\s+|\s*\|\s*|\s*;\s*/).map(x=>x.trim()).filter(Boolean);
+ if(parts.length===1&&/,/.test(rest))parts=rest.split(',').map(x=>x.trim()).filter(Boolean);
+ let name=parts[0]||'',venue=parts.slice(1).join(', ');const at=/^(.*?)\s+(?:at|@)\s+(.+)$/i.exec(name);if(!venue&&at){name=at[1];venue=at[2]}
+ return {line,from,to,name:name.replace(/^["']|["']$/g,''),venue,ok:!!(from&&name)}}
+let mtAddOpen=false,mtLoadOpen=false,mtParsed=null;
 async function showMeets(){const V=$('v-meets');
- if(!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the meets…</p></div></section>';try{meetsData=await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the meets.</p></div></section>';return}}
+ if(!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the meets…</p></div></section>';try{meetsData=await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the meets.</p></div></section>';return}athMeetsSync()}
  if(!chg)chg=freshChg();const T=todayISO();
- const all=[...meetsData.map(m=>({m,e:mtEff(m),add:false})),...((effChg().add)||[]).map(a=>({m:a,e:{type:a.type||'',ageFrom:a.ageFrom||'',ageTo:a.ageTo||''},add:true}))].sort((x,y)=>x.m.from<y.m.from?-1:1);
- const list=all.filter(x=>mtInAge(x.e,mtAge)&&(meetFilter==='all'||(meetFilter==='plan'?x.e.type:x.e.type===meetFilter)));
- const cnt=k=>all.filter(x=>mtInAge(x.e,mtAge)&&(k==='all'||(k==='plan'?x.e.type:x.e.type===k))).length;
- const nx=all.find(x=>x.e.type&&x.m.from>=T&&mtInAge(x.e,mtAge));
+ const all=mtEffList(true).sort((x,y)=>x.from<y.from?-1:1);
+ const live=all.filter(x=>!x.del);
+ const list=all.filter(x=>mtInAge(x,mtAge)&&(meetFilter==='all'||(meetFilter==='plan'?x.type:x.type===meetFilter))&&(!x.del||chg.meets[x._k]));
+ const cnt=k=>live.filter(x=>mtInAge(x,mtAge)&&(k==='all'||(k==='plan'?x.type:x.type===k))).length;
+ const nx=live.find(x=>x.type&&x.from>=T&&mtInAge(x,mtAge));
  const TB=[['','None','#9aa4b2'],['Development','Development','#2E75B6'],['Main','Main','#C55A11'],['Peak','Peak','#7030A0']];
  const natR=[];if(data&&st.plan){const ag=mtAge!=='all'?mtAge:st.age,WW=(data.a&&data.a[ag])||[];WW.forEach((w,i)=>{if(natW(st.plan,i%st.plan)){const s0=startOf(w);if(s0){const a0=ymd(s0);natR.push([a0,isoAdd(a0,6)])}}})}
  const isNat=d=>natR.some(([a,b])=>d>=a&&d<=b);
+ const dd=x=>x.to&&x.to!==x.from?`${fmtD(x.from,{day:'numeric'})}–${fmtD(x.to,{day:'numeric'})}`:fmtD(x.from,{day:'numeric'});
  let last='',html='';
- for(const {m,e,add} of list){const mon=fmtD(m.from,{month:'long',year:'numeric'});if(mon!==last){html+=`<div class="mmon">${esc(mon)}</div>`;last=mon}
-  const k=m.from+'|'+m.name,ch=!!(chg.meets[k]),open=mtOpen===k&&!add,mc=MTC[e.type]||'#9aa4b2',ages=e.ageFrom||e.ageTo?`${e.ageFrom||'U7'} – ${e.ageTo||'Senior'}`:'All ages';
-  html+=`<div class="mtc ${m.from<T?'past':''} ${open?'open':''}" style="--mc:${mc}"><button type="button" class="mth" data-mt="${esc(k)}" ${add?'disabled':''}><span class="md"><b>${esc(fmtD(m.from,{day:'numeric'}))}</b><small>${esc(fmtD(m.from,{month:'short'}))}</small></span><span class="mn"><b>${e.type==='Peak'?'★ ':e.type==='Main'?'▲ ':e.type==='Development'?'◆ ':''}${esc(m.name)}</b><small>${esc(m.venue||'')}</small><span class="mtags"><i style="background:${mc}">${esc(e.type||'Not in the plan')}</i><i class="ag">${esc(ages)}</i>${e.type&&isNat(m.from)?'<i style="background:#00897B">Natural deload · end of block</i>':''}${ch?'<i class="cg">changed</i>':''}${add?'<i class="ag">added</i>':''}</span></span>${add?'':`<span class="mte">${open?'Close':'Change'}</span>`}</button>
-  ${open?`<div class="mted"><div class="mtl">Type of meet</div><div class="mtt">${TB.map(([v,t,c])=>`<button type="button" data-mk2="${esc(k)}" data-mv="${v}" class="${e.type===v?'on':''}" style="--c:${c}">${t}</button>`).join('')}</div>
-   <div class="mtl">Which age groups run it?</div><div class="mta"><label>From<select data-mk3="${esc(k)}" data-mf="ageFrom">${['',...AGES].map(a=>`<option value="${a}"${a===e.ageFrom?' selected':''}>${a||'All (U7)'}</option>`).join('')}</select></label><label>To<select data-mk3="${esc(k)}" data-mf="ageTo">${['',...AGES].map(a=>`<option value="${a}"${a===e.ageTo?' selected':''}>${a||'All (Senior)'}</option>`).join('')}</select></label></div>
-   <p class="tnote">The plan for each group in these ages trains around this meet: Peak = top form, Main = sharpen and taper, Development = train through it.</p></div>`:''}</div>`}
- const nC=Object.keys(chg.meets).length;
- V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Meets</h2><p class="lead">Every meet of the season. <b>Tap a meet</b> to set its type (Development, Main or Peak) and which age groups run it. The plans redo straight away.</p>
- ${nx?`<div class="nexth" style="background:linear-gradient(135deg,${MTC[nx.e.type]||'#2F5496'},#2F5496)"><small>Next meet in the plan${mtAge!=='all'?' for '+esc(mtAge):''}</small><b>${esc(nx.m.name)}</b><span>${esc(fmtD(nx.m.from,{weekday:'long',day:'numeric',month:'long'}))}${nx.m.venue?' · '+esc(nx.m.venue):''}</span></div>`:''}
+ for(const x of list){const mon=fmtD(x.from,{month:'long',year:'numeric'});if(mon!==last){html+=`<div class="mmon">${esc(mon)}</div>`;last=mon}
+  const k=x._k,ch=!!(chg.meets[k])||(x._add&&(chg.add||[]).includes(x._m)),open=mtOpen===k,mc=x.del?'#b0b7c3':(MTC[x.type]||'#9aa4b2'),ages=x.ageFrom||x.ageTo?`${x.ageFrom||'U7'} – ${x.ageTo||'Senior'}`:'All ages';
+  if(x.del){html+=`<div class="mtc past" style="--mc:${mc}"><div class="mth" style="cursor:default"><span class="md"><b>${esc(dd(x))}</b><small>${esc(fmtD(x.from,{month:'short'}))}</small></span><span class="mn"><b style="text-decoration:line-through">${esc(x.name)}</b><span class="mtags"><i style="background:#C62828">deleted</i></span></span><button type="button" class="mte" data-mres="${esc(k)}" style="border:0;cursor:pointer">Restore</button></div></div>`;continue}
+  html+=`<div class="mtc ${x.from<T?'past':''} ${open?'open':''}" style="--mc:${mc}"><button type="button" class="mth" data-mt="${esc(k)}"><span class="md"><b>${esc(dd(x))}</b><small>${esc(fmtD(x.from,{month:'short'}))}</small></span><span class="mn"><b>${x.type==='Peak'?'★ ':x.type==='Main'?'▲ ':x.type==='Development'?'◆ ':''}${esc(x.name)}</b><small>${esc(x.venue||'')}</small><span class="mtags"><i style="background:${mc}">${esc(x.type||'Not in the plan')}</i><i class="ag">${esc(ages)}</i>${x.type&&isNat(x.from)?'<i style="background:#00897B">Natural deload · end of block</i>':''}${ch?'<i class="cg">changed</i>':''}${x._add?'<i class="ag">added</i>':''}</span></span><span class="mte">${open?'Close':'Change'}</span></button>
+  ${open?`<div class="mted">
+   <div class="mtf"><label>Name<input type="text" data-mk3="${esc(k)}" data-mf="name" value="${esc(x.name)}"></label>
+   <div class="mtf2"><label>First day<input type="date" data-mk3="${esc(k)}" data-mf="from" value="${esc(x.from)}"></label><label>Last day <small>(empty = one day)</small><input type="date" data-mk3="${esc(k)}" data-mf="to" value="${esc(x.to&&x.to!==x.from?x.to:'')}" min="${esc(x.from)}"></label></div>
+   <label>Venue<input type="text" data-mk3="${esc(k)}" data-mf="venue" value="${esc(x.venue)}"></label></div>
+   <div class="mtl">Type of meet</div><div class="mtt">${TB.map(([v,t,c])=>`<button type="button" data-mk2="${esc(k)}" data-mv="${v}" class="${x.type===v?'on':''}" style="--c:${c}">${t}</button>`).join('')}</div>
+   <div class="mtl">Which age groups run it?</div><div class="mta"><label>From<select data-mk3="${esc(k)}" data-mf="ageFrom">${['',...AGES].map(a=>`<option value="${a}"${a===x.ageFrom?' selected':''}>${a||'All (U7)'}</option>`).join('')}</select></label><label>To<select data-mk3="${esc(k)}" data-mf="ageTo">${['',...AGES].map(a=>`<option value="${a}"${a===x.ageTo?' selected':''}>${a||'All (Senior)'}</option>`).join('')}</select></label></div>
+   <p class="tnote">The plan for each group in these ages trains around this meet: Peak = top form, Main = sharpen and taper, Development = train through it. Athletes who picked this meet follow its new name and dates.</p>
+   <button type="button" class="mtdel" data-mdel="${esc(k)}">Delete this meet</button></div>`:''}</div>`}
+ const nC=Object.keys(chg.meets).length+(chg.add||[]).length;
+ const AT=(f,v)=>`<select id="${f}">${['',...AGES].map(a=>`<option value="${a}"${a===v?' selected':''}>${a||(f==='naF'?'All (U7)':'All (Senior)')}</option>`).join('')}</select>`;
+ const addForm=mtAddOpen?`<div class="mtbox"><h3>Add a meet</h3><div class="mtf"><label>Name<input type="text" id="naN" placeholder="e.g. TASVG Developmental Meet #5"></label>
+  <div class="mtf2"><label>First day<input type="date" id="naD"></label><label>Last day <small>(empty = one day)</small><input type="date" id="naE"></label></div>
+  <label>Venue<input type="text" id="naV" placeholder="e.g. Diamond Track"></label>
+  <div class="mtf2"><label>Type<select id="naT"><option value="">Not in the plan</option><option>Development</option><option>Main</option><option>Peak</option></select></label><label>Ages from${AT('naF','')}</label></div><label>Ages to${AT('naTo','')}</label></div>
+  <p class="tnote" id="naMsg"></p><div class="mtbtns"><button type="button" class="pbtn" id="naGo">＋ Add this meet</button><button type="button" class="ghost" data-mtx="add">Cancel</button></div></div>`:'';
+ const P=mtParsed,okN=P?P.filter(r=>r.ok&&r.use).length:0;
+ const loadForm=mtLoadOpen?`<div class="mtbox"><h3>Load a new season</h3><p class="tnote" style="margin-top:0">Paste the meets list, one meet per line, for example:<br><i>Sat 9 Jan 2027 – TASVG Developmental Meet #1 – Diamond Track</i><br>Or pick a .csv or .txt file. Got a photo or PDF of the calendar? Send it to Claude in the chat and it loads it for you.</p>
+  <textarea id="nlT" rows="7" placeholder="Paste the meets here…">${esc(mtLoadOpen.text||'')}</textarea>
+  <div class="mtbtns"><button type="button" class="pbtn" id="nlRead">Read the list</button><label class="ghost filebtn">Pick a file<input type="file" id="nlF" accept=".csv,.txt,text/csv,text/plain" hidden></label><button type="button" class="ghost" data-mtx="load">Cancel</button></div>
+  ${P?`<div class="mtl" style="margin-top:12px">Check the list (${okN} ready)</div><div class="nlist">${P.map((r,i)=>`<label class="nrow ${r.ok?'':'bad'}"><input type="checkbox" data-nl="${i}" ${r.ok&&r.use?'checked':''} ${r.ok?'':'disabled'}><span><b>${r.ok?esc(fmtD(r.from,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+(r.to?' – '+esc(fmtD(r.to,{day:'numeric',month:'short'})):''):'Could not read the date'}</b> ${esc(r.ok?r.name:r.line)}${r.venue?`<small> · ${esc(r.venue)}</small>`:''}${r.dup?'<small class="dup"> · already in the list</small>':''}</span></label>`).join('')}</div>
+  <div class="mtbtns"><button type="button" class="pbtn" id="nlAdd" ${okN?'':'disabled'}>＋ Add ${okN} meet${okN===1?'':'s'}</button></div><p class="tnote">They come in as "Not in the plan". Then tap each one to set its type and ages.</p>`:''}</div>`:'';
+ V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Meets</h2><p class="lead">Every meet of the season. <b>Tap a meet</b> to change its name, dates, venue, type or ages, or to delete it.</p>
+ <div class="mtbtns" style="margin:10px 0 4px"><button type="button" class="pbtn" data-mtx="add">＋ Add meet</button><button type="button" class="pbtn alt" data-mtx="load">⤓ Load a new season</button></div>
+ ${addForm}${loadForm}
+ ${nx?`<div class="nexth" style="background:linear-gradient(135deg,${MTC[nx.type]||'#2F5496'},#2F5496)"><small>Next meet in the plan${mtAge!=='all'?' for '+esc(mtAge):''}</small><b>${esc(nx.name)}</b><span>${esc(fmtD(nx.from,{weekday:'long',day:'numeric',month:'long'}))}${nx.venue?' · '+esc(nx.venue):''}</span></div>`:''}
  <div class="mtl" style="margin-top:12px">Show meets for</div><div class="segs agsel">${['all',...AGES].map(a=>`<button type="button" data-mage="${a}" class="${mtAge===a?'on':''}" style="${a!=='all'?`--ac:${AGEC[a]}`:''}">${a==='all'?'All groups':a}</button>`).join('')}</div>
  <div class="filter" id="mf" style="margin-top:8px">${[['all','All meets'],['plan','In the plan'],['Peak','★ Peak'],['Main','▲ Main'],['Development','◆ Development']].map(([k,t])=>`<button data-f="${k}" class="${meetFilter===k?'on':''}">${t} (${cnt(k)})</button>`).join('')}</div>
  ${natR.length?`<p class="tnote" style="margin:8px 0 0"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#00897B"></i> <b>Natural deload</b> = the meet falls at the end of a block of the ${st.plan}-week plan (${esc(mtAge!=='all'?mtAge:st.age)}). It gets only the natural deload, whatever its type.</p>`:''}<div class="mtlist">${html||'<p class="lead">No meets here.</p>'}</div>
- <p class="tnote" style="margin-top:12px">To add a new meet: <a href="#settings">Settings</a> → 7. Meets → Add a meet.</p>
  </div></section>
- ${nC?`<div class="mtbar"><span>${nC} meet${nC===1?'':'s'} changed</span>${coach?'<button type="button" id="mtKeep">Keep in the app</button>':''}<button type="button" class="ghost" id="mtUndo">Undo</button></div>`:''}`;
+ ${nC?`<div class="mtbar"><span>${nC} meet change${nC===1?'':'s'}</span>${coach?'<button type="button" id="mtKeep">Keep in the app</button>':''}<button type="button" class="ghost" id="mtUndo">Undo</button></div>`:''}`;
  $('mf').onclick=e=>{const b=e.target.closest('button');if(!b)return;meetFilter=b.dataset.f;showMeets()};
  const kp=$('mtKeep');if(kp)kp.onclick=async()=>{kp.disabled=true;await keepChanges();showMeets()};
- const ud=$('mtUndo');if(ud)ud.onclick=()=>{chg.meets={};athCache.clear();liveKey='';if(data)applyLive();showMeets()};
+ const ud=$('mtUndo');if(ud)ud.onclick=()=>{chg.meets={};chg.add=[];athMeetsSync();athCache.clear();liveKey='';if(data)applyLive();showMeets()};
+ const go=$('naGo');if(go)go.onclick=()=>{const m={from:$('naD').value,to:$('naE').value&&$('naE').value!==$('naD').value?$('naE').value:'',name:$('naN').value.trim(),venue:$('naV').value.trim(),type:$('naT').value,ageFrom:$('naF').value,ageTo:$('naTo').value};
+  if(!m.name||!m.from){$('naMsg').textContent='Give the meet a name and a first day.';return}
+  if(mtEffList().some(x=>x.from===m.from&&x.name.toLowerCase()===m.name.toLowerCase())){$('naMsg').textContent='That meet is already in the list.';return}
+  chg.add.push(m);setDirty=true;mtAddOpen=false;athMeetsSync();athCache.clear();liveKey='';if(data)applyLive();showMeets()};
+ const rd=$('nlRead');if(rd)rd.onclick=()=>mtReadList($('nlT').value);
+ const fi=$('nlF');if(fi)fi.onchange=async()=>{const f=fi.files&&fi.files[0];if(!f)return;const t=await f.text();mtReadList(t.split(/\r?\n/).map(l=>l.replace(/^"|"$/g,'').replace(/","/g,' | ').replace(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/g,' | ')).join('\n'))};
+ const ad=$('nlAdd');if(ad)ad.onclick=()=>{const rows=(mtParsed||[]).filter(r=>r.ok&&r.use);rows.forEach(r=>chg.add.push({from:r.from,to:r.to||'',name:r.name,venue:r.venue||'',type:'',ageFrom:'',ageTo:''}));setDirty=true;mtParsed=null;mtLoadOpen=false;athMeetsSync();athCache.clear();liveKey='';if(data)applyLive();showMeets()};
 }
+function mtReadList(text){const T=todayISO(),y0=+T.slice(0,4)-(+T.slice(5,7)<8?1:0);const L=mtEffList();
+ mtLoadOpen={text};mtParsed=String(text||'').split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&!/^(date|day|meet|event)s?\b.*\b(name|venue|meet)/i.test(l)).map(l=>{const r=mtParseLine(l,y0);if(!r)return null;r.dup=r.ok&&L.some(x=>x.from===r.from&&x.name.toLowerCase()===r.name.toLowerCase());r.use=r.ok&&!r.dup;return r}).filter(Boolean);
+ showMeets()}
 document.addEventListener('click',e=>{const h=e.target.closest('[data-mt]');if(h&&!h.disabled){mtOpen=mtOpen===h.dataset.mt?null:h.dataset.mt;const y=scrollY;showMeets();scrollTo(0,y);return}
  const t=e.target.closest('[data-mk2]');if(t){mtSet(t.dataset.mk2,'type',t.dataset.mv);const y=scrollY;showMeets();scrollTo(0,y);return}
+ const dl=e.target.closest('[data-mdel]');if(dl){const x=mtEffList().find(m=>m._k===dl.dataset.mdel);if(!confirm('Delete '+(x?x.name:'this meet')+'? Athletes who picked it will lose it from their plan. You can restore it until you keep the changes.'))return;mtSet(dl.dataset.mdel,'del',true);mtOpen=null;const y=scrollY;showMeets();scrollTo(0,y);return}
+ const rs=e.target.closest('[data-mres]');if(rs){mtSet(rs.dataset.mres,'del',false);const y=scrollY;showMeets();scrollTo(0,y);return}
+ const mx=e.target.closest('[data-mtx]');if(mx){if(mx.dataset.mtx==='add'){mtAddOpen=!mtAddOpen;mtLoadOpen=false}else{mtLoadOpen=mtLoadOpen?false:{text:''};mtParsed=null;mtAddOpen=false}showMeets();return}
  const a=e.target.closest('[data-mage]');if(a){mtAge=a.dataset.mage;const y=scrollY;showMeets();scrollTo(0,y)}});
-document.addEventListener('change',e=>{const s=e.target.closest('[data-mk3]');if(!s)return;mtSet(s.dataset.mk3,s.dataset.mf,s.value);const y=scrollY;showMeets();scrollTo(0,y)});
+document.addEventListener('change',e=>{const nl=e.target.closest('[data-nl]');if(nl&&mtParsed){mtParsed[+nl.dataset.nl].use=nl.checked;const y=scrollY;showMeets();scrollTo(0,y);return}
+ const s=e.target.closest('[data-mk3]');if(!s)return;let v=s.value;if(s.dataset.mf==='name'){v=v.trim();if(!v){s.value=mtEffList().find(m=>m._k===s.dataset.mk3)?.name||'';return}}
+ if(s.dataset.mf==='from'&&!v)return;mtSet(s.dataset.mk3,s.dataset.mf,v);const y=scrollY;showMeets();scrollTo(0,y)});
 
 
 // ----- settings as fold-out sections -----
@@ -2467,7 +2537,7 @@ function showToday(){const V=$('v-today');if(!V)return;
  const G=todayGroup(),W=G.W,ti=G.ti,w=G.w;
  const k=w?stIdx(w):1,S=STG[k];
  const ai=AGES.indexOf(st.age),inAge=m=>{const f=AGES.indexOf(m.ageFrom),t=AGES.indexOf(m.ageTo);return (f<0||ai>=f)&&(t<0||ai<=t)};
- const M=(meetsData||[]).filter(m=>m.type&&m.from>=T&&inAge(m)).sort((x,y)=>x.from<y.from?-1:1);
+ const M=mtEffList().filter(m=>m.type&&m.from>=T&&inAge(m)).sort((x,y)=>x.from<y.from?-1:1);
  const pk=M.find(m=>m.type==='Peak'),nx=M[0];
  // countdown
  let cdH='';if(pk){const n=daysTo(pk.from),wk=Math.floor(n/7),dy=n%7;cdH=`<div class="tcd" style="--mc:${MTC.Peak}"><div class="tcd-n"><b>${wk}</b><small>week${wk===1?'':'s'}</small>${dy?`<b>${dy}</b><small>day${dy===1?'':'s'}</small>`:''}</div><div class="tcd-t"><small>Until the ${esc(st.age)} peak meet</small><b>★ ${esc(pk.name)}</b><span>${esc(fmtD(pk.from,{weekday:'long',day:'numeric',month:'long'}))}${pk.venue?' · '+esc(pk.venue):''}</span></div></div>`}
