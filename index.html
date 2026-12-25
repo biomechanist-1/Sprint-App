@@ -1917,7 +1917,11 @@ function pacPredDraw(V,res,rebuild){const card=$('pacPred');if(!card)return;
    <div class="cci"><small>Status</small><b data-o="L${r}"></b></div>
   </div>
   <p class="ccnote">Electronic gun start = a real race. Hand times read about 0.24 s (100–200) or 0.14 s (400) faster than electronic. A standing start has no reaction time. Grass and turf are slower than a track (set the % in section 4).</p></div>`}
- const w=$('pdWarn');if(w){const m=pacOdd(res.v['B'+r],res.v['C'+r]);w.hidden=!m;w.textContent=m}
+ const w=$('pdWarn');if(w){const st=String(fmtX(res.v['L'+r])||''),tm=String(res.v['D'+r]||''),sa=String(res.v['E'+r]||'');let m=pacOdd(res.v['B'+r],res.v['C'+r]);
+  if(!m&&pacNum(res.v['C'+r])!=null){if(tm==='FAT'&&sa!=='Gun')m='No race times yet: an electronic (FAT) time needs a Gun start. Change Start to Gun. For a standing start timed by hand, pick Hand.';
+   else if(tm==='Timing gates'||sa==='Flying'||sa==='Relay')m='No race times: timing gates, flying and relay runs can only be compared with the same kind of run. For a race prediction pick Hand or FAT, and Standing or Gun.';
+   else if(/Set surface/.test(st))m='Pick the surface.'}
+  w.hidden=!m;w.textContent=m}
 }
 function pacRows(V,res){
  // Quick test rows
