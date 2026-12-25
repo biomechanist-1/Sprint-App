@@ -1374,6 +1374,7 @@ function showLive(){
  else if(engState==='failed')msg=`You have ${n} unsent Settings change${n===1?'':'s'}. This phone could not work them out here, so the plan below is the saved one. Your changes are safe: send them to Claude.`;
  else if(liveBusy)msg='Working out your changes with your workbook\u2019s own formulas\u2026';
  else if(showSaved){msg=`Showing your workbook plan, without your ${n} change${n===1?'':'s'}.`;btn='<button type="button" data-g="live">Show my changes</button>'}
+ else if(data&&data.live&&!unsentCount()){msg=''}
  else if(data&&data.live){const kc=keptCount(),un=unsentCount();msg=(un?`Showing your changes (${kc?kc+' kept + ':''}${un} not kept yet)`:`Using your ${kc} kept change${kc===1?'':'s'}`)+`, worked out with your workbook\u2019s own formulas: the season, every week, every day and every session below.${data.partial?' A few rare formulas are still loading.':''}${extra}`;btn=(un?'<button type="button" data-g="keep">Keep them in the app</button>':'')+'<button type="button" data-g="saved">Show the workbook plan</button><button type="button" data-g="set">Settings</button>'}
  for(const id of ['gLive','liveTop']){const el=$(id);if(!el)continue;el.hidden=!msg;el.innerHTML=msg?`${esc(msg)}${btn?'<br>'+btn:''}`:''}
 }
