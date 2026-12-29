@@ -721,7 +721,7 @@ nav.views{flex-wrap:wrap}
 <div id="v-tests" hidden></div>
 <div id="v-check" hidden></div>
 <div id="v-log" hidden></div>
-<footer class="band"><div class="wrap">Sessions come from the Biomechanics Sprint Development Program v106 with its saved settings (50 m facility, the 2026–27 meet calendar). Built by Ozari Williams · Biomechanics Track and Field.<div class="copy">© 2026 Ozari Williams · Biomechanics Track and Field. All rights reserved. Do not copy, share or sell without written permission.</div></div></footer>
+<footer class="band"><div class="wrap">Sessions come from the Biomechanics Sprint Development Program v108 with its saved settings (50 m facility, the 2026–27 meet calendar). Built by Ozari Williams · Biomechanics Track and Field.<div class="copy">© 2026 Ozari Williams · Biomechanics Track and Field. All rights reserved. Do not copy, share or sell without written permission.</div></div></footer>
 
 <script id="engsrc">
 // Biomechanics engine: works out the workbook's own formulas (as written in Excel) in the browser.
@@ -1609,7 +1609,7 @@ async function connect(){
 
 // ---------- views ----------
 const VIEWS=['today','plan','athletes','week','group','paces','meets','tests','check','log','settings','library'];const COACHV=['athletes','week','tests','check','log'];
-let readyList=[],testList=[],kept=null,athletes=[],changes=null,chg=null,setDirty=false,meetsData=null,libData=null,settingsData=null,athSel=null,athWeek=-1,libSel=null,meetFilter='all';
+let readyList=[],testList=[],kept=null,athletes=[],changes=null,chg=null,setDirty=false,meetsData=null,libData=null,settingsData=null,athSel=null,athWeek=-1,libSel=null,meetFilter='all';let settingsP=null;function getSettings(){if(settingsData)return Promise.resolve(settingsData);return settingsP=settingsP||getJSON('data/settings.json').then(d=>{settingsData=d;return d}).catch(e=>{settingsP=null;throw e})}
 function route(){
  let v=location.hash.slice(1)||'today';
  if(!VIEWS.includes(v))v='today';
@@ -2027,7 +2027,7 @@ async function showWeekV(){const V=$('v-week');
   </div></section>`;
   $('wkp').onclick=e=>{const b=e.target.closest('button');if(!b)return;wkAth=b.dataset.id;showWeekV()};return}
  V.innerHTML=`<section class="vw band"><div class="wrap">${head}${seg}<p>Loading…</p></div></section>`;
- try{if(!settingsData)settingsData=await getJSON('data/settings.json');if(!meetsData)meetsData=await getJSON('data/meets.json')}catch(e){}
+ try{if(!settingsData)settingsData=await getSettings();if(!meetsData)meetsData=await getJSON('data/meets.json')}catch(e){}
  const {P,t,d}=wkPlanPick(),key=`p${P}-t${t}-d${d}`;let F;
  try{if(!cache.has(key)){const r=await fetch(`data/${key}.json`);if(!r.ok)throw 0;cache.set(key,await r.json())}F=cache.get(key)}catch(e){V.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="note">Could not load the plan. Check your connection.</p>');return}
  if(wkMode!=='g'||$('v-week').hidden)return;
@@ -2087,7 +2087,7 @@ function planAthRows(W){if(!coach||!athletes.length)return [];const ag=st.age;
   a.meets.forEach(m=>mark(m[2],m[1]==='Peak'?3:m[1]==='Main'?2:1,m[0]+' ('+(m[1]||'meet')+')'));if(a.profile.peakDate)mark(a.profile.peakDate,3,(a.profile.peak||'Peak')+' (peak)');
   return {lab:a.profile.name.split(' ')[0],id:a.id,title:`${a.profile.name} · ${athPlanLen(a)}-week plan`,cells}})}
 function drawPlanSet(){const box=$('planSet');if(!box)return;
- if(!settingsData){box.innerHTML='';getJSON('data/settings.json').then(d=>{settingsData=d;drawPlanSet()}).catch(()=>{});return}
+ if(!settingsData){box.innerHTML='';getSettings().then(()=>drawPlanSet()).catch(()=>{});return}
  if(!chg)chg=freshChg();
  const ci=PLANS.indexOf(st.plan),S0=settingsData.sections[0],g=S0.grid,f=S0.fields[0],pc=colC(st.plan+' weeks');
  const row=(r)=>`<label><span>${esc(r.label)}</span>${inputHTML(r.refs[ci],r.type,r.options||[])}</label>`;
@@ -2153,13 +2153,24 @@ async function saveNewAthlete(){const msg=t=>{const e=$('aaMsg');if(e)e.textCont
   msg('Drawing the graph…');try{if(await ensureSheetEng()){const r=await ewCall('sheet',{sheet:'GROUP',sets:{C22:name},changes:engChanges(),ranges:[[138,53,147,100]],lists:[],names:SH_NAMES});const G=groupRows(r);if(G.length){athGraphs=athGraphs||{};athGraphs[id]=G;await db.doc('settings/athgraphs').set({v:1,g:athGraphs})}}}catch(e){}
   addOpen=false;athSel=null;msg('Saved');setTimeout(()=>{const a=athletes.find(x=>x.id===id);if(a){athSel=a;athWeek=Math.max(0,athWeekIdx(a))}showAthletes();scrollTo(0,0)},400)}
  catch(e){delete athBlocks[id];for(const a in cells)delete athIn.ATHLETES[a];msg('Could not save: '+(e&&e.message||e));$('aaSave').disabled=false}}
+async function updateAllAthletes(){const b=$('athUpd'),m=$('athUpdMsg');if(!b||b.disabled)return;b.disabled=true;const say=t=>{const x=$('athUpdMsg');if(x)x.textContent=t};
+ try{say('Getting your formulas ready…');if(!athIn)await athInputs();if(athEng!=='ready')await loadAthEngine();if(athEng!=='ready')throw new Error('Could not load the formulas. Try again with internet.');
+  await ewCall('athvals',{athIn});athCache.clear();if(!athGraphs)try{await loadAthGraphs()}catch(e){}
+  const todo=athletes.filter(a=>a.engine!=='v108');let n=0,done=0;
+  for(const a of todo){const k=athBlock(a);n++;if(k<0)continue;say(`Updating ${a.profile.name} (${n} of ${todo.length})…`);
+   const built=await ewCall('athbuild',{k,changes:engChanges()});if(!built||!built.weeks||!built.weeks.length)continue;
+   await db.doc('athletes/'+a.id).set({id:a.id,...built,engine:'v108'});done++;
+   try{if(await ensureSheetEng()){const r=await ewCall('sheet',{sheet:'GROUP',sets:{C22:a.profile.name},changes:engChanges(),ranges:[[138,53,147,100]],lists:[],names:SH_NAMES});const G=groupRows(r);if(G.length){athGraphs=athGraphs||{};athGraphs[a.id]=G}}}catch(e){}}
+  if(athGraphs)await db.doc('settings/athgraphs').set({v:1,g:athGraphs});
+  say(`Done: ${done} updated. Reloading…`);setTimeout(()=>location.reload(),900)}
+ catch(e){say('Could not update: '+(e&&e.message||e));const x=$('athUpd');if(x)x.disabled=false}}
 async function removeAthlete(a){if(!confirm(`Remove ${a.profile.name}? Their plan, graph and inputs are taken off this app. Journal, tests and readiness entries stay.`))return;
  const k=athBlock(a);if(!athIn)await athInputs();
  if(k>=0&&athIn.ATHLETES){const r0=18+59*k;for(const ad of Object.keys(athIn.ATHLETES)){const m=/^[A-Z]+(\d+)$/.exec(ad);if(m&&+m[1]>=r0&&+m[1]<r0+59)delete athIn.ATHLETES[ad]}}
  if(athBlocks)delete athBlocks[a.id];if(athGraphs)delete athGraphs[a.id];
  try{await db.doc('settings/athinputs').set({v:athIn,blocks:athBlocks,saved:new Date().toISOString()});await db.doc('athletes/'+a.id).delete();if(athGraphs)await db.doc('settings/athgraphs').set({v:1,g:athGraphs});
   if(athEng==='ready')await ewCall('athvals',{athIn});athCache.clear();athSel=null;showAthletes()}catch(e){alert('Could not remove. Try again.')}}
-document.addEventListener('click',e=>{if(e.target.closest('#aaOpen')){addOpen=true;showAthletes();return}if(e.target.closest('#aaClose')){addOpen=false;showAthletes();return}
+document.addEventListener('click',e=>{if(e.target.closest('#athUpd')){updateAllAthletes();return}if(e.target.closest('#aaOpen')){addOpen=true;showAthletes();return}if(e.target.closest('#aaClose')){addOpen=false;showAthletes();return}
  const rm=e.target.closest('#athRemove');if(rm&&athSel){removeAthlete(athSel)}});
 document.addEventListener('submit',e=>{if(e.target.id==='addAth'){e.preventDefault();saveNewAthlete()}});
 const ADAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
@@ -2244,6 +2255,7 @@ function showAthletes(){
   V.innerHTML=`<section class="vw band"><div class="wrap"><h2>Athletes</h2><p class="lead">Each athlete's own plan from the ATHLETES page, coloured by the stage they are in this week. Only you can see this.</p>
   <div class="key" style="color:var(--ink);margin:0 0 12px"><span><i class="sw" style="background:#548235"></i>General prep</span><span><i class="sw" style="background:#2E75B6"></i>Specific prep</span><span><i class="sw" style="background:#C55A11"></i>Pre-competition</span><span><i class="sw" style="background:#7030A0"></i>Main competition</span></div>
   ${coach?(addOpen?addAthHTML():`<p><button type="button" class="back" id="aaOpen" style="margin:0 0 12px">＋ Add athlete</button> <small style="color:var(--soft)">${athletes.length} of 35 places used</small></p>`):''}
+  ${coach&&athletes.some(a=>a.engine!=='v108')?`<div class="card" style="border-left:5px solid #00897B;padding:12px 14px;margin:0 0 12px"><b>New program v108</b><p style="margin:6px 0">Speed now follows one wave, and speed endurance never passes the age limit. Update your athletes' plans to v108 (about 20 seconds each). Their names, PBs, meets and results stay the same.</p><button type="button" class="back" id="athUpd" style="margin:0">Update all athletes</button> <small id="athUpdMsg" style="color:var(--soft)"></small></div>`:''}
   <div class="acards" id="athc">${cards}</div></div></section>`;if(addOpen&&!meetsData)getJSON('data/meets.json').then(d=>{meetsData=d;if(addOpen)showAthletes()}).catch(()=>{});
   $('athc').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;athSel=athletes[+b.dataset.i];athWeek=Math.max(0,athWeekIdx(athSel));showAthletes();scrollTo(0,0)});return}
  const a=athSel,p=a.profile,now=athWeekIdx(a);let w=a.weeks[athWeek]||a.weeks[0],liveMsg='';
@@ -2336,7 +2348,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('.stabs button');
 async function showSettings(){await showSettingsCore();setAccordion()}
 async function showSettingsCore(){
  const V=$('v-settings');
- if(!settingsData||!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the settings…</p></div></section>';try{settingsData=settingsData||await getJSON('data/settings.json');meetsData=meetsData||await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the settings.</p></div></section>';return}}
+ if(!settingsData||!meetsData){V.innerHTML='<section class="vw band"><div class="wrap"><p>Loading the settings…</p></div></section>';try{settingsData=settingsData||await getSettings();meetsData=meetsData||await getJSON('data/meets.json')}catch(e){V.innerHTML='<section class="vw band"><div class="wrap"><p>Could not load the settings.</p></div></section>';return}}
  if(!chg)chg=freshChg();
  if(engState==='off'||engState==='failed')loadEngine();
  const st2=changes&&changes.status;
@@ -2429,7 +2441,7 @@ $('next').addEventListener('click',async()=>{if(st.week<weeks().length-1){await 
 $('today').addEventListener('click',async()=>{await leaveDay();const i=todayIdx(weeks());st.week=i>=0?i:0;st.day=-1;showWeek()});
 addEventListener('keydown',e=>{if(/SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')$('prev').click();if(e.key==='ArrowRight')$('next').click()});
 ['age','plan','type','days'].forEach(id=>$(id).addEventListener('change',async()=>{await leaveDay();touched=true;st.age=$('age').value;st.plan=+$('plan').value;st.type=+$('type').value;st.days=+$('days').value;
- if(id==='age'||id==='plan'){try{if(!settingsData)settingsData=await getJSON('data/settings.json');if(!chg)chg=freshChg();const refs=planTypeRefs(),pi=PLANS.indexOf(st.plan);const tn=refs[pi]?String(shownVal(refs[pi],'select')):'';const k=TYPES.indexOf(tn);if(k>=0){st.type=k;$('type').value=String(k)}}catch(e){}}
+ if(id==='age'||id==='plan'){try{if(!settingsData)settingsData=await getSettings();if(!chg)chg=freshChg();const refs=planTypeRefs(),pi=PLANS.indexOf(st.plan);const tn=refs[pi]?String(shownVal(refs[pi],'select')):'';const k=TYPES.indexOf(tn);if(k>=0){st.type=k;$('type').value=String(k)}}catch(e){}}
  save();load()}));
 // ----- phone: sheet sections as cards that fit the screen -----
 const PHONE=()=>matchMedia('(max-width:760px)').matches;
