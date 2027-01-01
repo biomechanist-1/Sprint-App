@@ -1451,6 +1451,10 @@ function engMaster(b,lay,changes0,pick){const changes=[...changes0];if(pick.nat)
   for(const e of [0,3,4,5]){const mm=/^([\d.]+)\s+·\s+([+-]\d+)%/.exec(X(w[8][e][0]));if(!mm||+mm[2]<=-100)continue;const c=w[8][e].slice(1).map(X),n=msTight(c,e,+mm[1]*1000/(1+mm[2]/100),soft,e===4?LM1:LM2,u=>msFew(msRun(u,fac,RX[Math.max(0,e-3)],true),fac,KD));if(n)sw(e,n.c,n.d)}
   if(i&&/Monday after the meet/.test(tt)&&/DEVELOPMENT MEET/.test(X(out[i-1][1]))){const mm=/^([\d.]+)\s+·\s+([+-]\d+)%/.exec(X(w[8][1][0])),P=mm&&+mm[2]>-100?+mm[1]*1000/(1+mm[2]/100):0,n=msMonday(X(w[8][1][1]),pool,P*2/3);if(n){const c=w[8][1].slice(1).map(X);c[0]=n.t;sw(1,c,n.d);w[1]=si(tt.replace(/Light ladder \+ strides/,'normal sprints, relaxed'))}}});
  const mx=[0,0,0,0,0];out.forEach(w=>w[12].forEach((v,j)=>mx[j]=Math.max(mx[j],v)));out.forEach(w=>{w[12]=w[12].map((v,j)=>mx[j]?Math.round(v/mx[j]*1000)/1000:0)});
+ // the rest box says what the run really is: full runs have no parts (1 Jan 2027)
+ const mhN=['U7','U9'].includes(pick.age)?3:0; // SETTINGS: mini hurdles, days a week
+ out.forEach(w=>{for(let j=0;j<5;j++){let r=X(w[10][j]);const r0=r;[[4,'SE1'],[5,'SE2']].forEach(([e,k])=>{const t=X(w[8][e][j+1]);if(/^TEST|MEET/.test(t)||!/full run/.test(t)||/broken|\d \/ \d/.test(t))return;r=r.replace(new RegExp(k+': \\d+s between the parts(?:, ([\\d-]+ min between reps))?'),(m,z)=>z&&/full runs/.test(t)?k+': '+z:k+': one full run, full rest before it')});if(r!==r0)w[10][j]=si(r);
+  if(mhN>j/2&&j%2===0){const a=X(w[8][1][j+1]),d=w[8].map(x=>X(x[j+1])).join('');if(d&&!/MEET/.test(d)&&!/Mini hurdles/.test(a))w[8][1][j+1]=si('Mini hurdles: technique, arm action'+(a?'\n'+a:''))}}});
  const nB=M.S.builds.length;for(const q of msRest(M,pick))out[q.i]=[q.i+1,si(`#${q.i+1}   (transition)   -   ${q.title}`),si('TRANSITION'),si('TRANSITION'),si('ACTIVE REST'),si(q.dates),q.km,q.km,q.E.map(r=>[0,...r.map(si)]),q.how.map(si),q.rest.map(si),[q.km,0,0,0,0,0],[0,0,0,0,0],0,[nB,q.k,q.n,0,0,si(''),si('rest')]];
  return {s:S,weeks:out,partial:part,builds:M.S.builds.map((B,k)=>({meet:B.meet,date:B.date,first:B.first,n:B.n,stages:B.stages||null,kind:M.kids?'kids':(M.parts[k]||{}).kind,...(M.kids?{ks:msKidStages(M,B)}:{}),...(k===M.S.builds.length-1?{tail:M.tail}:{}),top:M.kids?{}:Object.fromEntries(Object.entries((M.parts[k]||{}).top||{}).map(([e,j])=>[e,B.first+j]))})),tests:[...M.tests],plan:MS_KEY.reduce((a,e)=>(a[e]=M.V[e].map(v=>Math.round(v*1000)/1000),a),{})}}
 
@@ -2626,23 +2630,26 @@ async function showWeekV(){const V=$('v-week');
  const cuW=mstCustom()||!!(data&&data.live),key=`${mstNat()?'n':'m'}${mstMac()}-t${st.type}-d${st.days}`;let F;
  try{if(cuW&&data&&data.live)F=data;else{if(!cache.has(key)){const r=await fetch(`data/${key}.json`);if(!r.ok)throw 0;cache.set(key,clrD(await r.json()))}F=cache.get(key)}}catch(e){V.querySelector('.wrap').insertAdjacentHTML('beforeend','<p class="note">Could not load the plan. Check your connection.</p>');return}
  if(wkMode!=='g'||$('v-week').hidden)return;
- const T=new Date();T.setHours(0,0,0,0);const sOf=w=>{const m=/(\d+) (\w{3}) (\d{4})/.exec(F.s[w[5]]||'');return m?new Date(+m[3],MON[m[2]],+m[1]):null};
- const groups=AGES.filter(g=>(F.a[g]||[]).length).map(g=>{const W=F.a[g];let i=W.findIndex(w=>{const s0=sOf(w);return s0&&T>=s0&&T<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7)});const now=i>=0;if(i<0)i=0;return {g,W,i,now}});
+ const T=new Date();T.setHours(0,0,0,0);const GP={},GF={};await Promise.all(AGES.map(async g=>{const p=g===st.age?st:grpOf(g);GP[g]=p;if(g===st.age){GF[g]=F;return}const k=`${mstNat(p)?'n':'m'}${mstMac(p)}-t${p.type}-d${p.days}`;try{if(!cache.has(k)){const q=await fetch(`data/${k}.json`);if(!q.ok)throw 0;cache.set(k,clrD(await q.json()))}GF[g]=cache.get(k)}catch(e){}}));
+ if(wkMode!=='g'||$('v-week').hidden)return;
+ const gCus=g=>{const p=GP[g];if(g===st.age)return false;const n=mstNames(p);return p.start!==MSTART||!(mstNat(p)||mSame(n,MDEF[mstMac(p)]))};
+ const sOf=(w,F)=>{const m=/(\d+) (\w{3}) (\d{4})/.exec(F.s[w[5]]||'');return m?new Date(+m[3],MON[m[2]],+m[1]):null};
+ const groups=AGES.filter(g=>GF[g]&&(GF[g].a[g]||[]).length).map(g=>{const F=GF[g],W=F.a[g];let i=W.findIndex(w=>{const s0=sOf(w,F);return s0&&T>=s0&&T<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7)});const now=i>=0;if(i<0)i=0;return {g,W,i,now}});
  if(wkOpenG==null){const my=athletes.map(a=>String(a.profile.group||'').split(/\s/)[0]);const cnt=g=>my.filter(x=>x===g).length;wkOpenG=(groups.slice().sort((x,y)=>cnt(y.g)-cnt(x.g))[0]||{}).g;if(!wkOpenG||!cnt(wkOpenG))wkOpenG=st.age}
  const tdi=(new Date().getDay()+6)%7;
- const body=groups.map(({g,W,i,now})=>{const w=W[i],s0=sOf(w),c=AGEC[g]||'#2F5496';const km=x=>Math.round((+x||0)*1000).toLocaleString('en-US');
+ const body=groups.map(({g,W,i,now})=>{const F=GF[g],w=W[i],s0=sOf(w,F),c=AGEC[g]||'#2F5496';const km=x=>Math.round((+x||0)*1000).toLocaleString('en-US');
   const ath=athletes.filter(a=>String(a.profile.group||'').split(/\s/)[0]===g).map(a=>a.profile.name.split(' ')[0]);
   const gi=AGES.indexOf(g),iso=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
   const days=DAYS.slice(0,7).map((dn,k)=>{const dt=s0?new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+k):null,ds=dt?iso(dt):'';
    const mt=ds?mtEffList().filter(m=>{const to=m.to||m.from;if(!(m.from<=ds&&ds<=to))return false;const f=AGES.indexOf(m.ageFrom),t=AGES.indexOf(m.ageTo);return !m.type||((f<0||gi>=f)&&(t<0||gi<=t))}).map(m=>meetItem(m.name,m.type,m.type?(m.venue||''):'not in the plan')):[];
    return {d:dn,long:LONG[k],dn:dt?String(dt.getDate()):'',dt:dt?dt.toLocaleString(LOCD,{day:'numeric',month:'short'}):'',today:now&&k===tdi,items:[...mt,...sessOrd(w[8].map((r,e)=>[e,F.s[r[1+k]]]).filter(x=>x[1])).map(([e,t])=>[EL[e][0],drillTx(e,t,k<5?F.s[w[9][k]]:''),ELCOL[e]])]}});
   const p=(F.s[w[1]]||'').split(/\s{2,}-\s{2,}/).slice(1).filter(Boolean);
-  const inner=`<p class="tnote" style="margin:0 0 4px">${wkOf(i,snN(F.b&&F.b[g],W.length))}${now?' · this week':''} · ${esc(F.s[w[3]]?capW(F.s[w[3]]):'')}${p.length?' · '+p.map(esc).join(' · '):''}${w[14]&&w[14][3]?` · Natural deload for ${esc(F.s[w[14][5]])}`:''}</p>
+  const inner=`<p class="tnote" style="margin:0 0 4px"><b>${esc(glabel({...GP[g],age:g}))}</b>${gCus(g)?'. You changed the dates or meets of this group: pick it on the Plan page to see its exact weeks.':''}</p><p class="tnote" style="margin:0 0 4px">${wkOf(i,snN(F.b&&F.b[g],W.length))}${now?' · this week':''} · ${esc(F.s[w[3]]?capW(F.s[w[3]]):'')}${p.length?' · '+p.map(esc).join(' · '):''}${w[14]&&w[14][3]?` · Natural deload for ${esc(F.s[w[14][5]])}`:''}</p>
    ${wkTabs('wg_'+g+'_'+i,days,now&&tdi<days.length?tdi:null)}
    <p class="tnote" style="margin:10px 0 0">Athletes in ${g}: ${ath.length?esc(ath.join(', ')):'none yet'}</p>
    ${fold('wl_'+g,'Limits for '+g,wkLimits(g),{sub:1,c:c,sm:'from Settings'})}`;
   return fold('wg_'+g,g,inner,{c,open:g===wkOpenG,sm:`${km(w[6])} m · plan ${km(w[7])} m`})}).join('');
- V.innerHTML=`<section class="vw band"><div class="wrap">${head}${seg}<p class="tnote">${esc(glabel(st))} (the season picked on the Plan page)${F.live?'. This is your own season or changes, so only '+esc(st.age)+' shows here. Pick another age on the Plan page to see it.':''}</p><div id="wkG">${body}</div></div></section>`;
+ V.innerHTML=`<section class="vw band"><div class="wrap">${head}${seg}<p class="tnote">Each age group shows its own plan. To change one, pick it on the Plan page.</p><div id="wkG">${body}</div></div></section>`;
  $('wkG').addEventListener('toggle',e=>{const dd=e.target;if(dd.dataset&&/^wg_/.test(dd.dataset.f||'')&&dd.open){wkOpenG=dd.dataset.f.slice(3);$('wkG').querySelectorAll('details.afold[open]').forEach(o=>{if(o!==dd)o.open=false})}},true)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-wm]');if(b){wkMode=b.dataset.wm;showWeekV();return}
  const o=e.target.closest('[data-openath]');if(o){const a=athletes.find(x=>x.id===o.dataset.openath);if(a){athSel=a;athWeek=Math.max(0,athWeekIdx(a))}}});
