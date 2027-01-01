@@ -78,8 +78,9 @@ svg{display:block}
 
 </main>
 
-<script src="pages.js?v=9"></script>
-<script src="voice.js?v=9"></script>
+<script src="pages.js?v=11"></script>
+<script src="scenes.js?v=11"></script>
+<script src="voice.js?v=11"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -104,7 +105,7 @@ const image=u=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror
 
 /* ---------- painting ---------- */
 const FREE={n:'draw',s:[],path:[]};
-const BACK=new Set(['sky','wall','floor','grass','road','sea','sand','sun','cloud','bubble','water','smoke','snow','stove','table','snow','land']);
+const BACK=new Set(['talk','track','court','pool','rug','light','sky','wall','floor','grass','road','sea','sand','sun','cloud','bubble','water','smoke','snow','stove','table','snow','land']);
 const ghost=document.createElementNS('http://www.w3.org/2000/svg','svg');ghost.style.cssText='position:absolute;width:0;height:0';document.body.append(ghost);
 const COL=[['red','#e0263a'],['orange','#ff8a1f'],['yellow','#ffd62e'],['green','#35a853'],['blue','#2f7de1'],['purple','#8a4fbf'],['pink','#ff86b3'],['brown','#8b5a33'],['black','#2b2b2b'],['white','#ffffff'],['rainbow','#ff5ca8']];
 const COL2=[['light blue','#8fd3f4'],['dark blue','#1d3f8f'],['light green','#a6dd6a'],['dark green','#1e6b3c'],['light purple','#c5a6ee'],['dark red','#8f1626'],['peach','#ffc3a0'],['tan','#d9a86c'],['gold','#d9a400'],['gray','#9aa3ad']];
@@ -148,7 +149,7 @@ const brushPic=(b,c)=>({paint:`<svg viewBox="0 0 48 48"><path d="M44 4 24 28l-6-
  spray:`<svg viewBox="0 0 48 48"><rect x="18" y="18" width="22" height="26" rx="4" fill="${c}" stroke="#23262f" stroke-width="3"/><path d="M23 18v-7h12v7" fill="#fff" stroke="#23262f" stroke-width="3"/><g fill="#23262f"><circle cx="13" cy="12" r="2.500"/><circle cx="6" cy="6" r="2.500"/><circle cx="5" cy="14" r="2.500"/><circle cx="6" cy="22" r="2.500"/><circle cx="13" cy="4" r="2.500"/></g></svg>`,
  eraser:'<svg viewBox="0 0 48 48"><path d="M6 30 26 8l16 14-20 22H14z" fill="#ff86b3" stroke="#23262f" stroke-width="3" stroke-linejoin="round"/><path d="M14 21l17 14" stroke="#23262f" stroke-width="3"/></svg>'})[b];
 const cut1=(p,w,dark)=>{const c=mk(w,w*1.35),x=c.getContext('2d');x.scale(w/400,w/400);x.lineWidth=7;x.lineJoin=x.lineCap='round';p.path.forEach((d,i)=>{if(BACK.has(p.s[i][0]))return;x.fillStyle=dark?'#4b3a66':p.s[i][2];x.strokeStyle=dark?'#4b3a66':'#23262f';x.fill(d);x.stroke(d)});if(!dark){x.strokeStyle=x.fillStyle='#23262f';if(p.l)x.stroke(p.lp);for(const[a,b,r]of p.d||[]){x.beginPath();x.arc(a,b,r,0,7);x.fill()}}return c};
-const STICK=['flower','butterfly','fish','car','cat','dinosaur','balloon','duck','rocket','strawberry','owl','crown'];
+const STICK=['monkey','flower','butterfly','fish','car','cat','dinosaur','balloon','duck','rocket','strawberry','owl','crown'];
 function kit(){const k=$('kit');if(k.hidden)return;k.innerHTML='<div>'+BR.map(b=>`<button data-b="${b}" class="${!stick&&brush===b?'on':''}" aria-label="${b}">${brushPic(b,hex(col))}</button>`).join('')+'</div><div>'+SIZE.map((z,i)=>`<button data-z="${i}" class="${size===i?'on':''}" aria-label="Size ${i+1}"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="${4+i*6}" fill="${hex(col)}" stroke="#23262f" stroke-width="2"/></svg></button>`).join('')+'</div><div id="stk"></div>';
   STICK.forEach(n=>{const b=document.createElement('button');b.dataset.s=n;b.setAttribute('aria-label',n+' sticker');if(stick===n)b.className='on';b.append(cut1(pageOf(n),70));$('stk').append(b)})}
 function drawBox(){$('box').innerHTML=CRAYONS.map(([n,h])=>`<button data-c="${n}" class="${n===col?'on':''}" aria-label="${n} crayon">${crayon(n==='rainbow'?'url(#rb)':TILE[n]?`url(#t-${n})`:h)}</button>`).join('')+'<svg style="position:absolute;width:0;height:0"><defs>'+Object.keys(TILE).map(n=>`<pattern id="t-${n}" width="14" height="24" patternUnits="userSpaceOnUse"><image href="${tile(n).toDataURL()}" width="14" height="24" preserveAspectRatio="none"/></pattern>`).join('')+'</defs></svg>'+'<svg style="position:absolute;width:0;height:0"><defs><linearGradient id="rb" x2="0" y2="1">'+COL.slice(0,6).map(([,h],i)=>`<stop offset="${i/5}" stop-color="${h}"/>`).join('')+'</linearGradient></defs></svg>'}
@@ -157,13 +158,18 @@ function fit(){const s=$('sheet'),w=Math.min(s.clientWidth,s.clientHeight/1.35);
 const mine=n=>n==='draw'||/^draw-/.test(n);let lesson=null;const endLesson=()=>{if(!lesson)return;lesson=null;$('guide').getContext('2d').clearRect(0,0,800,1080)};
 let loading=0;
 async function openPage(n){endLesson();flush();page=n;store.set('page',n);past=[];saidPart='';const me=++loading;cx.clearRect(0,0,800,1080);lx.clearRect(0,0,800,1080);const p=pageOf(n);if(p)drawLines(lx,p,2);
-  show(mine(n)?'my drawing':n);const u=await art.get(n),im=u&&await image(u);if(im&&me===loading&&!past.length)cx.drawImage(im,0,0,800,1080)}
+  show(mine(n)?'my drawing':p?.say||n);const u=await art.get(n),im=u&&await image(u);if(im&&me===loading&&!past.length)cx.drawImage(im,0,0,800,1080)}
 function remember(){const c=mk(800,1080);c.getContext('2d').drawImage(cv,0,0);past.push(c);if(past.length>8)past.shift()}
 let dirty=0;const flush=()=>{if(!dirty)return;clearTimeout(dirty);dirty=0;art.set(page,cv.toDataURL('image/png'))};
 const keepArt=()=>{clearTimeout(dirty);dirty=setTimeout(flush,500)};addEventListener('pagehide',flush);document.addEventListener('visibilitychange',flush);
 const partAt=(x,y)=>{const p=pageOf(page);if(!p)return-1;for(let i=p.path.length-1;i>=0;i--)if(cx.isPointInPath(p.path[i],x/2,y/2))return i;return-1};
 function fillPart(i){const p=pageOf(page),c=mk(800,1080),x=c.getContext('2d');x.scale(2,2);if(col==='rainbow'){const m=x.createLinearGradient(0,0,400,540);COL.slice(0,6).concat(COL.slice(0,6)).forEach(([,h],k)=>m.addColorStop(k/11,h));x.fillStyle=m}else if(TILE[col]){const t=x.createPattern(tile(col),'repeat');t.setTransform(new DOMMatrix().scale(.5));x.fillStyle=t}else x.fillStyle=hex(col);x.fill(p.path[i]);x.globalCompositeOperation='destination-out';for(let j=i+1;j<p.path.length;j++)x.fill(p.path[j]);cx.drawImage(c,0,0)}
-function sayPart(i){const p=pageOf(page),w=i<0?'':p.s[i][0],k=col+' '+w;if(k===saidPart)return;saidPart=k;show(k);VOICE[w]?speak(col,w):speak(col)}
+const ALIVE=new Set(['animals','sea','farm','monkeys']);let saidN=0,saidAt=0;
+function sayPart(i,q){const p=pageOf(page);let w=i<0?'':p.s[i][0];if(q&&p?.mo?.some(m=>Math.hypot(q[0]/2-m[0],q[1]/2-m[1])<m[2]))w='mouth';
+  const k=col+'|'+w,now=Date.now();if(k!==saidPart){saidPart=k;saidN=0}else if(now-saidAt<1500)return;saidAt=now;
+  if(w==='talk'){show(p.say);return speak(p.say)}
+  if(!w||!VOICE[w]){show(col+' '+w);return speak(col)}
+  const who=p.g==='monkeys'?'monkey':p.n,ways=[[col,w],[w],...(p&&ALIVE.has(p.g)&&w!==who&&VOICE[who]&&!BACK.has(w)?[[who,w]]:[]),['this is the',w]],say=ways[saidN++%ways.length];show(say.join(' '));speak(...say)}
 const at={};
 const pos=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*800,(e.clientY-b.top)/b.height*1080]};
 function seg(a,b){const w=SIZE[size],len=Math.hypot(b[0]-a[0],b[1]-a[1]);hue+=len*.45;
@@ -182,7 +188,7 @@ function flood(q){const W=800,H=1080,im=cx.getImageData(0,0,W,H),d=new Uint32Arr
   let n=0;for(let i=0;i<W*H;i++)n+=hit[i];if(n>W*H*.6)return seg(q,q); // open paper: just a dot
   const m=mk(W,H),y=m.getContext('2d'),o=y.createImageData(W,H),t=o.data;for(let i=0;i<W*H;i++)if(hit[i]||(i%W&&hit[i-1])||(i%W<W-1&&hit[i+1])||(i>=W&&hit[i-W])||hit[i+W])t[i*4+3]=255;y.putImageData(o,0,0);y.globalCompositeOperation='source-in';
   if(col==='rainbow'){const g=y.createLinearGradient(0,0,W,H);COL.slice(0,6).concat(COL.slice(0,6)).forEach(([,h],k)=>g.addColorStop(k/11,h));y.fillStyle=g}else y.fillStyle=TILE[col]?y.createPattern(tile(col),'repeat'):hex(col);y.fillRect(0,0,W,H);cx.drawImage(m,0,0)}
-cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const q=pos(e);if(!Object.keys(at).length)remember();if(lesson&&lesson.down(e,q))return;$('kit').hidden=true;if(stick){putSticker(q);keepArt();return}at[e.pointerId]={q,s:q,moved:false};if(brush!=='eraser')sayPart(partAt(...q))};
+cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const q=pos(e);if(!Object.keys(at).length)remember();if(lesson&&lesson.down(e,q))return;$('kit').hidden=true;if(stick){putSticker(q);keepArt();return}at[e.pointerId]={q,s:q,moved:false};if(brush!=='eraser')sayPart(partAt(...q),q)};
 cv.onpointermove=e=>{if(lesson)return lesson.move(e);const a=at[e.pointerId];if(!a)return;const L=e.getCoalescedEvents?.();for(const v of L?.length?L:[e]){const b=pos(v);if(!a.moved&&Math.hypot(b[0]-a.s[0],b[1]-a.s[1])<16)continue;a.moved=true;seg(a.q,b);a.q=b}};
 cv.onpointerup=cv.onpointercancel=e=>{if(lesson)return lesson.up(e);const a=at[e.pointerId];if(!a)return;delete at[e.pointerId];if(!a.moved&&e.type==='pointerup'){const i=partAt(...a.s);brush==='eraser'?seg(a.s,a.s):i<0?flood(a.s):fillPart(i)}keepArt()};
 // a shaky little finger still picks the crayon; only a real slide moves the row
@@ -194,16 +200,17 @@ $('size').onclick=()=>{$('kit').hidden=!$('kit').hidden;kit()};
 $('kit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.b){brush=d.b;stick='';speak(d.b)}else if(d.z){size=+d.z}else{stick=d.s;speak(d.s)}if(!d.z)$('kit').hidden=true;tools();kit()};
 $('back1').onclick=()=>{if(lesson)return;const c=past.pop();if(!c)return;cx.clearRect(0,0,800,1080);cx.drawImage(c,0,0);keepArt()};
 $('fresh').onclick=()=>{if(lesson)return lesson.skip();if(mine(page)){flush();return newDrawing()}remember();cx.clearRect(0,0,800,1080);saidPart='';keepArt();show('paper');speak('paper')};
-const GROUPS=[['christmas','Christmas and New Year'],['animals','Animals'],['sea','In the sea'],['farm','On the farm'],['cars','Cars and boats'],['house','In the house'],['bathroom','Bathroom'],['outside','Outside'],['trees','Trees'],['food','Food'],['places','Places'],['people','People'],['clothes','Clothes'],['letters','Letters'],['numbers','Numbers'],['music','Music'],['sport','Sport'],['school','School'],['patterns','Patterns'],['fun','Fun']];
+const GROUPS=[['monkeys','Monkey'],['friends','Friends together'],['play','Children playing'],['space','Planets and space'],['animals','Animals'],['sea','In the sea'],['farm','On the farm'],['cars','Cars and boats'],['house','In the house'],['bathroom','Bathroom'],['outside','Outside'],['trees','Trees'],['food','Food'],['places','Places'],['people','People'],['clothes','Clothes'],['letters','Letters'],['numbers','Numbers'],['music','Music'],['sport','Sport'],['school','School'],['patterns','Patterns'],['fun','Fun'],['christmas','Christmas and New Year']];
 // draw with me: he goes over the dots one part at a time, then colors what he drew
-const LEARN=[['balloon',[4,5]],['ice cream',[1,2,3,4,5]],['fish',[3,2,4,5]],['boat',[5,3,4,1]],['house',[3,4,5,6,1]],['snowman',[2,3,4,8,9]],['cup',[3,4]],['whale',[2,3]],['cat',[4,3,5,6]],['car',[3,4,5,6,8]],['strawberry',[1,2]],['star',null],['heart',null],['mango',[2,1]],['kite',[3,4,5,6]],['crown',[1,2,6]],['rocket',[8,6,7,9]],['duck',[2,3,4]]].filter(([n])=>pageOf(n));
-function learn(n){openPage(n).then(()=>{const p=pageOf(n),L=LEARN.find(q=>q[0]===n)[1],gx=$('guide').getContext('2d');let k=0,P=[],on=null,wait=false;const done=new Set();
+// easiest first: one or two big round parts, then a few more
+const LEARN=[['orange',[1]],['moon',[1]],['mars',[5]],['apple',[1]],['egg',[3,4]],['balloon',[6]],['cookie',[1]],['donut',[1,3]],['snowman',[2,3,4]],['lollipop',[2,1]],['ice cream',[1,4]],['strawberry',[1]],['fish',[3,2]],['boat',[5,3]],['house',[3,4]],['cup',[3]],['whale',[3]],['kite',[3,4]],['monkey',[8]],['cat',[6]],['car',[4,8]],['rocket',[7]]].filter(([n,L])=>pageOf(n)&&L.every(i=>pageOf(n).s[i]));
+function learn(n){openPage(n).then(()=>{const p=pageOf(n),L=LEARN.find(q=>q[0]===n)[1],gx=$('guide').getContext('2d');let k=0,P=[],on=null,wait=false,tries=0;const done=new Set();
   const sub=()=>({...p,s:p.s.filter((_,i)=>done.has(i)),path:p.path.filter((_,i)=>done.has(i)),l:'',d:[]});
-  const me=lesson={down(e,q){if(wait)return true;try{cv.setPointerCapture(e.pointerId)}catch{}on=q;mark(q,q);return true},move(e){if(!on||wait)return;for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const b=pos(v);mark(on,b);on=b;if(wait)return}},up(){on=null}};
-  const step=()=>{lx.clearRect(0,0,800,1080);if(done.size)drawLines(lx,{...sub(),s:[['x'],...sub().s].slice(1)},2);gx.clearRect(0,0,800,1080);on=null;wait=false;const i=L[k],e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p.s[i][1]);ghost.append(e);const len=e.getTotalLength();P=Array.from({length:Math.ceil(len/10)+1},(_,j)=>{const q=e.getPointAtLength(Math.min(len,j*10));return{x:q.x*2,y:q.y*2,hit:false}});e.remove();
-    gx.save();gx.scale(2,2);gx.lineCap=gx.lineJoin='round';gx.strokeStyle='rgba(255,214,46,.45)';gx.lineWidth=26;gx.stroke(p.path[i]);gx.strokeStyle='#23262f';gx.lineWidth=6;gx.setLineDash([1,15]);gx.stroke(p.path[i]);gx.restore();gx.fillStyle='#35a853';gx.beginPath();gx.arc(P[0].x,P[0].y,20,0,7);gx.fill();show(p.s[i][0]);k?speak(p.s[i][0]):speak('Draw with me',p.s[i][0])};
-  const mark=(a,b)=>{gx.strokeStyle=hex(col)==='#ffffff'?'#2b2b2b':hex(col);gx.lineWidth=20;gx.lineCap='round';gx.beginPath();gx.moveTo(...a);gx.lineTo(...b);gx.stroke();const st=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let i=0;i<=st;i++){const u=a[0]+(b[0]-a[0])*i/st,v=a[1]+(b[1]-a[1])*i/st;for(const q of P)if(!q.hit&&Math.hypot(q.x-u,q.y-v)<52)q.hit=true}
-    if(!wait&&P.filter(q=>q.hit).length>=P.length*.9)next()};
+  const me=lesson={down(e,q){if(wait)return true;try{cv.setPointerCapture(e.pointerId)}catch{}on=q;mark(q,q);return true},move(e){if(!on||wait)return;for(const v of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){const b=pos(v);mark(on,b);on=b;if(wait)return}},up(){on=null;tries++;if(!wait&&(tries>=5||P.filter(q=>q.hit).length>=P.length*.45&&tries>1))next()}}; // he tried: the line finishes itself
+  const step=()=>{lx.clearRect(0,0,800,1080);if(done.size)drawLines(lx,{...sub(),s:[['x'],...sub().s].slice(1)},2);gx.clearRect(0,0,800,1080);on=null;wait=false;tries=0;const i=L[k],e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',p.s[i][1]);ghost.append(e);const len=e.getTotalLength();P=Array.from({length:Math.ceil(len/10)+1},(_,j)=>{const q=e.getPointAtLength(Math.min(len,j*10));return{x:q.x*2,y:q.y*2,hit:false}});e.remove();
+    gx.save();gx.scale(2,2);gx.lineCap=gx.lineJoin='round';gx.strokeStyle='rgba(255,214,46,.55)';gx.lineWidth=54;gx.stroke(p.path[i]);gx.strokeStyle='#23262f';gx.lineWidth=11;gx.setLineDash([1,22]);gx.stroke(p.path[i]);gx.restore();gx.fillStyle='#35a853';gx.beginPath();gx.arc(P[0].x,P[0].y,34,0,7);gx.fill();show(p.s[i][0]);k?speak(p.s[i][0]):speak('Draw with me',p.s[i][0])};
+  const mark=(a,b)=>{gx.strokeStyle=hex(col)==='#ffffff'?'#2b2b2b':hex(col);gx.lineWidth=34;gx.lineCap='round';gx.beginPath();gx.moveTo(...a);gx.lineTo(...b);gx.stroke();const st=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let i=0;i<=st;i++){const u=a[0]+(b[0]-a[0])*i/st,v=a[1]+(b[1]-a[1])*i/st;for(const q of P)if(!q.hit&&Math.hypot(q.x-u,q.y-v)<96)q.hit=true}
+    if(!wait&&P.filter(q=>q.hit).length>=P.length*.62)next()};
   const next=()=>{wait=true;done.add(L[k]);k++;setTimeout(()=>{if(lesson!==me)return;if(k<L.length)return step();endLesson();lx.clearRect(0,0,800,1080);drawLines(lx,p,2);show(n);speak(n,'You did it!','Now color it')},450)};
   me.skip=next;past=[];cx.clearRect(0,0,800,1080);step()})}
 // "my drawings": every new paper is kept
@@ -213,14 +220,16 @@ const PLUS='<svg viewBox="0 0 100 135" aria-hidden="true"><path d="M50 40v55M22 
 let shelf=0;
 $('more').onclick=async()=>{flush();$('kit').hidden=true;const g=$('gallery'),me=++shelf;g.hidden=false;g.scrollTop=0;
   const tileOf=(a,n,l)=>`<button ${a}="${n}"><canvas width="200" height="270"></canvas>${l}</button>`,full=[];for(const n of mineList)if(await art.get(n))full.push(n);if(me!==shelf||g.hidden)return;
-  const ICON={christmas:'Christmas tree',animals:'bear',sea:'whale',farm:'cow',cars:'car',house:'chair',bathroom:'bath',outside:'rainbow',trees:'mango tree',food:'pizza',places:'volcano',people:'boy',clothes:'cap',letters:'A',numbers:'3',music:'drum',sport:'trophy',school:'pencil',patterns:'hearts',fun:'dinosaur'};
+  const ICON={monkeys:'monkey eating banana',friends:'saying hi',play:'football game',space:'saturn',christmas:'Christmas tree',animals:'bear',sea:'whale',farm:'cow',cars:'car',house:'chair',bathroom:'bath',outside:'rainbow',trees:'mango tree',food:'pizza',places:'volcano',people:'boy',clothes:'cap',letters:'A',numbers:'3',music:'drum',sport:'trophy',school:'pencil',patterns:'hearts',fun:'dinosaur'};
   g.innerHTML=`<div id="jump"><button data-j="mine" aria-label="My drawings"><svg viewBox="0 0 48 48"><path d="M4 44l5-13L34 6l8 8-25 25z" fill="#e0263a" stroke="#23262f" stroke-width="3" stroke-linejoin="round"/></svg></button>${GROUPS.map(([k,t])=>`<button data-j="${k}" aria-label="${t}"><canvas data-i="${ICON[k]}" width="88" height="119"></canvas></button>`).join('')}</div><h2 id="g-mine" style="margin-top:0">My drawings</h2><div class="pics"><button data-new="1">${PLUS}New</button>${full.map((n,i)=>tileOf('data-n',n,i+1)).join('')}</div><h2>Draw with me</h2><div class="pics">${LEARN.map(([n])=>tileOf('data-l',n,n)).join('')}</div>`+GROUPS.map(([k,t])=>`<h2 id="g-${k}">${t}</h2><div class="pics">${PAGES.filter(p=>p.g===k).map(p=>tileOf('data-n',p.n,p.n)).join('')}</div>`).join('');
   // draw each small picture only when it comes on the screen, so the phone stays quick
   const io=new IntersectionObserver(es=>es.forEach(async e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const c=e.target,b=c.closest('button'),x=c.getContext('2d');
     if(b.dataset.l){const p=pageOf(b.dataset.l),L=LEARN.find(q=>q[0]===p.n)[1];x.fillStyle='#fffbe6';x.fillRect(0,0,200,270);x.save();x.scale(.5,.5);x.lineWidth=9;x.lineCap='round';x.setLineDash([1,17]);x.strokeStyle='#23262f';L.forEach(i=>x.stroke(p.path[i]));x.restore();return}
     const n=b.dataset.n;x.drawImage(await picture(pageOf(n)||{...FREE,n},200),0,0)}),{root:g,rootMargin:'200px'});g.querySelectorAll('.pics canvas').forEach(c=>io.observe(c));
   g.querySelectorAll('#jump canvas').forEach(c=>{const p=pageOf(c.dataset.i),x=c.getContext('2d');x.save();x.scale(.22,.22);x.lineWidth=9;p.path.forEach((d,i)=>{x.fillStyle=p.s[i][2];x.fill(d);if(i)x.stroke(d)});x.restore()})};
-$('gallery').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.j)return $('g-'+b.dataset.j).scrollIntoView();$('gallery').hidden=true;if(b.dataset.new)return newDrawing();if(b.dataset.l)return learn(b.dataset.l);openPage(b.dataset.n);if(!mine(b.dataset.n))speak(b.dataset.n);else speak('draw')};
+$('gallery').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.j)return $('g-'+b.dataset.j).scrollIntoView();$('gallery').hidden=true;if(b.dataset.new)return newDrawing();if(b.dataset.l)return learn(b.dataset.l);openPage(b.dataset.n);speak(mine(b.dataset.n)?'draw':pageOf(b.dataset.n).say||b.dataset.n)};
+// touch the words at the top to hear the picture again
+$('said').onclick=()=>{const p=pageOf(page);if(p){show(p.say||p.n);speak(p.say||p.n)}};
 
 /* ---------- start ---------- */
 tools();drawBox();
