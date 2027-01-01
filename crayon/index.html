@@ -69,8 +69,8 @@ svg{display:block}
 
 </main>
 
-<script src="pages.js"></script>
-<script src="voice.js"></script>
+<script src="pages.js?v=9"></script>
+<script src="voice.js?v=9"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -176,7 +176,11 @@ function flood(q){const W=800,H=1080,im=cx.getImageData(0,0,W,H),d=new Uint32Arr
 cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}const q=pos(e);if(!Object.keys(at).length)remember();if(lesson&&lesson.down(e,q))return;$('kit').hidden=true;if(stick){putSticker(q);keepArt();return}at[e.pointerId]={q,s:q,moved:false};if(brush!=='eraser')sayPart(partAt(...q))};
 cv.onpointermove=e=>{if(lesson)return lesson.move(e);const a=at[e.pointerId];if(!a)return;const L=e.getCoalescedEvents?.();for(const v of L?.length?L:[e]){const b=pos(v);if(!a.moved&&Math.hypot(b[0]-a.s[0],b[1]-a.s[1])<16)continue;a.moved=true;seg(a.q,b);a.q=b}};
 cv.onpointerup=cv.onpointercancel=e=>{if(lesson)return lesson.up(e);const a=at[e.pointerId];if(!a)return;delete at[e.pointerId];if(!a.moved&&e.type==='pointerup'){const i=partAt(...a.s);brush==='eraser'?seg(a.s,a.s):i<0?flood(a.s):fillPart(i)}keepArt()};
-$('box').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=b.dataset.c;stick='';if(brush==='eraser')brush='paint';$('box').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tools();show(col);speak(col)};
+// a shaky little finger still picks the crayon; only a real slide moves the row
+{let t=null;const B=$('box');B.addEventListener('touchstart',e=>{const f=e.touches[0];t=e.touches.length===1?{x:f.clientX,y:f.clientY,b:e.target.closest('button'),l:B.scrollLeft,u:B.scrollTop}:null},{passive:true});
+ B.addEventListener('touchend',e=>{const f=e.changedTouches[0],q=t;t=null;if(!q?.b)return;const m=Math.hypot(f.clientX-q.x,f.clientY-q.y);if(m<26){if(e.cancelable)e.preventDefault();B.scrollTo(q.l,q.u);pick(q.b)}},{passive:false})}
+$('box').onclick=e=>{const b=e.target.closest('button');if(b)pick(b)};
+function pick(b){col=b.dataset.c;stick='';if(brush==='eraser')brush='paint';$('box').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tools();show(col);speak(col)};
 $('size').onclick=()=>{$('kit').hidden=!$('kit').hidden;kit()};
 $('kit').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.b){brush=d.b;stick='';speak(d.b)}else if(d.z){size=+d.z}else{stick=d.s;speak(d.s)}if(!d.z)$('kit').hidden=true;tools();kit()};
 $('back1').onclick=()=>{if(lesson)return;const c=past.pop();if(!c)return;cx.clearRect(0,0,800,1080);cx.drawImage(c,0,0);keepArt()};
@@ -215,5 +219,10 @@ tools();drawBox();
 fit();let rs;addEventListener('resize',()=>{clearTimeout(rs);rs=setTimeout(fit,150)});document.addEventListener('contextmenu',e=>e.preventDefault());
 }
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script>
+// always move to the newest version: look for one when the app opens or comes back on the screen
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const sw=navigator.serviceWorker;let had=!!sw.controller,done=false;
+ sw.addEventListener('controllerchange',()=>{if(!had){had=true;return}if(done)return;done=true;dispatchEvent(new Event('pagehide'));setTimeout(()=>location.reload(),700)}); // paintings are saved first
+ sw.register('sw.js',{updateViaCache:'none'}).then(g=>{const look=()=>{if(!document.hidden)g.update().catch(()=>{})};look();document.addEventListener('visibilitychange',look)}).catch(()=>{})}
+</script>
 </body></html>

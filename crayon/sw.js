@@ -1,6 +1,10 @@
 // Works offline. Uses only its own cache and only this folder, so the Sprint App is untouched.
-const C='crayon-8',F=['./','index.html','pages.js','voice.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+// Change the number whenever the app changes: every phone then moves to the new version.
+const C='crayon-9',F=['./','index.html','pages.js?v=9','voice.js?v=9','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('crayon-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
- e.respondWith(fetch(e.request).then(r=>{if(r.ok){const k=r.clone();caches.open(C).then(c=>c.put(e.request,k))}return r}).catch(()=>caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true}))))});
+ const saved=()=>caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true}));
+ if(e.request.mode!=='navigate')return e.respondWith(caches.open(C).then(c=>c.match(e.request)).then(r=>r||fetch(e.request.url,{cache:'no-cache'}).catch(saved)));
+ // the page itself: always ask for the newest, and use the saved one if there is no internet
+ e.respondWith(Promise.race([fetch(e.request.url,{cache:'no-store'}),new Promise((_,no)=>setTimeout(no,5000))]).then(r=>r.ok?r:saved()).catch(saved))});
