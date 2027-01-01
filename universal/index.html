@@ -1434,7 +1434,7 @@ function msSplit(M,mo){const Ps=[];for(const p of msPasses(M.tot,M.tests,M.info)
 function engMaster(b,lay,changes0,pick){const changes=[...changes0];if(pick.nat)for(const c of ['C18','D18','F18','G18','R18','S18','T18','U18','V18'])changes.push(['SETTINGS!'+c,'']);if(pick.nat)for(let r=6;r<=60;r++)changes.push(['MEETS!D'+r,''],['MEETS!H'+r,'']);for(const m of pick.meets)if(!m.type&&m.row)changes.push(['MEETS!D'+m.row,'Peak'],['MEETS!I'+m.row,''],['MEETS!J'+m.row,'']);
  const PC='F',base=()=>{engApply(b,changes);b.set('SETTINGS',PC+'63',pick.age);b.set('SETTINGS',PC+'70',ENG_TY[pick.type]);b.set('SETTINGS',PC+'62',+pick.days);b.set('SETTINGS','C11',+pick.days);b.set('SETTINGS','F59',msSer(pick.start))};
  base();const M=msLayout(b,pick),L18=lay['LOAD 18'],mo=msMonth(b,M.S.start),S=[''],ix=new Map([['',0]]),si=t=>{if(!ix.has(t)){ix.set(t,S.length);S.push(t)}return ix.get(t)},out=[];let part=false;
- const fac=msFac(b.cell('SETTINGS',9,108)),KD=false,eff=fac>=75&&!['U7','U9','U11'].includes(pick.age)?75:50,RX=msRunX(b,pick.age);
+ const fac=pick.age==='U7'?50:msFac(b.cell('SETTINGS',9,108)),KD=false, /* U7: 60 m straight is the most, so the runs are always in pieces of 50 */eff=fac>=75&&!['U7','U9','U11'].includes(pick.age)?75:50,RX=msRunX(b,pick.age);
  const Ps=msSplit(M,mo);
  for(const p of Ps){base();b.set('SETTINGS','I108',eff);msHost(b,M,p.off);const m0=new Date(Date.UTC(1899,11,30)+(M.S.start+7*p.off)*864e5).getUTCMonth();b.set('SETTINGS','F65',mo.MN[p.full?m0:(m0+11)%12]);b.set('SETTINGS','C86',msBd(M,p.bd).dt);
   for(const c of ['JL','JM','JN','JO','JP'])b.set('LOAD 18',c+'514',1);
@@ -1463,7 +1463,7 @@ function engAthMaster(b,a){const k=a.k,r0=18+59*k,pick=a.pick,T=ENG_ATX,D=ENG_AD
  const own=[['ATHLETES!C'+(r0+24),'18 WEEKS'],['ATHLETES!F'+(r0+24),ENG_TY[pick.type]],['ATHLETES!C'+(r0+57),+pick.days],['ATHLETES!D'+(r0+23),pick.meets[pick.meets.length-1].name]];
  const head=engAthBuild(b,{k,changes:[...chg,...own],noWeeks:true});
  const base=()=>{engApply(b,[...chg,...own]);b.set('SETTINGS','F63',pick.age);b.set('SETTINGS','F70',ENG_TY[pick.type]);b.set('SETTINGS','F62',+pick.days);b.set('SETTINGS','C11',+pick.days);b.set('SETTINGS','F59',msSer(pick.start))};
- base();const ofac=b.cell('ATHLETES',9,r0+16),fac=msFac(ofac&&!/default/i.test(String(ofac))?ofac:b.cell('SETTINGS',9,108)),KD=false,eff=fac>=75&&!['U7','U9','U11'].includes(pick.age)?75:50,RX=msRunX(b,pick.age),FT=+b.cell('ATHLETES',3,r0+21);if(FT>0)RX.forEach(q=>q.full=FT);
+ base();const ofac=b.cell('ATHLETES',9,r0+16),fac=pick.age==='U7'?50:msFac(ofac&&!/default/i.test(String(ofac))?ofac:b.cell('SETTINGS',9,108)),KD=false,eff=fac>=75&&!['U7','U9','U11'].includes(pick.age)?75:50,RX=msRunX(b,pick.age),FT=+b.cell('ATHLETES',3,r0+21);if(FT>0)RX.forEach(q=>q.full=FT);
  const M=msLayout(b,{...pick,own:head.meets}),mo=msMonth(b,M.S.start),out=[];
  const F5=i=>M.FF(i),V5=['tempo','speed','se','se1','se2'].map(e=>M.V[e].map((v,i)=>v*F5(i))),X5=V5.map(v=>Math.max(...v)||1),P5=i=>V5.map((v,j)=>Math.round(v[i]/X5[j]*1000)/1000);
  const OW=[];for(let q=0;q<20;q++){const f=b.cell('ENGINE',36,380+40*k+q),t=b.cell('ENGINE',38,380+40*k+q),y=b.cell('ENGINE',40,380+40*k+q);if(typeof f==='number'&&f>40000&&y)OW.push({f,t:typeof t==='number'&&t>=f?t:f})}
@@ -1550,7 +1550,11 @@ const ORD=[12,9,10,1,2,5,4,3,8,6,11,0,7],ORDH=[12,8,1,2,5,4,3,9,10,6,11,0,7];
 function sessOrd(items){const h=items.some(([i,t])=>i===8&&/x 30m hill/.test(t)),O=h?ORDH:ORD;return items.slice().sort((a,b)=>O.indexOf(a[0])-O.indexOf(b[0]))}
 function howSteps(how){return String(how||'').split(/(?<=\. )(?=Drills: |Hills|Accelerations|Flies \(|These can|Then the flat|SE\d: |Full rest before|Speed endurance: |Jumps: |Circuit [AB]: |Med ball throws|Tempo \/ games)/).map(s=>s.trim().replace(/^(Circuit [AB]: [^-]+?) - .*$/,'$1 (the list is under the session)')).filter(Boolean)}
 function howHTML(how){const L=howSteps(how);return L.length>1?`<ol class="hows">${L.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:`<p>${esc(L[0]||'')}</p>`}
-function drillTx(i,t,how){if(i!==12)return t;const m=/^Drills: (.*?)\. /.exec(String(how||''));return m?t.replace(/\+ drills\s*$/,'+ drills: '+m[1]):t}
+function tempoTx(t){const f=+facNow(),m=/x (\d+)m tempo/.exec(t);return m&&f&&+m[1]>f&&!/edge of a field/.test(t)?t+'\nRun it on a track or around the edge of a field, about 70%. Keep the '+f+' m straight for fast running.':t}
+// the races of this plan on one date
+function planMeets(ds){if(!ds||mstNat(st))return [];const g=AGES.indexOf(st.age),pk=mstNames(st),o=[];for(const m of mtEffList()){const to=m.to||m.from;if(!(m.from<=ds&&ds<=to)||o.some(x=>x[0]===m.name))continue;const f=AGES.indexOf(m.ageFrom),t=AGES.indexOf(m.ageTo),peak=pk.includes(m.name);if(peak||m.type&&(f<0||g>=f)&&(t<0||g<=t))o.push([m.name,peak?'Peak':m.type])}return o}
+const meetTx=m=>m[0]+(m[1]?' · '+m[1]:'');
+function drillTx(i,t,how){if(i===0)return tempoTx(t);if(i!==12)return t;const m=/^Drills: (.*?)\. /.exec(String(how||''));return m?t.replace(/\+ drills\s*$/,'+ drills: '+m[1]):t}
 const LONG=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
 const $=id=>document.getElementById(id);
@@ -1798,8 +1802,8 @@ function showWeek(){
 }
 const ECO=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
 function dayItems(w,d){const S=data.s,how=d<5?S[w[9][d]]:'';return {how,rest:d<5?S[w[10][d]]:'',it:sessOrd(w[8].map((r,i)=>[i,S[r[1+d]]]).filter(x=>x[1])).map(([i,t])=>[i,drillTx(i,t,how)])}}
-function weekAllHTML(w,open,full){const s=startOf(w),now=inWeek(new Date(new Date().setHours(0,0,0,0)),w)?(new Date().getDay()+6)%7:-1,off=[];const h=DAYS.map((_,d)=>{const {how,rest,it}=dayItems(w,d);if(!it.length){off.push(LONG[d]);return ''}const dt=s?new Date(s.getFullYear(),s.getMonth(),s.getDate()+d):null,j=dt&&entries.has(`${ymd(dt)}_${gkey(st)}`);
-  return `<details class="wd${d===now?' now':''}" data-wd="${d}"${d===open?' open':''}><summary><h4>${LONG[d]}<small>${dt?esc(dt.toLocaleString(LOCD,{day:'numeric',month:'short'})):''}${d===now?' · today':''}${j?' · journal ✓':''}</small></h4>${it.map(([i,t])=>`<p class="wi" style="--ec:${ECO[i]}"><small>${EL[i][0]}</small>${esc(t).replace(/\n+/g,'<br>')}</p>`).join('')}</summary><div class="wdb">${it.filter(([i,t])=>/Circuit [AB]:|Med ball: 5/.test(t)).map(([i,t])=>sessTx(t,true)).join('')}${how?`<div class="how"><h4>How to run it</h4>${howHTML(how)}</div>`:''}${rest?`<div class="how"><h4>Rest between runs</h4><p>${esc(rest)}</p></div>`:''}${full?`<button type="button" class="shb" data-dsh="${d}">Share this session</button>${coach?` <button type="button" class="shb" data-djr="${d}">Write in the journal</button>`:''}`:''}</div></details>`}).join('');
+function weekAllHTML(w,open,full){const s=startOf(w),now=inWeek(new Date(new Date().setHours(0,0,0,0)),w)?(new Date().getDay()+6)%7:-1,off=[];const h=DAYS.map((_,d)=>{const {how,rest,it}=dayItems(w,d),dt=s?new Date(s.getFullYear(),s.getMonth(),s.getDate()+d):null,mt=dt?planMeets(ymd(dt)):[];if(!it.length&&!mt.length){off.push(LONG[d]);return ''}const j=dt&&entries.has(`${ymd(dt)}_${gkey(st)}`);
+  return `<details class="wd${d===now?' now':''}" data-wd="${d}"${d===open?' open':''}><summary><h4>${LONG[d]}<small>${dt?esc(dt.toLocaleString(LOCD,{day:'numeric',month:'short'})):''}${d===now?' · today':''}${j?' · journal ✓':''}</small></h4>${mt.map(m=>`<p class="wi" style="--ec:#7030A0"><small>Competition</small>${esc(meetTx(m))}</p>`).join('')}${it.map(([i,t])=>`<p class="wi" style="--ec:${ECO[i]}"><small>${EL[i][0]}</small>${esc(t).replace(/\n+/g,'<br>')}</p>`).join('')}</summary><div class="wdb">${it.filter(([i,t])=>/Circuit [AB]:|Med ball: 5/.test(t)).map(([i,t])=>sessTx(t,true)).join('')}${how?`<div class="how"><h4>How to run it</h4>${howHTML(how)}</div>`:''}${rest?`<div class="how"><h4>Rest between runs</h4><p>${esc(rest)}</p></div>`:''}${full&&it.length?`<button type="button" class="shb" data-dsh="${d}">Share this session</button>${coach?` <button type="button" class="shb" data-djr="${d}">Write in the journal</button>`:''}`:''}</div></details>`}).join('');
  return h+(off.length?`<p class="wr">${off.join(', ')}: rest.</p>`:'')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-dsh],[data-djr]');if(!b)return;await leaveDay();st.day=+(b.dataset.dsh??b.dataset.djr);showDay();if(b.dataset.dsh!=null)$('dayShare').click();else{$('fJr').open=true;$('fJr').scrollIntoView({block:'start',behavior:'smooth'})}});
 document.addEventListener('toggle',e=>{if(e.target.id==='fGr'&&e.target.open)drawGraphs()},true);
@@ -1809,7 +1813,7 @@ function drawTabs(){
  const w=weeks()[st.week];if(!w)return;const s=startOf(w);
  $('tabs').innerHTML=DAYS.map((d,i)=>{const dt=s?new Date(s.getFullYear(),s.getMonth(),s.getDate()+i):null;
   const j=dt&&entries.has(`${ymd(dt)}_${gkey(st)}`);
-  return `<button data-d="${i}" class="${i===st.day?'on':''} ${hasWork(w,i)?'':'off'} ${j?'j':''}" aria-label="${LONG[i]}${j?', journal written':''}">${d}<small>${dt?dt.getDate():''}</small></button>`}).join('');
+  return `<button data-d="${i}" class="${i===st.day?'on':''} ${hasWork(w,i)||dt&&planMeets(ymd(dt)).length?'':'off'} ${j?'j':''}" aria-label="${LONG[i]}${j?', journal written':''}">${d}<small>${dt?dt.getDate():''}</small></button>`}).join('');
 }
 function planned(){const w=weeks()[st.week],S=data.s;return w[8].map((r,i)=>[i,S[r[1+st.day]]]).filter(x=>x[1])}
 function showDay(){
@@ -1817,7 +1821,8 @@ function showDay(){
  $('dayTitle').textContent=`${LONG[d]}${dt?' '+dt.getDate()+' '+dt.toLocaleString(LOCD,{month:'short'}):''}`;
  const howD=d<5?S[w[9][d]]:'';const items=sessOrd(planned()).map(([i,t])=>[i,drillTx(i,t,howD)]);
  const col=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
- $('sess').innerHTML=items.length?items.map(([i,t])=>`<li style="--ec:${col[i]}"><i style="background:${col[i]}"></i><div><div class="el">${EL[i][0]}</div><div class="tx">${sessTx(t,true)}</div></div></li>`).join(''):`<li style="display:block;border:0"><div class="rest">Rest day. Recover well: sleep, eat and stretch lightly.</div></li>`;
+ const mtD=dt?planMeets(ymd(dt)):[],mtH=mtD.map(m=>`<li style="--ec:#7030A0"><i style="background:#7030A0"></i><div><div class="el">Competition</div><div class="tx">${esc(meetTx(m))}</div></div></li>`).join('');
+ $('sess').innerHTML=mtH+(items.length?items.map(([i,t])=>`<li style="--ec:${col[i]}"><i style="background:${col[i]}"></i><div><div class="el">${EL[i][0]}</div><div class="tx">${sessTx(t,true)}</div></div></li>`).join(''):`<li style="display:block;border:0"><div class="rest">Rest day. Recover well: sleep, eat and stretch lightly.</div></li>`);if(mtH&&!items.length)$('sess').innerHTML=mtH;
  const how=d<5?S[w[9][d]]:'',rest=d<5?S[w[10][d]]:'';
  $('side').innerHTML=(how?`<div class="how"><h4>How to run it</h4>${howHTML(how)}</div>`:'')+(rest?`<div class="how"><h4>Rest between runs</h4><p>${esc(rest)}</p></div>`:'');
  curKey=dt?`${ymd(dt)}_${gkey(st)}`:'';dirty=false;fillJournal();$('dayShare').hidden=!items.length;
@@ -2402,7 +2407,7 @@ function pacPredDraw(V,res,rebuild){const card=$('pacPred');if(!card)return;
   if(!m&&pacNum(res.v['C'+r])!=null){if(tm==='FAT'&&sa!=='Gun')m='No race times yet: an electronic (FAT) time needs a Gun start. Change Start to Gun. For a standing start timed by hand, pick Hand.';
    else if(tm==='Timing gates'||sa==='Flying'||sa==='Relay')m='No race times: timing gates, flying and relay runs can only be compared with the same kind of run. For a race prediction pick Hand or FAT, and Standing or Gun.';
    else if(/Set surface/.test(st))m='Pick the surface.'}
-  w.hidden=!m;w.textContent=m}
+  w.hidden=!m;w.textContent=m;if(/too fast|too slow/.test(m)){card.querySelectorAll('.pcout [data-o]').forEach(b=>b.textContent='–');const q=card.querySelector('[data-o="L'+r+'"]');if(q)q.textContent='Check the time'}}
 }
 function pacRows(V,res){
  // Quick test rows
@@ -2806,8 +2811,8 @@ function totTxt(a,w){let t=String(w.total||'').replace('Week total: ','');if(/wi
 const WDAY7=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 function meetItem(name,type,extra){return ['Competition',name+(type?' · '+type:'')+(extra?' · '+extra:''),type?(MTC[type]||'#7030A0'):'#5a6678']}
 function athDays(w,isNow,id,a){const tIdx=isNow?(new Date().getDay()+6)%7:-1;
- const days=WDAY7.map((d,i)=>{const dt=w.start?isoAdd(w.start,i):'';const mt=a&&dt?(a.meets||[]).filter(m=>m[2]===dt).map(m=>meetItem(m[0],m[1],m[4]||'')):[];
-  return {d:d.slice(0,3),long:d,dn:dt?String(+dt.slice(8)):'',dt:dt?fmtD(dt,{day:'numeric',month:'short'}):'',today:i===tIdx,items:[...mt,...(i<5?w.rows.filter(r=>r[i+2]&&!(mt.length&&/^MEET:/i.test(String(r[i+2])))).map(r=>[r[0],r[i+2],wcol(r[0])]):[])]}});
+ const days=WDAY7.map((d,i)=>{const dt=w.start?isoAdd(w.start,i):'';const mt=a&&dt?(a.meets||[]).filter(m=>{if(m[2]===dt)return true;const q=(meetsData||[]).find(x=>x.name===m[0]&&x.from===m[2]);return !!q&&m[2]<dt&&dt<=(q.to||q.from)}).map(m=>meetItem(m[0],m[1],m[4]||'')):[];
+  return {d:d.slice(0,3),long:d,dn:dt?String(+dt.slice(8)):'',dt:dt?fmtD(dt,{day:'numeric',month:'short'}):'',today:i===tIdx,items:[...mt,...(i<5?w.rows.filter(r=>r[i+2]&&!(mt.length&&/^MEET:/i.test(String(r[i+2])))).map(r=>[r[0],r[0]==='Tempo'?tempoTx(r[i+2]):r[i+2],wcol(r[0])]):[])]}});
  const key=(id||'aw')+'_'+(w.start||'');return wkTabs(key,days,tIdx>=0?tIdx:null)}
 function athSeries(a){const v=(w,k)=>{const r=w.rows.find(x=>x[0]===k);return r?wkM(r[1]):0};
  return a.weeks.map(w=>[v(w,'Tempo'),v(w,'Accelerations')+v(w,'Flies'),v(w,'Speed endurance'),v(w,'Special endurance 1'),v(w,'Special endurance 2'),wkM(w.total)])}
