@@ -1,6 +1,6 @@
 // Works offline. Uses only its own cache and only this folder, so the Sprint App is untouched.
 // Change the number whenever the app changes: every phone then moves to the new version.
-const C='crayon-9',F=['./','index.html','pages.js?v=9','voice.js?v=9','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const C='crayon-10',F=['./','index.html','pages.js?v=9','voice.js?v=9','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('crayon-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||!e.request.url.startsWith(self.registration.scope))return;
