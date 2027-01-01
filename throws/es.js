@@ -1,5 +1,17 @@
 // Spanish words. English text on the left, Spanish on the right.
 const ES={
+"and the other three":"y los otros tres",
+"Events":"Eventos",
+"Kids' Athletics always plays all four throws.":"Atletismo infantil siempre juega los cuatro lanzamientos.",
+"Tap every event this plan is for: 1, 2, 3 or all four.":"Toca cada evento de este plan: 1, 2, 3 o los cuatro.",
+"Which one is the main event?":"¿Cuál es el evento principal?",
+"Technical throws in the season":"Lanzamientos técnicos en la temporada",
+"Technical throws by event":"Lanzamientos técnicos por evento",
+"The events share the same throws. More events does not mean more throws.":"Los eventos comparten los mismos lanzamientos. Más eventos no significa más lanzamientos.",
+"One event only. At this age it is good to keep a second one too.":"Un solo evento. A esta edad es bueno mantener también un segundo.",
+"The first two lead. The others stay early in the season.":"Los dos primeros mandan. Los otros quedan al principio de la temporada.",
+"Keep at least one event.":"Deja al menos un evento.",
+"best, m":"mejor, m",
 "Top":"Tope",
 "Monday":"Lunes",
 "Tuesday":"Martes",

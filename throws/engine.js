@@ -9,10 +9,14 @@ const KEY=['tech','tech','tech','spec','gen','jump','sprint','long','cont'];
 function make(D,c){
   // c: g, ac, type(0-4), n, days, start(day no.), ev(0=all,1-4), ev2, sex(0,1), peaks[names], meetsIn, tech, tot[9], meets[{f,t,ty,nm,a,b}], lim,tim,use,...
   const P={c,bad:''}, S=Object.assign({},D,c.set||{}), ac=c.ac, n=c.type===0?1:c.n, days=Math.max(3,Math.min(5,c.days));
-  const start=c.start-((c.start+3)%7), ev=c.type<=1?0:c.ev, ev2=ev?(c.ev2||[2,1,1,2][ev-1]):0;
+  const start=c.start-((c.start+3)%7), evs=c.type===0?null:c.evs&&c.evs.length?c.evs:null,
+    // one, two or three events, or all four (main first). All four in Multi-Event = equal turns; in Event Group = the first two lead, the others early in the season
+    EL=evs&&(evs.length<4||c.type>2)?evs:null, ev=EL?EL[0]:c.type<=1?0:evs?evs[0]:c.ev, ev2=EL?(EL[1]||0):ev?((evs?evs[1]:c.ev2)||[2,1,1,2][ev-1]):0;
   const oth=ev?[1,2,3,4].filter(x=>x!==ev&&x!==ev2):[0,0];
   const o1=ev?(ev!==1&&ev2!==1?1:ev!==2&&ev2!==2?2:3):0, o2=ev?(ev!==4&&ev2!==4?4:ev!==3&&ev2!==3?3:2):0;
-  Object.assign(P,{n,days,start,ev,ev2,ac,type:c.type,kid:c.type===0,g:c.g,sex:c.sex});
+  // the events of throwing day i (1..T). More events than days: a day takes two, so every event is thrown every week
+  const share=(i,T,w)=>{const k=EL.length;if(k<=T)return[EL[(i-1)%k]];if(T<2)return[EL[(w-1)%k]];return EL.filter((_,j)=>(j<T?j:2*T-1-j)===i-1)};
+  Object.assign(P,{evs:evs||[1,2,3,4],n,days,start,ev,ev2,ac,type:c.type,kid:c.type===0,g:c.g,sex:c.sex});
   // macros
   const names=(c.peaks||[]).slice(0,n), pk=names.map(x=>{const m=c.meetsIn&&x?c.meets.find(m=>m.nm===x):null;return m?{nm:x,d:m.f}:null}).filter(Boolean).sort((a,b)=>a.d-b.d);
   const real=c.meetsIn&&pk.length===n; P.real=real; P.macros=[]; let end0=0;
@@ -70,6 +74,7 @@ function make(D,c){
     const s8=s('gym',band?S.gym[x.gy-1][band*2-1]:S.gym[x.gy-1][1]),s9=s('circ',2);
     const sl=Math.max(1,s1),rot=((w-1)*T+sl-1)%4+1,odd=w%2===1;
     o.ev=!ev?rot:c.type!==2?ev:sl===1?ev:sl===2?(odd?ev2:ev):x.st>=3?ev:odd?o1:o2;
+    o.evs=[o.ev];if(EL){o.evs=s1||!s2?share(sl,T,w):share(s2,it[3].t,w);o.ev=o.evs[0]}
     const ses=(i,sl,div,mn)=>!sl||x.a[i]<=0?0:Math.max(mn,R0(x.a[i]/it[i].t/div));
     o.light=ses(0,s1,2,2)*2;o.normal=ses(1,s1,2,2)*2;o.heavy=ses(2,s1,2,1)*2;
     o.spec=ses(3,s2,3,4);o.gen=Math.min(Math.floor(it[4].lim/6),ses(4,s3,6,2));o.jump=Math.min(Math.floor(it[5].lim/3),ses(5,s4,3,4));
@@ -79,9 +84,14 @@ function make(D,c){
     o.long=!s6||x.a[7]<=0?0:Math.max(1,R0(x.a[7]/it[7].t/o.ll)); o.cont=!s7||x.a[8]<=0?0:Math.max(0.5,R0(x.a[8]/it[8].t*10)/10);
     o.gym=s8&&band?1:0;o.s8=s8;o.s9=s9;o.s4=s4;o.s1=s1;
     o.circ=!s9?0:!band?1:Math.max(0,S.cir[band<=2?0:1][x.gy-1]-(x.pos===x.cl&&x.cl>1&&!x.left?1:0));
+    // a shared day: the same throws, split between its two events (whole pairs); the special throws take turns by week
+    const m2=o.evs.length, ord=m2>1&&!odd?o.evs.slice().reverse():o.evs;
+    o.by=o.evs.map(e=>{const r={ev:e};for(const k of ['light','normal','heavy']){const p=o[k]/2,j=ord.indexOf(e);r[k]=(Math.floor(p/m2)+(j<p%m2?1:0))*2}return r}); o.sev=ord[0];
     o.kn=(w*3+d+1)%12; o.train=go&&(s1+s2+s3+s4+s5+s6+s7+s8+s9>0);
     o.sum=[o.light,o.normal,o.heavy,o.spec*3,o.gen*6,o.jump*3,o.ra*o.rl+o.rb*50,o.long*o.ll,o.cont];
     return o};
+  // technical throws of the season by event
+  P.byEv=()=>{const r=[0,0,0,0];for(const x of W)for(let d=0;d<5;d++){const o=P.at(x.w,d);if(o.by&&o.st===0)o.by.forEach(b=>r[b.ev-1]+=b.light+b.normal+b.heavy)}return r};
   P.find=dn=>{const k=dn-start;return k<0||k>=7*end0?null:{w:Math.floor(k/7)+1,d:k%7}};
   // is a session over its limit?
   P.over=()=>{const mx=Array(7).fill(0);for(const x of W)for(let d=0;d<5;d++){const s=P.at(x.w,d).sum;if(!s)continue;[s[0]+s[1]+s[2],s[3],s[4],s[5],s[6],s[7],s[8]].forEach((v,i)=>mx[i]=Math.max(mx[i],v))}
