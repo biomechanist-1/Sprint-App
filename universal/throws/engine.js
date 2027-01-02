@@ -64,7 +64,7 @@ function make(D,c){
     for(const x of W)x.a[i]=x.p[i]*it[i].top*sc;
   }
   P.w=W;
-  P.total=it.map((_,i)=>W.reduce((s,x)=>s+x.a[i],0)); P.max=it.map((_,i)=>Math.max(...W.map(x=>x.a[i])));
+  P.target=it.map((_,i)=>W.reduce((s,x)=>s+x.a[i],0));
   // the days of one kind of work, t times a week. The gym does fewer days near the meets, whatever days were picked
   const daysOf=(k,t)=>{let o=own(k);if(o){if(k==='gym')o=o.slice(0,Math.max(1,P.gymMax));if(k!=='gym'||t>=o.length)return o;return t<=0?[]:t===1?[o[0]]:t===2?[o[0],o[o.length-1]]:o.slice(0,t)}
     if(t<=0)return[];const m=S.mask[k][days-3][Math.min(days,t)-1];return wd.filter((_,i)=>m[DP[i]]==='1')};
@@ -80,6 +80,7 @@ function make(D,c){
     const sl=Math.max(1,s1),rot=((w-1)*T+sl-1)%4+1,odd=w%2===1;
     o.ev=!ev?rot:c.type!==2?ev:sl===1?ev:sl===2?(odd?ev2:ev):x.st>=3?ev:odd?o1:o2;
     o.evs=[o.ev];if(EL){o.evs=s1||!s2?share(sl,T,w):share(s2,it[3].t,w);o.ev=o.evs[0]}
+    if(!EL&&c.type===2&&ev&&x.st===1&&s1&&sl===T&&T<=2&&oth.length)o.evs=[...new Set([o.ev,oth[(w-1)%oth.length]])];
     const ed=c.evd&&c.type>0&&(s1||s2)?(c.evd[d]||[]).filter(e=>(c.evs||[1,2,3,4]).includes(e)):[];if(ed.length){o.evs=ed;o.ev=ed[0]}
     const ses=(i,sl,div,mn)=>!sl||x.a[i]<=0?0:Math.max(mn,R0(x.a[i]/it[i].t/div));
     o.light=ses(0,s1,2,2)*2;o.normal=ses(1,s1,2,2)*2;o.heavy=ses(2,s1,2,1)*2;
@@ -100,6 +101,8 @@ function make(D,c){
   P.wd=wd;
   P.week={tech:daysOf('tech',it[0].t),spec:it[3].top?daysOf('spec',it[3].t):[],gen:daysOf('gen',it[4].t),jump:daysOf('jump',it[5].t),sprint:daysOf('sprint',it[6].t),long:it[7].top?daysOf('long',it[7].t):[],cont:it[8].top?daysOf('cont',it[8].t):[],gym:daysOf('gym',P.gymMax),circ:daysOf('circ',2)};
   P.mine=k=>!!own(k);
+  for(const x of W){x.actual=Array(9).fill(0);for(let d=0;d<7;d++)P.at(x.w,d).sum.forEach((v,i)=>x.actual[i]+=v)}
+  P.total=it.map((_,i)=>W.reduce((s,x)=>s+x.actual[i],0));P.max=it.map((_,i)=>Math.max(...W.map(x=>x.actual[i])));
   // technical throws of the season by event
   P.byEv=()=>{const r=[0,0,0,0];for(const x of W)for(let d=0;d<7;d++){const o=P.at(x.w,d);if(o.by&&o.st===0)o.by.forEach(b=>r[b.ev-1]+=b.light+b.normal+b.heavy)}return r};
   P.find=dn=>{const k=dn-start;return k<0||k>=7*end0?null:{w:Math.floor(k/7)+1,d:k%7}};

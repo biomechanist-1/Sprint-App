@@ -54,7 +54,7 @@ function make(D,c){
   P.at=(w,d)=>{const x=W[w-1];if(!x)return{off:true};const date=x.mon+d,o={w,d,date,x,st:0,meet:on(date),dow:d};
     if(o.meet)o.st=1;else{const q=on(date+1),p=on(date-1);if(q&&imp(q))o.st=2;else if(p&&p.t>p.f&&(d===0||c.wd&&c.wd.length))o.st=3}
     const go=o.st===0,s=x.step,rep=(a,len,lim,mn)=>!len||a<=0?0:Math.min(Math.floor(lim/len+1e-9),Math.max(mn,R0(a/len)));
-    const ez=go&&sh[d]?x.a[0]*sh[d]/100:0;o.easy=ez>0?Math.max(.5,r5(ez)):0;o.long=ol?ol.includes(d):sh[d]===long&&days>3;o.train=go&&o.easy>0;
+    const ez=go&&sh[d]?x.a[0]*sh[d]/100:0;o.easy=x.easyBy?x.easyBy[d]:ez>0?Math.min(Math.floor(L[0]*2+1e-9)/2,Math.max(.5,r5(ez))):0;o.long=ol?ol.includes(d):sh[d]===long&&days>3;o.train=go&&o.easy>0;
     const is=k=>go&&WK[k].includes(d),mo=is(4),we=is(3);
     o.sl=lens(D.sp,s);o.sn=mo?rep(x.a[4]*1000/many(4),o.sl,L[4]*1000,many(4)>1?1:2):0;
     const hh=own(1)?is(1):go&&(d===WK[1][0]?!(x.a[4]>0):d===WK[1][1]&&x.a[4]>0&&!(x.a[5]>0));o.hl=(D.hl[Math.min(4,g)]||[])[s-1]||0;o.hn=hh?rep(x.a[1]/many(1),o.hl,L[1],many(1)>1?2:3):0;
@@ -66,17 +66,18 @@ function make(D,c){
     o.jn=is(7)&&x.a[7]>0?Math.min(Math.floor(L[7]/3),Math.max(3,R0(x.a[7]/WK[7].length/3))):0;o.mn=is(8)&&x.a[8]>0?Math.min(Math.floor(L[8]/5),Math.max(3,R0(x.a[8]/WK[8].length/5))):0;
     const rd=D.rounds[x.gy-1]-(x.wv<80?1:0);o.gym=sd&&g>=5&&(sd===2||WK[9].length===1)?1:0;o.circ=sd&&!o.gym&&g>=3&&x.left!==1?Math.max(1,rd):0;if(x.left===1)o.gym=0;
     o.sum=[o.easy,o.hn*o.hl,o.steady,o.ln*o.ll/1000,o.sn*o.sl/1000,o.en*o.el,o.v3*30+o.v6*60,o.jn*3,o.mn*5];
-    o.km=o.sum[0]+o.sum[2]+o.sum[3]+o.sum[4]+(o.sum[1]+o.sum[5]+o.sum[6])/1000;return o};
+    o.train=go&&(o.sum.some(v=>v>0)||o.gym||o.circ);o.km=o.sum[0]+o.sum[2]+o.sum[3]+o.sum[4]+(o.sum[1]+o.sum[5]+o.sum[6])/1000;return o};
   P.wk=w=>{const t=Array(9).fill(0);let km=0;for(let d=0;d<7;d++){const o=P.at(w,d);o.sum.forEach((v,i)=>t[i]+=v);km+=o.km}return{t,km}};
-  W.forEach(x=>{x.r=P.wk(x.w)});P.total=L.map((_,i)=>W.reduce((s,x)=>s+x.r.t[i],0));P.km=W.reduce((s,x)=>s+x.r.km,0);P.max=Math.max(...W.map(x=>x.r.km));
+  P.riseViolations=[];W.forEach((x,j)=>{x.easyBy=Array.from({length:7},(_,d)=>P.at(x.w,d).easy); // snapshot after rounding and meet-day exclusions
+    x.r=P.wk(x.w);if(!j)return;const cap=D.rise*Math.max(...W.slice(Math.max(0,j-6),j).map(y=>y.r.km));while(x.r.km>cap+1e-8){const m=Math.max(...x.easyBy);if(m<.5)break;const d=x.easyBy.indexOf(m);x.easyBy[d]-=.5;x.r=P.wk(x.w)}if(x.r.km>cap+1e-8)P.riseViolations.push({week:x.w,km:x.r.km,cap})});P.total=L.map((_,i)=>W.reduce((s,x)=>s+x.r.t[i],0));P.km=W.reduce((s,x)=>s+x.r.km,0);P.max=Math.max(...W.map(x=>x.r.km));
   P.over=()=>{const r=[];for(const x of W)for(let d=0;d<7;d++)P.at(x.w,d).sum.forEach((v,i)=>{if(v>L[i]*(i?1.001:1.15)+(i?0:.3))r.push([x.w,d,i,v,L[i]])});return r};
   P.find=dn=>{const k=dn-start;return k<0||k>=7*end0?null:{w:Math.floor(k/7)+1,d:k%7}};
   return P}
 // paces. times = seconds for 800, 1500, 3000, 5000 (0 = not known). Speeds in m/s
-function paces(D,times,ev,g){const main=ev===1?[0,1,2,3]:ev===2?[1,0,2,3]:[2,3,1,0],i=main.find(k=>times[k]>0);if(i===undefined)return null;
+function paces(D,times,ev,g){const mins=[90,180,360,600];if(times.some((t,i)=>!Number.isFinite(t)||t<0||(t>0&&t<mins[i])))return null;const main=ev===1?[0,1,2,3]:ev===2?[1,0,2,3]:[2,3,1,0],i=main.find(k=>times[k]>0);if(i===undefined)return null;
   const V=D.RD[i]/times[i]/D.vf[i],ri=ev===1?0:ev===2?1:g>=6?3:2,race=times[ri]>0?D.RD[ri]/times[ri]:V*D.vf[ri];return{V,race,ri,from:D.RD[i]}}
 const liPct=(g,l)=>g===3?.85:(l<=500?1:l<=800?.97:l<=1200?.95:.92)*(g===4?.93:1);
 const clk=(s,t)=>{s=Math.round(s*(t?10:1))/(t?10:1);const m=Math.floor(s/60),r=s-m*60;return m?`${m}:${t?r.toFixed(1).padStart(4,'0'):String(Math.round(r)).padStart(2,'0')}`:(t?r.toFixed(1):Math.round(r))+' s'};
-const sec=t=>{t=String(t||'').trim().replace(',','.');if(!/^(\d+:)?\d+(\.\d+)?$/.test(t))return 0;const p=t.split(':');return p.length>1?+p[0]*60+ +p[1]:+p[0]};
+const sec=t=>{t=String(t||'').trim().replace(',','.');if(!/^(\d+:)?\d+(\.\d+)?$/.test(t))return 0;const p=t.split(':');return p.length>1?(+p[1]<60?+p[0]*60+ +p[1]:NaN):+p[0]};
 root.ENG={make,day,iso,R0,paces,liPct,clk,sec};if(typeof module!=='undefined')module.exports=root.ENG;
 })(typeof window!=='undefined'?window:globalThis);
