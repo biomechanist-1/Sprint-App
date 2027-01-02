@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biomechanics Coach App</title>
+<meta name="author" content="Ozari Williams">
+<link rel="icon" href="jumps/icon-192.png">
+<link rel="apple-touch-icon" href="jumps/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Barlow+Condensed:wght@700;800&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#06244f;color:#fff;font:500 16px/1.4 Barlow,system-ui,sans-serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{flex:none;display:flex;align-items:stretch;gap:4px;padding:4px 6px;background:#041a3a;border-bottom:3px solid #fcd116}
+#bar button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;font-weight:800;color:#c9d8f2}
+#bar button[aria-current]{background:#fcd116;color:#06244f}
+#bar .home{flex:none;width:52px;padding:0;display:grid;place-items:center}#bar .home img{width:38px;height:38px;border-radius:50%;background:#fff;display:block}#bar .home[aria-current]{background:none;outline:2px solid #fcd116;outline-offset:-2px}
+#view{flex:1;position:relative}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#06244f}[hidden]{display:none!important}
+#home{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:18px max(18px,4vw) 14px;width:100%;max-width:1180px;margin:0 auto}.top img{width:72px;height:72px;border-radius:50%;background:#fff;flex:none}.top div{flex:1}
+h1{font:800 clamp(30px,7vw,46px)/1 "Barlow Condensed",Barlow,sans-serif;margin:0}.top p{margin:4px 0 0;color:#c9d8f2;font-size:16px}
+.lang{flex:none;min-height:44px;min-width:48px;border-radius:99px;border:2px solid #fcd116;background:none;color:#fcd116!important;font-weight:800}
+.doors{flex:1;display:grid;grid-template-rows:repeat(3,minmax(150px,1fr))}
+.door{position:relative;border:0;padding:0;text-align:left;overflow:hidden;background:var(--c);color:var(--t);display:block;width:100%}
+.door svg{position:absolute;inset:0;width:100%;height:100%}
+.door span{position:absolute;left:max(18px,4vw);bottom:14px;max-width:62%}
+.door b{display:block;font:800 clamp(46px,13vw,84px)/.86 "Barlow Condensed",Barlow,sans-serif}.door small{display:block;max-width:210px;font-size:16px;font-weight:600;line-height:1.25;margin-top:7px}
+footer{padding:12px max(18px,4vw);font-size:14px;color:#c9d8f2;text-align:center}
+@media(min-width:800px){.doors{grid-template:minmax(360px,1fr)/repeat(3,minmax(0,1fr))}.door svg{height:auto;aspect-ratio:1.25;top:0;bottom:auto}.door span{max-width:84%;left:26px;bottom:26px}.door b{font-size:clamp(60px,7vw,96px)}}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#c9d8f2;font-weight:700}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#041a3a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Coach App">
+</head>
+<body>
+<div id="bar" role="navigation" hidden>
+<button class="home" data-go="home" aria-label="Home"><img src="jumps/icon-192.png" alt=""></button>
+<button data-go="sprint">Sprint</button><button data-go="throws" data-en="Throws" data-es="Lanzar">Throws</button><button data-go="jumps" data-en="Jumps" data-es="Saltos">Jumps</button>
+</div>
+<div id="view">
+<main id="home">
+<div class="top"><img src="jumps/icon-192.png" alt="Biomechanics Track and Field"><div><h1>Biomechanics Coach App</h1><p data-en="Touch one. The whole program opens." data-es="Toca uno. Se abre todo el programa.">Touch one. The whole program opens.</p></div><button class="lang" id="lang">ES</button></div>
+<div class="doors">
+<button class="door" data-go="sprint" style="--c:#c8402b;--t:#fff">
+<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g stroke="#fff" stroke-width="5" fill="none" opacity=".9"><path d="M420 300 515 0M510 300 550 0M600 300 585 0"/></g><path d="M400 176h240v14H394z" fill="#fff" opacity=".28"/></svg>
+<span><b>Sprint</b><small data-en="Speed, special endurance, tempo, hills" data-es="Velocidad, resistencia especial, tempo, lomas">Speed, special endurance, tempo, hills</small></span></button>
+<button class="door" data-go="throws" style="--c:#16834c;--t:#fff">
+<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M350 292 470 0H640V190z" fill="#1f9d5d"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M350 292 470 0M350 292 640 176"/><path d="M394 184a124 124 0 0 1 72 62M428 102a212 212 0 0 1 119 111" stroke-width="4" opacity=".75"/></g><circle cx="342" cy="294" r="27" fill="#d9dee6" stroke="#fff" stroke-width="5"/><path d="M352 262C380 120 440 62 508 70" fill="none" stroke="#fcd116" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/><ellipse cx="528" cy="76" rx="25" ry="10" fill="#fcd116" transform="rotate(14 528 76)"/></svg>
+<span><b data-en="Throws" data-es="Lanzar">Throws</b><small data-en="Shot put, discus, javelin, hammer" data-es="Bala, disco, jabalina, martillo">Shot put, discus, javelin, hammer</small></span></button>
+<button class="door" data-go="jumps" style="--c:#fcd116;--t:#06244f">
+<svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M330 236h52v14h-52z" fill="#fff"/><path d="M402 236h198v64H382v-50z" fill="#e0a93b"/><path d="M402 236h198v9H402z" fill="#f4cf7a"/><path d="M370 226C405 92 498 92 538 228" fill="none" stroke="#06244f" stroke-width="6" stroke-dasharray="3 15" stroke-linecap="round"/><path d="M520 238q20 16 42 0" fill="#c98d22"/><g fill="#06244f"><circle cx="456" cy="92" r="13"/><path d="M446 108l-22 38 24 10 34 24 9-9-27-27 12-26 22-16-7-10-24 14z"/></g></svg>
+<span><b data-en="Jumps" data-es="Saltos">Jumps</b><small data-en="Long, triple, high jump, pole vault" data-es="Largo, triple, alto, garrocha">Long, triple, high jump, pole vault</small></span></button>
+</div>
+<footer>© 2027 Ozari Williams · Biomechanics Track and Field</footer>
+</main>
+</div>
+<script>
+{
+// Each door opens its own full app in a frame. An app stays as you left it when you switch.
+const $=s=>document.querySelector(s),names=['sprint','throws','jumps'],fr={};
+let lang='en';try{lang=localStorage.getItem('bca_lang')||'en'}catch(e){}
+const words=()=>{document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(e=>e.textContent=e.dataset[lang]);$('#lang').textContent=lang==='es'?'EN':'ES'};
+function open(k){
+  if(!names.includes(k))k='home';
+  $('#bar').hidden=k==='home';$('#home').hidden=k!=='home';
+  if(k!=='home'&&!fr[k]){const f=document.createElement('iframe');f.title=k;f.src=k+'/index.html';$('#view').append(f);fr[k]=f}
+  for(const n in fr)fr[n].hidden=n!==k;
+  document.querySelectorAll('#bar [data-go]').forEach(b=>b.dataset.go===k?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  try{if(location.hash.slice(1)!==(k==='home'?'':k))history.replaceState(null,'',k==='home'?'#home':'#'+k)}catch(e){}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)open(b.dataset.go)});
+$('#lang').onclick=()=>{lang=lang==='es'?'en':'es';try{localStorage.setItem('bca_lang',lang)}catch(e){}words()};
+addEventListener('hashchange',()=>open(location.hash.slice(1)));
+words();open(location.hash.slice(1));
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage('fill')).catch(()=>{})</script>
+</body>
+</html>
