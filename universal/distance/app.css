@@ -61,3 +61,18 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:7px 8px;
 .set .wke .chip{background:#fff;border-color:#c9d2e0;color:#0d1a2e}.set .wke .chip.on{background:var(--gold);border-color:var(--gold)}.set .warn{color:#4a3900}.set p .sm{color:#c9d8f2}
 
 th.n{white-space:normal}
+
+/* Shared Sprint-style interface; no changes to the training engine. */
+.uni-stage-key{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.uni-stage-key span,.uni-stage{display:inline-flex;align-items:center;min-height:28px;border-radius:9px;padding:4px 8px;font-size:13px;font-weight:700;background:var(--stage,#1f4f99);color:#fff;overflow-wrap:anywhere}
+.uni-stagebox{border-left:5px solid var(--stage);margin:14px 0}.uni-stagebox ul{margin:6px 0;padding-left:22px}
+.uni-progress{position:relative;height:12px;background:var(--line);border-radius:12px;margin:14px 0 20px}
+.uni-progress>i{display:block;background:#397bc9;height:100%;border-radius:12px}.uni-progress>span{position:absolute;top:-7px;transform:translateX(-50%);color:#fcd116;text-shadow:0 0 2px #3b3b3b;font-size:18px}
+.uni-loadbar{height:34px;display:flex;justify-content:center;align-items:flex-end}.uni-loadbar i{width:14px;min-height:0;background:#397bc9;border-radius:3px 3px 0 0}
+.uni-link{border:0;background:none;color:inherit;white-space:normal;text-align:left;font-weight:700;padding:4px;overflow-wrap:anywhere}
+.uni-days{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.uni-day{margin:0;overflow-wrap:anywhere}.uni-day h3{margin-bottom:7px}.uni-day.uni-now{border:2px solid #397bc9}.uni-week-tools{margin:10px 0}
+.uni-athhero{background:linear-gradient(135deg,var(--stage,#1f4f99),#06244f);color:#fff;border-radius:18px;padding:16px;margin:10px 0;overflow-wrap:anywhere}.uni-athhero h1{color:#fff;font-size:30px}.uni-athhero .row{justify-content:flex-start;flex-wrap:nowrap}.uni-avatar{display:inline-grid!important;place-items:center;width:44px;min-width:44px;height:44px;border-radius:50%;background:#1f4f99;color:#fff;font-size:16px;font-weight:800;flex:0 0 44px!important}.uni-athhero .uni-avatar{background:#ffffff30;width:54px;height:54px;flex:0 0 54px!important}
+.uni-athname{flex:1}.uni-pbs{display:flex;flex-wrap:wrap;gap:6px}.uni-pbs span{padding:5px 9px;border:1px solid var(--line);border-radius:9px}.uni-athhero .uni-pbs span{background:#ffffff1c;border-color:#ffffff38}.uni-athhero p{color:#fff}.uni-roster{gap:10px!important;flex-wrap:wrap}.uni-roster .uni-stage{flex:none!important;font-size:12px}.uni-roster>span:nth-child(2){flex:1 1 115px;overflow-wrap:anywhere}.uni-jump .chip{min-height:40px;font-size:14px;padding:5px 9px}
+.uni-plot{display:block;width:100%;height:auto;max-height:200px}.uni-tools{justify-content:flex-start;margin:10px 0}.uni-tools .btn{flex:1 1 120px}.uni-timer output{display:block;text-align:center;font:800 clamp(56px,14vw,100px)/1.15 "Barlow Condensed",Barlow,sans-serif;color:var(--hl);font-variant-numeric:tabular-nums}.uni-timer .row .btn{flex:1}.uni-nextmeet{margin:10px 0}.uni-full{position:fixed!important;inset:0!important;margin:0!important;z-index:50;overflow:auto;background:var(--bg);border-radius:0!important;padding:16px!important;max-width:none!important}.uni-full .scroll{max-width:100%}
+@media(min-width:720px){.uni-days{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.uni-roster .uni-stage{margin-left:54px}.uni-stage-key span{font-size:12px}.uni-athhero{padding:12px}nav button{white-space:normal;font-size:12px}}
