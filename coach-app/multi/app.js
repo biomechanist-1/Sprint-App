@@ -59,7 +59,7 @@ function jumpText(P,o,e,n){const x=o.x,s=x.step,h=P.have,ac=P.ac,k=Math.min(4,s-
 function throwText(P,o,e,n){const x=o.x;if(e==='bt')return `${n} ${T('throws with')} ${T(P.ac<=2?'a tennis or soft ball':'a baseball or cricket ball')}: ${Math.ceil(n/2)} ${T('from 3 steps')}, ${Math.floor(n/2)} ${T('with the full run')}`;
   const L=wt(P,e,0),N=wt(P,e,1),V=wt(P,e,2);if(N==='-')return `${n} ${T('throws with')} ${T(L)}`;
   const hv=P.ac>=5&&V!=='-'&&x.st===2?Math.max(1,Math.round(n*.15)):0,li=Math.round((n-hv)*(x.st===1?.6:x.st===2?.4:.25)),no=n-hv-li;
-  return [no&&`${no} ${T('normal')} (${T(N)})`,hv&&`${hv} ${T('heavy')} (${T(V)})`,li&&`${li} ${T('light, fast')} (${T(L)})`].filter(Boolean).join(', ')+'. '+T(x.step<=2?'Mostly standing throws':x.step<=4?'Half standing, half full':'Mostly full throws')}
+  return [no&&`${no} ${T('normal')} (${T(N)})`,hv&&`${hv} ${T('heavy')} (${T(V)})`,li&&`${li} ${T('light, fast')} (${T(L)})`].filter(Boolean).join(', ')+'. '+T(x.step<=2?'Mostly standing throws':x.step<=4?'Half standing, half full':'Mostly full throws')+(hv&&P.g===4?' '+T('Heavy implements only for athletes aged 14 or older. Set the exact age for each athlete.'):'')}
 const H1=P=>{const a=P.ac,g=P.sex,gen=w=>w;return a<=4?['11-12 m','6-6.5 m','50-60 cm']:a<=6?(g?['12-13 m','7-7.5 m','60-76 cm']:['12-13 m','7.5-8 m','68-84 cm']):g?['13 m','8-8.5 m',a<=8?'76 cm':'84 cm']:['13.72 m','8.5-9.1 m',a<=8?'91 cm':a<=10?'99 cm':'107 cm']};
 function hurText(P,o){const h=H1(P),r=`${o.hr} x ${o.hh} ${T('hurdles')}`;
   if(P.kid)return `${r}, ${T('mini ones, one foot in every gap, fast feet')}`;if(P.ac<=2)return `${r}, ${T('mini or 30 cm ones, 3 steps in between, both legs leading')}`;
@@ -67,16 +67,16 @@ function hurText(P,o){const h=H1(P),r=`${o.hr} x ${o.hh} ${T('hurdles')}`;
   return `${r}: ${T('start to the first')} ${h[0]}, ${h[1]} ${T('apart, 3 steps')}, ${o.x.st===1?T('low, about 50 to 76 cm'):h[2]}. ${o.x.st===1?T('Bring them closer so the rhythm is easy'):T('Check the height and spacing of your meet')}`}
 function spdText(P,o){const s=o.x;if(P.ac<=2)return `${o.spd} x ${o.vl} m: ${T(['races from funny starts','chase the partner','relay, team against team'][o.w%3])}`;
   if(o.spdA)return `${o.spd} x ${o.vl} m, ${T(s.st===1?'standing or 3-point start, smooth and strong':'from the crouch start, full speed')}`;const f=o.vl===50?25:20;return `${o.spd} x ${o.vl} m: ${f===25?25:20} m ${T('to build up')}, ${f} m ${T('flat out, tall and relaxed')}`}
-const brk=(P,l)=>{const s=P.have.space;if(s>=l||s===400)return'';const u=s===75?Math.min(75,l/2):s===100&&l>100?l/2:50,k=Math.round(l/u);return k>1?` (${k} x ${u} m, ${T('10 s between the parts')})`:''};
+const brk=(P,l)=>{const s=P.have.space;if(s>=l||s===400)return'';const u=Math.min(s,s===75?Math.min(75,l/2):s===100&&l>100?Math.min(100,l/2):50),k=Math.floor(l/u),rem=l-k*u;return ` (${k} x ${u}${rem?' + '+rem:''} m, ${T('10 s between the parts')})`};
 function items(P,o){const x=o.x,L=[],ac=P.ac;if(o.st!==0||!o.train)return L;const add=(k,n,t,c,l,d)=>L.push({k,n,t,c,l,d});
   const cap={lj:P.have.pit?6:4,hj:P.have.mat?6:2,pv:P.have.vault?6:2},dr=e=>WTI[e]!==undefined?D.DRT[WTI[e]][x.step-1]:D.DR[e][Math.min(x.step,cap[e]||6)-1];
   add('warm','Warm-up',ac<=2?T('Chasing game, joint mobility, 2 x 20 m skips'):`${T('800 m easy jog, joint mobility, running drills')}, ${T(o.d%2?'drill set 2':'drill set 1')}`,COLR.warm);
   if(o.spd)add('spd',ac<=2?'Races':o.spdA?'Starts and acceleration':'Top speed',spdText(P,o),CO[9]);
-  if(o.hr)add('hur','Hurdles',hurText(P,o),CO[6],null,P.kid?'':D.DR.h[x.step-1]);
+  if(o.hr)add('hur','Hurdles',hurText(P,o),CO[6],null,P.kid||!P.have.hur?'':D.DR.h[x.step-1]);
   o.tj.forEach(([e,n])=>add(e,EN(e),jumpText(P,o,e,n),CO[4],null,P.kid?'':dr(e)));
   o.tt.forEach(([e,n])=>add(e,EN(e),P.kid?`${n} ${T('throws')}: ${T(D.KID[(o.w*3+o.d)%12])}. ${T('Use both hands')}`:throwText(P,o,e,n),CO[5],null,P.kid?'':dr(e)));
   if(o.se)add('se','Speed endurance',`${o.se} x ${o.sl} m${brk(P,o.sl)}, ${T(x.st===1?'about 85%':'90-95%')}`,CO[8]);
-  if(o.sp)add('sp',`${T('Long-run work')}: ${P.En.length?T(EN(P.En[0])):'800 m'}`,`${o.sp} x ${o.pl} m, ${T(x.st===1?'even pace, about 80% of race speed':x.st===2?'about 90% of race speed':'race speed')}. ${T('On a track or round the edge of a field')}`,CO[7]);
+  if(o.sp)add('sp',`${T('Long-run work')}: ${o.sp*o.pl} m`,`${o.sp} x ${o.pl} m, ${T(x.st===1?'even pace, about 80% of race speed':x.st===2?'about 90% of race speed':'race speed')}. ${T('On a track or round the edge of a field')}`,CO[7]);
   const three=(n,u,l)=>`${n*3} ${T(u)}. ${T('3 exercises')}, ${n} ${T('each')}:`;
   if(o.jump)add('jump','General jumps',three(o.jump,'contacts'),CO[2],D.JU[ac<=2?0:ac<=6?1:2][o.w%(ac<=2?2:3)]);
   if(o.gen)add('gen','Med ball throws',`${o.gen*6} ${T('throws with')} ${T(D.MB[P.g][P.sex])}. ${T('6 different throws')}, ${o.gen} ${T('each')}:`,CO[1],D.GEN);

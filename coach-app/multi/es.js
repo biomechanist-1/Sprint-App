@@ -1,5 +1,7 @@
 // Spanish words. English text on the left, Spanish on the right.
 const ES={
+"Heavy implements only for athletes aged 14 or older. Set the exact age for each athlete.":"Implementos pesados solo a partir de los 14 años. Indique la edad exacta de cada atleta.",
+
 "Which days?":"¿Qué días?",
 "Tap a day to take it off or put it on.":"Toca un día para quitarlo o ponerlo.",
 "Which work on which day?":"¿Qué trabajo en qué día?",
