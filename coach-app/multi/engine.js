@@ -42,17 +42,20 @@ function make(D,c){ // c: g, ac (0-11), sex, type, n, wd[days], on{work:[days]},
     if(o.meet)o.st=1;else if(wd.includes(d)||d<5){const q=on(date+1);if(q&&q.ty!=='Development')o.st=2;else if(multi(date))o.st=3}
     const go=o.st===0&&wd.includes(d),idx=k=>go?P.week[k].indexOf(d):-1,am=(i,k)=>{const j=idx(k||KEY[i]);return j<0?0:it[i].ses*x.g[i]};
     o.aer=Math.round(am(0)*10)/10;if(o.aer<.5)o.aer=am(0)>0?.5:0;
-    o.gen=am(1)?Math.min(Math.floor(it[1].lim/6),Math.max(2,R0(am(1)/6))):0;o.jump=am(2)?Math.min(Math.floor(it[2].lim/3),Math.max(4,R0(am(2)/3))):0;o.bound=am(3)?Math.max(3,R0(am(3)/30)):0;
+    o.gen=am(1)?Math.min(Math.floor(it[1].lim/6),Math.max(2,R0(am(1)/6))):0;o.jump=am(2)?Math.min(Math.floor(it[2].lim/3),Math.max(4,R0(am(2)/3))):0;o.bound=am(3)?Math.min(Math.floor(it[3].lim/30),Math.max(3,R0(am(3)/30))):0;
     o.tj=[];o.tt=[];const j=idx('tj'),t=idx('tt');
     if(j>=0&&x.g[4]>0)for(const e of share(J,j,P.week.tj.length,w))o.tj.push([e,Math.min(Math.floor(it[4].lim),Math.max(3,R0(it[4].ses*x.g[4]*wgt(e,J))))]);
     if(t>=0&&x.g[5]>0)for(const e of share(Th,t,P.week.tt.length,w))o.tt.push([e,Math.min(Math.floor(it[5].lim),Math.max(4,R0(it[5].ses*x.g[5]*wgt(e,Th))))]);
-    const h=am(6);o.hh=kid?6:x.st===1?3:x.st===2?4:5;if(c.have.space<75&&!kid)o.hh=Math.min(o.hh,4);o.hr=h?Math.max(1,Math.min(Math.floor(it[6].lim/o.hh),R0(h/o.hh))):0;
+    // The category's published session cap is shared across all selected events.
+    const capShare=(q,lim)=>{const total=q.reduce((s,e)=>s+e[1],0),cap=Math.floor(lim);if(total<=cap)return q;const f=q.map(([e,v])=>[e,v*cap/total]),r=f.map(([e,v])=>[e,Math.floor(v)]);let left=cap-r.reduce((s,e)=>s+e[1],0);const order=f.map((e,i)=>i).sort((a,b)=>(f[b][1]%1-f[a][1]%1)||((a+w)%q.length-(b+w)%q.length));for(const i of order)if(left>0){r[i][1]++;left--}return r.filter(e=>e[1]>0)};
+    o.tj=capShare(o.tj,it[4].lim);o.tt=capShare(o.tt,it[5].lim);
+    const h=am(6);o.hh=kid?6:x.st===1?3:x.st===2?4:5;if(c.have.space<75&&!kid)o.hh=Math.min(o.hh,4);o.hr=h?Math.min(Math.floor(it[6].lim/o.hh),Math.max(1,R0(h/o.hh))):0;
     // the two hard runs take turns by week. With two days for them in the week, each has its own day
     const ed=P.week.end,q=idx('end');let run='';if(q>=0){run=ed.length>1?(q%2?'sp':'se'):x.top[8]?'se':x.top[7]?'sp':w%2?'sp':'se';if(!En.length)run='se';}
     const L9=ac<=2?20:x.st===1&&idx('spd')===0?20:30;
-    o.se=0;o.sl=0;if(run==='se'&&x.g[8]>0){const big=(Ru.includes('r400')||Ru.includes('r200'))&&ac>=7;o.sl=x.st===1?100:x.step<=4?150:x.left?100:big&&w%4<2?200:120;if(c.have.space<100&&o.sl===120)o.sl=150;const a=it[8].ses*x.g[8];o.se=Math.max(1,Math.min(Math.floor(it[8].lim/o.sl),R0(a/o.sl)))}
-    o.sp=0;o.pl=0;if(run==='sp'&&x.g[7]>0){const E=+(En[0]||'e800').slice(1);o.pl=x.st===1?400:x.left?300:E<=800?(x.st===2?400:500):(x.st===2?500:600);const a=it[7].ses*x.g[7];o.sp=Math.max(1,Math.min(Math.floor(it[7].lim/o.pl),R0(a/o.pl)))}
-    o.spdA=idx('spd')%2===0;const s=am(9);o.vl=o.spdA||ac<=2?L9:x.step<=2?40:c.have.space>=50&&x.step>=4&&ac>=5?50:40;o.spd=s?Math.max(2,Math.min(Math.floor(it[9].lim/o.vl),R0(s/o.vl))):0;
+    o.se=0;o.sl=0;if(run==='se'&&x.g[8]>0){const big=(Ru.includes('r400')||Ru.includes('r200'))&&ac>=7;o.sl=x.st===1?100:x.step<=4?150:x.left?100:big&&w%4<2?200:120;if(c.have.space<100&&o.sl===120)o.sl=150;const a=it[8].ses*x.g[8];o.se=Math.min(Math.floor(it[8].lim/o.sl),Math.max(1,R0(a/o.sl)))}
+    o.sp=0;o.pl=0;if(run==='sp'&&x.g[7]>0){const E=+(En[0]||'e800').slice(1);o.pl=x.st===1?400:x.left?300:E<=800?(x.st===2?400:500):(x.st===2?500:600);const a=it[7].ses*x.g[7];o.sp=Math.min(Math.floor(it[7].lim/o.pl),Math.max(1,R0(a/o.pl)))}
+    o.spdA=idx('spd')%2===0;const s=am(9);o.vl=o.spdA||ac<=2?L9:x.step<=2?40:c.have.space>=50&&x.step>=4&&ac>=5?50:40;o.spd=s?Math.min(Math.floor(it[9].lim/o.vl),Math.max(2,R0(s/o.vl))):0;
     o.gym=band&&idx('gym')>=0?1:0;o.gi=idx('gym');if(o.gym&&x.gy===4&&o.gi>0)o.gym=0;
     o.ci=idx('circ');o.circ=o.ci<0?0:!band?1:Math.max(0,S.cir[band<=2?0:1][x.gy-1]-(x.pos===x.cl&&x.cl>1&&!x.left?1:0));
     o.train=go&&!!(o.aer||o.gen||o.jump||o.bound||o.tj.length||o.tt.length||o.hr||o.se||o.sp||o.spd||o.gym||o.circ);
@@ -64,7 +67,7 @@ function make(D,c){ // c: g, ac (0-11), sex, type, n, wd[days], on{work:[days]},
   P.total=it.map((_,i)=>W.reduce((s,x)=>s+x.a[i],0));P.max=it.map((_,i)=>Math.max(...W.map(x=>x.a[i])));
   P.byEv=()=>{const r={};for(const x of W)for(let d=0;d<7;d++){const o=P.at(x.w,d);if(o.tj)[...o.tj,...o.tt].forEach(([e,v])=>r[e]=(r[e]||0)+v)}return r};
   P.find=dn=>{const k=dn-start;return k<0||k>=7*e0?null:{w:Math.floor(k/7)+1,d:k%7}};
-  P.over=()=>{const mx=Array(10).fill(0);for(const x of W)for(let d=0;d<7;d++){const o=P.at(x.w,d);if(!o.sum)continue;o.sum.forEach((v,i)=>{if(i===4||i===5)v=Math.max(0,...o[i===4?'tj':'tt'].map(q=>q[1]));mx[i]=Math.max(mx[i],v)})}return mx.map((v,i)=>v>it[i].lim*1.001&&v>0?i:-1).filter(i=>i>=0)};
+  P.over=()=>{const mx=Array(10).fill(0);for(const x of W)for(let d=0;d<7;d++){const o=P.at(x.w,d);if(!o.sum)continue;o.sum.forEach((v,i)=>{mx[i]=Math.max(mx[i],v)})}return mx.map((v,i)=>v>it[i].lim*1.001&&v>0?i:-1).filter(i=>i>=0)};
   return P}
 // points: World Athletics tables. v = seconds, or metres
 const points=(D,e,sex,v)=>{const q=D.EV[e]&&D.EV[e][2+sex];if(!q||!(v>0))return null;const[A,B,C]=q,k=D.EV[e][1],x='rhe'.includes(k)?B-v:(k==='j'?v*100:v)-B;return x<=0?0:Math.floor(A*Math.pow(x,C)+1e-9)};

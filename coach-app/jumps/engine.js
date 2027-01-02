@@ -63,9 +63,13 @@ function make(D,c){
     const[S,G,B,Sp,N,J]=o.v,kid=ac<=1;
     o.F=(o.pR==='main'||o.pR==='after')&&N>0&&x.step>2?Math.min(fm,R0(N*.35)):0;o.sN=N-o.F;
     o.dist=kid?20:o.pS==='before'?(x.st===1?20:30):o.pS==='main'?Math.min(P.mx,ac<=4?40:x.st===1?40:50):Math.min(P.mx,30);
-    o.reps=Sp?Math.max(2,R0(Math.max(0,Sp-o.F*P.rl(ev))/o.dist)):0;
-    o.FJ=!c.pit||o.pJ!=='main'||x.step<5?0:Math.min(ev===2?Math.min(4,fj):fj,R0(J*.4));
-    o.touch=G+B+J;return o};
+    const fullLen=P.rl(o.ev),speedCap=it[3].lim;
+    o.F=Math.min(o.F,fullLen<=P.mx?Math.floor(speedCap/fullLen):0);o.sN=N-o.F;
+    o.reps=Sp?Math.max(0,Math.min(Math.floor((speedCap-o.F*fullLen)/o.dist),R0(Math.max(0,Sp-o.F*fullLen)/o.dist))):0;
+    o.v[3]=o.reps*o.dist+o.F*fullLen;
+    if(o.ev===2&&ev!==2)o.v[5]=Math.min(J,Math.floor((c.jmp||limT[5][ac])*D.tri));
+    o.FJ=!c.pit||o.pJ!=='main'||x.step<5?0:Math.min(o.ev===2?Math.min(4,fj):fj,R0(o.v[5]*.4));
+    o.train=(o.st===0||o.st===3)&&o.v.some(v=>v>0);o.touch=G+B+o.v[5];return o};
   for(const x of W){x.a=D.IT.map((_,i)=>0);for(let d=0;d<7;d++){P.at(x.w,d).v.forEach((v,i)=>x.a[i]+=v)}}
   for(const M of P.macros){M.top=D.IT.map((_,i)=>{const r=W.filter(x=>x.m===M.m&&!x.left);const mx=Math.max(...r.map(x=>x.g[i]));const t=r.find(x=>x.g[i]>=mx-1e-9);return mx>0&&t?t.w:0})}
   for(const x of W)x.top=D.IT.map((_,i)=>x.M.top[i]===x.w);

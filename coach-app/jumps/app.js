@@ -57,7 +57,7 @@ const GJ=[[['Pogos','Ski jumps','Ankle hops forward','Standing long jumps'],['An
 function items(P,o){const x=o.x,L=[],ac=P.ac,kid=ac<=1,e=o.ev,stp=T(STP[x.step-1]);if(!o.train)return L;
   const[S0,G,B,Sp,N,J]=o.v,K=o.v[6],add=(n,t,c,h,l)=>L.push({n,t,c,h,l}),tec=k=>T(D.TEC[e-1][x.step-1][k]);
   add('Warm-up',`15-20 min. ${T('Jog or a chasing game, mobility, ABC of running and of jumps.')}`,COLR.warm);
-  if(Sp)add('Speed',`${o.reps} x ${o.dist} m`,D.CO[3],T(kid?'Races and chasing games. Walk back, full rest.':o.pS==='before'?'Accelerations from a standing start. Push the ground back. 2-3 min rest.':o.pS==='main'?'The fastest runs of the week. Relaxed face and hands. 3-5 min rest.':'Short and quick, good shape. 2-3 min rest.'));
+  if(o.reps)add('Speed',`${o.reps} x ${o.dist} m`,D.CO[3],T(kid?'Races and chasing games. Walk back, full rest.':o.pS==='before'?'Accelerations from a standing start. Push the ground back. 2-3 min rest.':o.pS==='main'?'The fastest runs of the week. Relaxed face and hands. 3-5 min rest.':'Short and quick, good shape. 2-3 min rest.'));
   if(N){const r=P.rl(e);add('Run-ups',o.F?`${o.F} ${T('full')} + ${o.sN} ${T('short')}`:`${N} ${T('short')}`,D.CO[4],
     kid?T('Run, jump off one leg over a line on the ground, run on. Both legs.'):o.pR==='before'?tec(0):(o.F?`${T('Full')}: ${T('no jump, same marks every time, hit the zone and run on, about')} ${r} m. `:'')+`${T('Short')}: `+(o.pR==='main'?`${stp} ${T('steps and take off.')}`:T('last 3 steps long, longer, short.')))}
   if(J){let h;const young=e===2&&ac<=4;

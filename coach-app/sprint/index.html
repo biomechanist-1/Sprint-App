@@ -1651,7 +1651,7 @@ function huWeek(x,c,fac){const k=x.k,age=c.age;if(!c.ev||k===5||!c.cap)return 0;
  best.set.forEach(([e,d,t])=>{const o=x.get(e,d);x.set(e,d,t);x.how(d,o,t)});N=best.n;
  const three=!x.get(0,1)&&!x.has(1)&&!x.has(3);
  const dr=[];for(let d=0;d<5;d++){let t=best.day[d];if(x.has(d)&&!x.meetDay(d)){const q=three?(d<3&&(t||early)?HUDR[0]:''):d===1?HUDR[1]:d===3?HUDR[2]:'';if(q){dr.push([d,q]);t=q+(t?'\n'+t:'')}}if(t){out[d]=t;x.hnote(d,/= \d+ hurdles/.test(t))}}
- x.hur(out,N,best.seg,dr);x.bounds(-N);
+ const deducted=x.bounds(-N);x.hur(out,N,best.seg,dr,deducted);
  x.lines((l)=>l.replace(/^Circuit ([AB]): 10 exercises/,'Circuit $1 for hurdlers: 10 exercises'));return N}
 // ---- strength like the throws: one kind hands over to the next ----
 // 1 circuits, 2 hips and one leg (new, circuits come down so the work stays the same), 3 med ball and fast jumps, 4 bounds climb to the end of specific preparation
@@ -1670,8 +1670,8 @@ function adG(D,w,si){const S=D.s,G=i=>S[i]||'',R=w[8];return {k:stKS(G(w[3]),G(w
  get:(e,d)=>G(R[e][d+1]),set:(e,d,t)=>{R[e][d+1]=si(t)},has:d=>R.some((r,e)=>e<12&&e!==7&&G(r[d+1])),meetDay:d=>/^MEET/.test(G(R[1][d+1])),
  how(d,o,t){const h=G(w[9][d]);if(o&&h.includes(o))w[9][d]=si(t?h.replace(o,t):h.replace(/Speed endurance: [^.]*\./,''))},
  hnote(d,f){const h=G(w[9][d]);w[9][d]=si((f?'Hurdles after the warm-up, while the legs are fresh. Stop when the technique goes. ':'')+h);if(f)w[10][d]=si((G(w[10][d])+' Hurdles: 4-6 min between runs.').trim())},
- hur(o,n,seg,dr){w.hs={seg,dr};R[13]=[si(n?String(n):''),...o.map(si),si(''),si('')]},
- bounds(n){n=-n;const h0=num(G(R[10][0]));let left=Math.min(n,h0),T=0;const ds=[1,3].filter(d=>huBnd.test(G(R[10][d+1])));ds.forEach((d,i)=>{const [t,k]=huCut(G(R[10][d+1]),i===ds.length-1?left-T:Math.round(left/2));R[10][d+1]=si(t);T+=k});if(T)R[10][0]=si(G(R[10][0]).replace(/^\d+/,h0-T))},
+ hur(o,n,seg,dr,deducted){w.hs={seg,dr,deducted,extra:n-deducted};R[13]=[si(n?String(n):''),...o.map(si),si(''),si('')]},
+ bounds(n){n=-n;const h0=num(G(R[10][0]));let left=Math.min(n,h0),T=0;const ds=[1,3].filter(d=>huBnd.test(G(R[10][d+1])));ds.forEach((d,i)=>{const [t,k]=huCut(G(R[10][d+1]),i===ds.length-1?left-T:Math.round(left/2));R[10][d+1]=si(t);T+=k});for(const d of ds){if(T>=left)break;const [t,k]=huCut(G(R[10][d+1]),left-T);R[10][d+1]=si(t);T+=k}if(T)R[10][0]=si(G(R[10][0]).replace(/^\d+/,h0-T));return T},
  lines(f){for(let d=1;d<8;d++)if(G(R[6][d]))R[6][d]=si(f(G(R[6][d])))},
  hip(){for(let d=1;d<8;d++){const t=G(R[6][d]);if(/^Circuit/.test(t)){R[6][d]=si(huHip(t));w[9][d-1]=si(G(w[9][d-1]).replace(/(Circuit [AB]: 10 exercises, )(\d+)( reps each)/,(m,a,n,b)=>a+Math.max(5,+n-5)+b))}}},
  gym(t){const c=G(R[6][4]);if(/^Circuit/.test(c)){R[6][4]=si(t);w[9][3]=si(G(w[9][3]).replace(/Circuit B: 10 exercises.*?(?= Med ball throws| Tempo \/ games|$)/,'Weights after the jumps, full rest between sets.'))}},
@@ -1680,8 +1680,8 @@ function adA(w){const R=w.rows,P='Accels: ',L=(d)=>String(R[6]&&R[6][d+2]||'').s
  const bl=d=>L(d).find(t=>huBnd.test(t))||'',bs=(d,t)=>{const a=L(d),i=a.findIndex(x=>huBnd.test(x));if(i>=0)a[i]=t;else if(t)a.push(t);put(d,a)};
  return {k:stKS(w.st,w.ph),b:w.b||1,bw:w.k||9,q:(w.k||1)/Math.max(1,w.n||20),easy:!!w.easy,meet:/meet week|before a|tapering|taper week|raced/i.test(nt),test:/test week/i.test(nt)||R.slice(1,3).some(r=>r.slice(2).some(t=>/^TEST/.test(t))),
  get:(e,d)=>String(R[e][d+2]||'').replace(P,''),set:(e,d,t)=>{R[e][d+2]=t&&e===1?P+t:t},has:d=>R.some((r,i)=>i<7&&r[d+2]),meetDay:d=>/^MEET/.test(String(R[1][d+2]||'')),how(){},hnote(){},
- hur(o,n,seg,dr){w.hs={seg,dr};if(o.some(Boolean))R.push(['Hurdles',n?n+' hurdles':'',...o])},
- bounds(n){n=-n;const ds=[1,3].filter(d=>bl(d));let T=0;ds.forEach((d,i)=>{const [t,k]=huCut(bl(d),i===ds.length-1?n-T:Math.round(n/2));const a=L(d),j=a.findIndex(x=>huBnd.test(x));a[j]=t;put(d,a);T+=k});if(T&&R[6])R[6][1]=String(R[6][1]).replace(/bounds (\d+)/,(m,x)=>'bounds '+Math.max(0,+x-T))},
+ hur(o,n,seg,dr,deducted){w.hs={seg,dr,deducted,extra:n-deducted};if(o.some(Boolean))R.push(['Hurdles',n?n+' hurdles':'',...o])},
+ bounds(n){n=-n;const ds=[1,3].filter(d=>bl(d));let T=0;ds.forEach((d,i)=>{const [t,k]=huCut(bl(d),i===ds.length-1?n-T:Math.round(n/2));const a=L(d),j=a.findIndex(x=>huBnd.test(x));a[j]=t;put(d,a);T+=k});for(const d of ds){if(T>=n)break;const [t,k]=huCut(bl(d),n-T);bs(d,t);T+=k}if(T&&R[6])R[6][1]=String(R[6][1]).replace(/bounds (\d+)/,(m,x)=>'bounds '+Math.max(0,+x-T));return T},
  lines(f){for(let d=0;d<5;d++)if(R[6]&&R[6][d+2])put(d,L(d).map(f))},hip(){for(let d=0;d<5;d++)if(/^Circuit/m.test(String(R[6]&&R[6][d+2]||'')))R[6][d+2]=huHip(R[6][d+2])},
  gym(t){const a=L(3),i=a.findIndex(x=>/^Circuit/.test(x));if(i>=0){a[i]=t;put(3,a)}},
  bn:()=>[1,3].reduce((s,d)=>s+(+((huBnd.exec(bl(d))||[])[1]||0)),0),bget(){return {n:this.bn(),v:[bl(1),bl(3)]}},bset(o){bs(1,o.v[0]);bs(3,o.v[1])}}}
@@ -1700,7 +1700,7 @@ function huMoved(C,w){const o=Array(7).fill('');if(!w.hs)return o;const put=(d,s
 const huSeg=(k,L,v,who,dis)=>`<div class="gsg" role="group">${L.map(([x,t])=>`<button type="button" data-hu="${k}" data-v="${x}"${who?` data-who="${esc(who)}"`:''} aria-pressed="${String(x)===String(v)}"${dis&&dis(x)?' disabled':''}>${esc(t)}</button>`).join('')}</div>`;
 function huPick(age,who,pre){const c=who?huAof(who):huG(age),id=who?who.id:'',big=['U17','U20','Senior'].includes(age);
  return `<div class="gsl">${pre||''}Sprints or hurdles?</div>${huSeg('ev',HUE.map((t,i)=>[i,t]),c.ev,id,x=>x>0&&!huCan(age,x))}<p>${!huCan(age,1)?'U7 and U9 already have their mini hurdles in the plan.':c.ev===2?(facNow()==='Track'?'The long hurdle runs replace one of the long runs. The metres stay the same.':'The full 400 m hurdle spacing needs a track. On this space they learn to lead with both legs.'):c.ev?'The hurdle runs replace some of the flat runs and stay on the same day as them. The metres stay the same.':'The sprint runs, as they are. U17 and up can also pick the 400 m hurdles.'}</p>
- ${c.ev?`<div class="gsl">Girls or boys?</div>${huSeg('sex',[['g','Girls'],['b','Boys']],c.sex,id)}<div class="gsl">Most fast hurdles in a week</div><input type="number" class="hucap" min="0" max="120" inputmode="numeric" data-hucap="1"${id?` data-who="${esc(id)}"`:''} value="${c.cap}" aria-label="Most fast hurdles in a week"><p>Each hurdle counts as one jump and comes off the bounds.</p>`:''}
+ ${c.ev?`<div class="gsl">Girls or boys?</div>${huSeg('sex',[['g','Girls'],['b','Boys']],c.sex,id)}<div class="gsl">Most fast hurdles in a week</div><input type="number" class="hucap" min="0" max="120" inputmode="numeric" data-hucap="1"${id?` data-who="${esc(id)}"`:''} value="${c.cap}" aria-label="Most fast hurdles in a week"><p>Each fast hurdle counts as one contact. Available bounds are deducted; any remainder is additional contact load.</p>`:''}
  ${who?'':`<div class="gsl">Strength order</div>${huSeg('str',[[1,'One after the other'],[0,'As before']],hu.str===0?0:1,'')}<p>One after the other: circuits, then hips and one leg, then med ball and fast jumps, then bounds.</p>${big?`<div class="gsl">Weights</div>${huSeg('gym',[[0,'No gym'],[1,'Gym on Thursday']],hu.gym?1:0,'')}<p>The gym takes the place of Circuit B. It needs the 5 day plan.</p>`:''}`}`}
 function huGo(who){huSave();athCache.clear();if(who){athFacMap();const y=scrollY;showAthletes();scrollTo(0,y);return}athFacMap();redrawPlan();grUI()}
 document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hu]');if(!b)return;await leaveDay();const k=b.dataset.hu,v=b.dataset.v,w=b.dataset.who;if(k==='str'||k==='gym')hu[k]=+v;else{const M=w?hu.a:hu.g,i=w||st.age;M[i]={...(M[i]||{}),[k]:k==='ev'?+v:v}}huGo(w)});
@@ -2096,6 +2096,8 @@ function drawTotals(){
  const top={};rows.forEach(([i,t])=>{const u=EL[i][1];top[u]=Math.max(top[u]||0,num(t))});
  $('totals').innerHTML=rows.length?rows.map(([i,t])=>{const [v,vs]=t.split(/\s*·\s*/);const u=EL[i][1];
   return `<div class="trow"><span>${EL[i][0]}</span><span class="bar"><span style="width:${num(v)/top[u]*100}%"></span></span><b>${esc(v)} ${u}${vs?` <small style="color:var(--soft);font-weight:400">${esc(vs)} vs plan</small>`:''}</b></div>`}).join(''):'<p>No written work this week.</p>';
+ const ht=(w[8][13]||[]).slice(1).map(i=>S[i]||''),hm=ht.reduce((a,t)=>a+huMt(t),0);
+ if(hm)$('totals').insertAdjacentHTML('beforeend',`<p>Hurdle running: ${hm} m, already included in running metres (not added twice).</p>`);
 }
 
 // ---------- graphs (same as the workbook's LOAD and PLAN graphs) ----------
@@ -3058,8 +3060,8 @@ document.addEventListener('submit',e=>{if(e.target.id==='addAth'){e.preventDefau
 const ADAYS=['Monday','Tuesday','Wednesday','Thursday','Friday'];
 function athTotals(w){const R={};w.rows.forEach(r=>R[r[0]]=r[1]);
  const tiles=['Tempo','Accelerations','Flies','Speed endurance','Special endurance 1','Special endurance 2'].filter(k=>R[k]).map(k=>`<div class="tt" style="--ec:${wcol(k)}"><small>${esc(k)}</small><b>${esc(R[k])}</b></div>`).join('');
- const st=R['Strength and jumps'];
- return `<div class="tts">${tiles}</div>${st?`<div class="ttx"><b>Strength and jumps this week</b>${st.split('\n').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:''}`}
+ const st=R['Strength and jumps'],hr=w.rows.find(r=>r[0]==='Hurdles'),hm=hr?hr.slice(2).reduce((a,t)=>a+huMt(t),0):0;
+ return `<div class="tts">${tiles}</div>${hm?`<p>Hurdle running: ${hm} m, already included in running metres.</p>`:''}${st?`<div class="ttx"><b>Strength and jumps this week</b>${st.split('\n').map(x=>`<span>${esc(x.trim())}</span>`).join('')}</div>`:''}`}
 // Week before any meet: SE2 moves to Monday and SE1 to SE2's day (more recovery before the meet)
 function seSwap(a,w){if(!w||!w.start||!w.rows)return w;const s7=isoAdd(w.start,7),e7=isoAdd(w.start,13);
  const meet=(a.meets||[]).some(m=>m[2]&&m[2]>=s7&&m[2]<=e7)||(a.profile&&a.profile.peakDate&&a.profile.peakDate>=s7&&a.profile.peakDate<=e7);if(!meet)return w;
