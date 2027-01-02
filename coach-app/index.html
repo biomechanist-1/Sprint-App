@@ -92,7 +92,7 @@ $('#lang').onclick=()=>setLang(lang==='es'?'en':'es');
 addEventListener('storage',e=>{if(e.key==='bcs_lang'&&e.newValue&&e.newValue!==lang)setLang(e.newValue)});
 addEventListener('hashchange',()=>open(location.hash.slice(1)));
 words();open(location.hash.slice(1));
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.saved!=null){offN=e.data.saved;offTx()}});navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>r.active&&r.active.postMessage('fill')).catch(()=>{})}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.saved!=null){offN=e.data.saved;offTx()}});const refill=()=>navigator.serviceWorker.ready.then(r=>r.active&&r.active.postMessage('fill')).catch(()=>{});navigator.serviceWorker.register('sw.js').then(refill).catch(()=>{});window.addEventListener('online',refill);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&offN<100)refill()})}
 }
 </script>
 </body>
