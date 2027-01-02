@@ -183,3 +183,6 @@ details.afold[id^="uni-"]{border-left:6px solid var(--fc);border-radius:14px;mar
 .meet-card{border-left:6px solid var(--mc);padding:12px}.meet-head{display:flex;align-items:center;gap:12px}.meet-date{background:var(--mc);color:#fff;border-radius:10px;flex:0 0 62px;text-align:center;padding:10px 4px;font:700 16px/1.1 "Barlow Condensed",sans-serif}.meet-head>div{flex:1;overflow-wrap:anywhere}
 @media(max-width:420px){.tcd{gap:10px;padding:14px 12px}.tcd-t b{font-size:17px}.tcd-n b{font-size:37px}.tcd-n small{font-size:12px}.tw-top h3{font-size:21px}.tw-top .tbtn{font-size:13px;padding:0 8px}.qas{grid-template-columns:repeat(2,minmax(0,1fr))}.sqg{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard2{padding:12px}.ss-v{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-v span{display:grid;grid-template-columns:11px minmax(0,1fr);gap:4px}.ss-v span b{grid-column:2;margin-left:0;white-space:normal}}
 @media(max-width:360px){.sqg{grid-template-columns:minmax(0,1fr)}.tcd{flex-wrap:wrap}.tcd-t{flex-basis:150px}}
+
+/* Keep the model board compact even with long stage labels. */
+.mc-scroll .mc{min-width:0}.mc-scroll .mc-b{min-width:0}.mc-key .sw,.roster-key .sw{width:14px;height:14px;min-height:0;padding:0;margin:0 5px 0 0;vertical-align:-2px;display:inline-block}

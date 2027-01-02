@@ -420,7 +420,7 @@ function uniBoard(P,roster=true){
  const items=mcItems(P),n=items.length,max=Math.max(...items.map(x=>x.load||0),1),now=(P.find(today())||{}).w;
  const rows=roster?aList().map(([id,a])=>({id,a,P:planOf(id)})):[];
  const blk=(r,row,txt,style)=>'<div class="mc-b" style="grid-row:'+row+';grid-column:'+(r.s+2)+'/span '+r.n+';'+style+'" title="'+txt+'">'+txt+'</div>';
- let h='<div class="scroll bars mc-scroll" tabindex="0" aria-label="'+mcText('Macrocycle board')+'"><div class="mc" role="group" aria-label="'+mcText('Macrocycle board')+': '+n+' '+mcText('weeks')+'" style="grid-template-columns:var(--lab) repeat('+n+',minmax(34px,1fr));grid-template-rows:30px 30px 36px 96px 24px 26px'+' 30px'.repeat(rows.length)+'">';
+ let h='<div class="scroll bars mc-scroll" tabindex="0" aria-label="'+mcText('Macrocycle board')+'"><div class="mc" role="group" aria-label="'+mcText('Macrocycle board')+': '+n+' '+mcText('weeks')+'" style="width:max(100%,'+(108+n*36)+'px);grid-template-columns:var(--lab) repeat('+n+',minmax(34px,1fr));grid-template-rows:30px 30px 36px 96px 24px 26px'+' 30px'.repeat(rows.length)+'">';
  [['Phase',1],['Stage',2],['Mesocycle',3],['Load',4],['Week',5],['Meets',6]].forEach(([t,r])=>h+='<div class="mc-l" style="grid-row:'+r+'">'+mcText(t)+'</div>');
  mcRuns(items,x=>x.m+'|'+x.ph).forEach(r=>{const x=items[r.s];h+=blk(r,1,mcText(x.ph),'background:'+mcPhColor[x.ph]+';color:#fff;font-weight:700')});
  mcRuns(items,x=>x.m+'|'+x.k).forEach(r=>{const x=items[r.s];h+=blk(r,2,mcText(mcStage[x.k]),'background:'+SD[x.k]+';color:#fff;font-weight:700')});
