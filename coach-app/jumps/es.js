@@ -698,3 +698,29 @@ const ES={
 "Five days is the most. Take one off first.":"Cinco días es lo máximo. Quita uno primero.",
 "Keep at least one day. Put the new day on first.":"Deja al menos un día. Pon primero el día nuevo."
 };
+
+Object.assign(ES,{
+'Pure speed':'Velocidad pura','Approaches without take-off':'Carreras de impulso sin despegue','Short-approach jumps':'Saltos con carrera corta','Take-off drills':'Ejercicios de despegue','Full-approach jumps':'Saltos con carrera completa','Approaches and take-off drills':'Carreras de impulso y ejercicios de despegue','Completed jumps (short + full)':'Saltos completos (carrera corta y completa)','Coach review':'Revisión del entrenador','Budget too small for a valid speed set. Not counted in the scheduled speed load.':'Volumen insuficiente para una serie válida. No se cuenta en la carga de velocidad programada.',
+'Accelerations. Rest 1 min per 10 m between runs; 6–8 min between sets. Stop if speed or technique drops.':'Aceleraciones. Descanso de 1 min por cada 10 m entre carreras; 6–8 min entre series. Detener si baja la velocidad o la técnica.',
+'Combined technical exposure':'Exposición técnica combinada','approaches':'carreras de impulso','estimated full approaches':'carreras completas estimadas','approach drills':'ejercicios de impulso','completed jumps':'saltos completos','reps':'repeticiones',
+'Every session is inside its configured limits.':'Cada sesión está dentro de sus límites configurados.',
+'General contacts + bounds + completed jump reps':'Contactos generales + multisaltos + saltos completos',
+'Tap a week to see it. Tap a name to see only that line. The marks over the graph show the top week of each work. Grey bars = general contacts + bounds + completed jump reps.':'Toca una semana para verla. Toca un nombre para ver solo esa línea. Las marcas muestran la semana de mayor carga. Barras grises = contactos generales + multisaltos + saltos completos.',
+'Triple jump uses 60% of the combined jump limit. Approach and jump splits are provisional and share the original combined limits. Pure speed has a separate age ceiling. Full approach lengths are estimates; measure them at the facility.':'El triple salto usa el 60 % del límite combinado de saltos. Las divisiones de carreras y saltos son provisionales y comparten los límites originales. La velocidad pura tiene un límite por edad. Las longitudes de carreras completas son estimaciones; mídalas en la instalación.',
+'Full approach: check marks and run through without take-off, about':'Carrera completa: comprobar marcas y pasar sin despegar, unos',
+'Short approach: practise rhythm and run through the take-off zone without jumping.':'Carrera corta: practicar el ritmo y pasar por la zona de batida sin saltar.',
+'Includes the approaches used in completed jumps, once each. Short-approach metres are not estimated. Separate from pure speed.':'Incluye una vez cada carrera de los saltos completos. No se estiman los metros de carreras cortas. Separado de la velocidad pura.',
+'Run and take off from one leg, land in balance and run on. Both legs.':'Correr y despegar con una pierna, aterrizar en equilibrio y continuar. Ambas piernas.',
+'Short approach: take off, land on the swing leg and run on; no distance jump.':'Carrera corta: despegar, aterrizar sobre la pierna libre y continuar; sin salto de distancia.',
+'Short approach: controlled hop + step and run on; no whole triple.':'Carrera corta: salto y paso controlados y continuar; sin triple completo.',
+'Short curved approach: controlled take-off, land on feet; no bar or flop.':'Carrera corta en curva: despegue controlado, caer de pie; sin listón ni flop.',
+'Pole carry and controlled plant drills with qualified supervision; no vaulting.':'Transporte de pértiga y ejercicios controlados de presentación bajo supervisión cualificada; sin salto.',
+'3 to 5 steps into a controlled jump in the sand pit.':'3 a 5 pasos y salto controlado al foso de arena.',
+'Short approach whole triple into a prepared sand pit. Qualified coach.':'Triple completo con carrera corta a un foso preparado. Entrenador cualificado.',
+'Short curved approach into a proper high jump landing mat. Qualified coach.':'Carrera corta en curva hacia una colchoneta adecuada. Entrenador cualificado.',
+'Short approach vault only with a qualified pole vault coach, correct pole and proper landing mat.':'Salto con carrera corta solo con entrenador cualificado, pértiga correcta y colchoneta adecuada.',
+'Full measured approach into the correct landing facility. Qualified event coach; stop when technique drops.':'Carrera completa medida hacia una instalación de caída adecuada. Entrenador cualificado; detener si baja la técnica.'
+});
+Object.assign(ES,{'Day before the meet: easy jog, mobility, check the marks, go home fresh.':'Día antes de la competencia: trote suave, movilidad, comprobar las marcas y volver fresco a casa.','Correct landing facility for each selected event?':'¿Instalación de caída adecuada para cada prueba seleccionada?','The days share the work of the week within the configured session limits.':'Los días reparten el trabajo semanal dentro de los límites de sesión configurados.'});
+
+Object.assign(ES,{'Speed automatically reduced by':'Velocidad reducida automáticamente en','no valid set fits the remaining weekly budget and session limits.':'ninguna serie válida cabe en el volumen semanal restante y los límites de sesión.'});

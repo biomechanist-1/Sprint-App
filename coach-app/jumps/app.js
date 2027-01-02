@@ -1,6 +1,6 @@
 // Biomechanics Jumps App. data.js = numbers and words, engine.js = the plan, this file = the pages.
 {
-D.CO=D.CO.map(c=>c[0]==='#'?c:'#'+c);
+D.CO=D.CO.map(c=>c[0]==='#'?c:'#'+c).concat(['#B45F06','#B83280']);
 const $=s=>document.querySelector(s), main=$('#main'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const {make,day,iso}=ENG, MON=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], LD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const missing=window.__missing=new Set();
@@ -49,25 +49,32 @@ const evName=P=>P.kid?T('Jumping games'):P.evs.map(e=>T(D.EV[e-1])).join(' + ');
 const who=P=>(S.ath&&A[S.ath]?esc(A[S.ath].name)+' · ':'')+`${D.GR[P.g]} · ${esc(evName(P))} · ${H(SX[P.sex])}`;
 
 /* ---------- the session in words ---------- */
-const NM=['Strength','General jumps','Bounds and hops','Speed','Run-ups','Jumps','Easy running'];
-const MK=['sq','ci','tr','di','x','ci0','sq0'];
+const NM=['Strength','General jumps','Bounds and hops','Pure speed','Approaches without take-off','Short-approach jumps','Easy running','Take-off drills','Full-approach jumps'];
+const SET_NM=['Strength','General jumps','Bounds and hops','Pure speed','Approaches and take-off drills','Completed jumps (short + full)','Easy running'];
+const MK=['sq','ci','tr','di','x','ci0','sq0','tr0','di0'];
 const COLR={warm:'#607D8B',flex:'#00796B'};
 const STP=['3','3','3 to 5','5 to 7','5 to 7','5'];
 const GJ=[[['Pogos','Ski jumps','Ankle hops forward','Standing long jumps'],['Ankle hops','Bunny hops','Pogos','Standing long jumps']],[['Ankle hops side to side','Ski jumps','Hops on one leg in place, half each leg','Jump squats'],['Ankle hops with a quarter turn','Bunny hops','Hops on one leg in place, half each leg','Alternate split jumps']]];
 function items(P,o){const x=o.x,L=[],ac=P.ac,kid=ac<=1,e=o.ev,stp=T(STP[x.step-1]);if(!o.train)return L;
   const[S0,G,B,Sp,N,J]=o.v,K=o.v[6],add=(n,t,c,h,l)=>L.push({n,t,c,h,l}),tec=k=>T(D.TEC[e-1][x.step-1][k]);
   add('Warm-up',`15-20 min. ${T('Jog or a chasing game, mobility, ABC of running and of jumps.')}`,COLR.warm);
-  if(o.reps)add('Speed',`${o.reps} x ${o.dist} m`,D.CO[3],T(kid?'Races and chasing games. Walk back, full rest.':o.pS==='before'?'Accelerations from a standing start. Push the ground back. 2-3 min rest.':o.pS==='main'?'The fastest runs of the week. Relaxed face and hands. 3-5 min rest.':'Short and quick, good shape. 2-3 min rest.'));
-  if(N){const r=P.rl(e);add('Run-ups',o.F?`${o.F} ${T('full')} + ${o.sN} ${T('short')}`:`${N} ${T('short')}`,D.CO[4],
-    kid?T('Run, jump off one leg over a line on the ground, run on. Both legs.'):o.pR==='before'?tec(0):(o.F?`${T('Full')}: ${T('no jump, same marks every time, hit the zone and run on, about')} ${r} m. `:'')+`${T('Short')}: `+(o.pR==='main'?`${stp} ${T('steps and take off.')}`:T('last 3 steps long, longer, short.')))}
-  if(J){let h;const young=e===2&&ac<=4;
-    if(e===4&&!P.pit)h=T('No landing mat: pole carry, pole walks and plants on grass only. No vaulting.');
-    else if(e===3&&!P.pit)h=T('No landing mat: take-offs on the curve and land on the feet. No bar, no flop.');
-    else if(young)h=T('Hop + step and short bounds on grass. No whole triple at this age yet.');
-    else if(o.pJ!=='main')h=`${T('From')} ${e<3?stp:T('3 to 5')} ${T('steps')}. `+T(['Clean take-off, land on the swing leg and run on. Not for distance.','Hop + step, or step + jump, and run on. No whole triple today.','Take-offs on the curve, land on the feet.','Plants and short swings, low grip.'][e-1]);
-    else if(!P.pit&&x.step>=4)h=`${T('No pit')}: ${T(e===1?'5 to 7 steps, take off, land on the swing leg and run on.':'hop + step from 5 steps and run on.')} ${T('On a pit day')}: ${tec(1)}`;
-    else h=tec(1)+(P.pit||e>2?'':' '+T(e===1?'On grass: land on the swing leg and run on.':'On grass: finish on your feet and run on.'));
-    add(D.EV[e-1],`${J} ${T('jumps')}${o.FJ&&!young?`, ${o.FJ} ${T('of them from the full run-up')}`:''}`,D.CO[5],h)}
+  if(o.speedSets.length){const runs=o.speedSets.map(q=>q.r+' × '+q.d+' m').join(' + ');add('Pure speed',runs+' = '+Sp+' m',D.CO[3],T('Accelerations. Rest 1 min per 10 m between runs; 6–8 min between sets. Stop if speed or technique drops.'))}
+  if(N){const r=P.rl(e);add(NM[4],(o.F?o.F+' '+T('full')+' + ':'')+o.sN+' '+T('short'),D.CO[4],
+    (o.F?T('Full approach: check marks and run through without take-off, about')+' '+r+' m. ':'')+T('Short approach: practise rhythm and run through the take-off zone without jumping.'))}
+  if(o.v[7])add(NM[7],o.v[7]+' '+T('reps'),D.CO[7],T(kid?'Run and take off from one leg, land in balance and run on. Both legs.':[
+    'Short approach: take off, land on the swing leg and run on; no distance jump.',
+    'Short approach: controlled hop + step and run on; no whole triple.',
+    'Short curved approach: controlled take-off, land on feet; no bar or flop.',
+    'Pole carry and controlled plant drills with qualified supervision; no vaulting.'
+  ][e-1]));
+  if(J)add(NM[5],J+' '+T('jumps')+' · '+T(D.EV[e-1]),D.CO[5],T([
+    '3 to 5 steps into a controlled jump in the sand pit.',
+    'Short approach whole triple into a prepared sand pit. Qualified coach.',
+    'Short curved approach into a proper high jump landing mat. Qualified coach.',
+    'Short approach vault only with a qualified pole vault coach, correct pole and proper landing mat.'
+  ][e-1]));
+  if(o.v[8])add(NM[8],o.v[8]+' '+T('jumps')+' · '+T(D.EV[e-1]),D.CO[8],T('Full measured approach into the correct landing facility. Qualified event coach; stop when technique drops.'));
+  if(o.approachCount)add('Combined technical exposure',o.approachCount+' '+T('approaches')+' · '+o.fullApproachM+' m '+T('estimated full approaches'),D.CO[4],T('Includes the approaches used in completed jumps, once each. Short-approach metres are not estimated. Separate from pure speed.'));
   if(G)add('General jumps',`${G} ${T('touches')}${kid?'':`: ${T('4 exercises')}, ${G/4} ${T('each')}`}`,D.CO[1],T(kid?'Games: hopscotch, frog jumps, jump and freeze, side to side over a line.':'Sets of 10 or less, soft and quick, on grass. 1 min between sets.'),kid?null:GJ[o.g2?1:0][o.w%2?0:1]);
   if(B)add('Bounds and hops',`${B/10} ${T(B===10?'run of 10 touches':'runs of 10 touches')}`,D.CO[2],
     kid?T('Big giant steps and hopping races, both legs.'):T(!o.b2?'Straight-leg bounds and easy power bounds.':P.evs.includes(2)?(x.st===1?'Power bounds, hops (half each leg), hop-hop-step-step.':'Speed bounds, hops (half each leg), hop-step-hop-step at speed.'):x.st===1?'Power bounds (long glide, arms reach), straight-leg bounds, a few hops each leg.':'Speed bounds (sprinter arms), a few power bounds, a few hops each leg.')+' '+T('10 touches is about 15-25 m. 2-3 min rest. Stop when the height drops.'));
@@ -78,17 +85,17 @@ function items(P,o){const x=o.x,L=[],ac=P.ac,kid=ac<=1,e=o.ev,stp=T(STP[x.step-1
 const lst=l=>!l?'':Array.isArray(l)?`<ul>${l.map(s=>`<li>${H(s)}</li>`).join('')}</ul>`:`<details data-k="cir"><summary>${esc(l.s)}</summary><div><ul>${l.l.map(s=>`<li>${H(s)}</li>`).join('')}</ul></div></details>`;
 const dayCard=(P,o)=>{ if(!o||o.off)return `<p>${H('Outside the season.')}</p>`;
   if(o.st===1)return `<div class="cmp">${H('Competition')}: ${esc(o.meet.nm)}</div><p>${H('See Meet day in More for the plan of the day.')}</p>`;
-  if(o.st===2)return `<div class="eve">${H('Day before the meet: easy jog, mobility, 3 easy run-ups, check the marks, go home fresh.')}</div>`;
+  if(o.st===2)return `<div class="eve">${H('Day before the meet: easy jog, mobility, check the marks, go home fresh.')}</div>`;
   if(o.st===4)return `<div class="eve">${H('They competed for more than one day. Free day, or a 15 min walk and stretch.')}</div>`;
   if(!o.train)return `<p>${H('Rest day.')}</p>`;
   return (o.st===3?`<div class="eve">${H('Light day: a big meet is near. No bounds, no jumps.')}</div>`:'')+items(P,o).map(i=>`<div class="it" style="--c:${i.c}"><small>${H(i.n)}</small><div><b>${esc(i.t)}</b>${i.h?`<br>${esc(i.h)}`:''}${lst(i.l)}</div></div>`).join('')};
-const sumLine=o=>{const b=[],v=o.v||[];if(v[3])b.push(`${v[3]} m ${T('fast')}`);if(v[4])b.push(`${v[4]} ${T('run-ups')}`);if(v[5])b.push(`${v[5]} ${T('jumps')}`);if(v[1]+v[2])b.push(`${v[1]+v[2]} ${T('touches')}`);return b.join(' · ')};
+const sumLine=o=>{const b=[],v=o.v||[];if(v[3])b.push(`${v[3]} m ${T('fast')}`);if(v[4]+v[7])b.push(`${v[4]+v[7]} ${T('approach drills')}`);if(v[5]+v[8])b.push(`${v[5]+v[8]} ${T('completed jumps')}`);if(v[1]+v[2])b.push(`${v[1]+v[2]} ${T('touches')}`);return b.join(' · ')};
 
 /* ---------- the season graph: every line shows, never one under another ---------- */
 const mark=(k,x,y,c,r=4.2)=>({sq:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}"/>`,sq0:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="#fff" stroke="${c}" stroke-width="2"/>`,ci:`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,ci0:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c}" stroke-width="2"/>`,tr:`<path d="M${x} ${y-r-1}l${r+1} ${2*r}h${-2*r-2}z" fill="${c}"/>`,tr0:`<path d="M${x} ${y-r-1}l${r+1} ${2*r}h${-2*r-2}z" fill="#fff" stroke="${c}" stroke-width="2"/>`,di:`<path d="M${x} ${y-r-1}l${r+1} ${r+1}l${-r-1} ${r+1}l${-r-1} ${-r-1}z" fill="${c}"/>`,di0:`<path d="M${x} ${y-r-1}l${r+1} ${r+1}l${-r-1} ${r+1}l${-r-1} ${-r-1}z" fill="#fff" stroke="${c}" stroke-width="2"/>`,x:`<path d="M${x-r} ${y-r}l${2*r} ${2*r}m0 ${-2*r}l${-2*r} ${2*r}" stroke="${c}" stroke-width="2.6" fill="none"/>`})[k];
 const SC=['','#dcebcf','#d5e6f6','#fbdcc6','#e6d5f2'], SD=['','#48752b','#226199','#b4510c','#6b2f9c'], SN=['','General','Special','Pre-competition','Competition'];
 function graph(P){ const W=P.w,n=W.length,vw=Math.min((main.clientWidth-parseFloat(getComputedStyle(main).paddingLeft)*2-28)||310,846),big=ui.big?Math.max(vw,n*30):vw,l=36,r=8,cw=(big-l-r)/n,top=104,h=230,bot=top+h,X0=w=>l+(w-.5)*cw,Y=v=>bot-v*h;
-  const tw=W.map(x=>x.a[1]+x.a[2]+x.a[5]),mx=Math.max(...tw,1); let s=`<text x="${l-5}" y="${top-12}" text-anchor="end">${H('Top')}</text>`;
+  const tw=W.map(x=>x.a[1]+x.a[2]+x.a[5]+x.a[8]),mx=Math.max(...tw,1); let s=`<text x="${l-5}" y="${top-12}" text-anchor="end">${H('Top')}</text>`;
   P.macros.forEach(M=>{const a=l+(M.start-1)*cw;s+=`<text x="${a+2}" y="14" style="font-weight:800">${H('Macro')} ${M.m+1} · ${M.len} ${H('wks')}</text>`;let w=M.start;[[1,M.gen],[2,M.spec],[4,M.comp]].forEach(([k,c])=>{if(!c)return;const x=l+(w-1)*cw;s+=`<rect x="${x}" y="${top}" width="${c*cw}" height="${h}" fill="${SC[k]}"/><rect x="${x+.7}" y="22" width="${c*cw-1.4}" height="22" rx="4" fill="${SD[k]}"/><text x="${x+c*cw/2}" y="38" text-anchor="middle" style="fill:#fff">${c*cw>75?H(SN[k])+' ':''}${c}</text>`;w+=c})});
   [0,.5,1].forEach(v=>s+=`<path d="M${l} ${Y(v)}H${big-r}" stroke="#fff" stroke-width="1.5"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`);
   W.forEach((x,i)=>s+=`<rect x="${X0(x.w)-cw*.34}" y="${Y(tw[i]/mx*.9)}" width="${cw*.68}" height="${tw[i]/mx*.9*h}" fill="#7f8ba0" opacity=".28"/>`);
@@ -114,7 +121,7 @@ const NAV=[['today','Today'],['plan','Plan'],['check','Check in'],['athletes','A
 
 // ---- your week: which days, and the work of each day. Simple: tap a day, switch its work on or off.
 const DD={3:[0,2,4],4:[0,1,2,3],5:[0,1,2,3,4]};
-const WK=[3,4,5,1,2,0,6].map(i=>[i,NM[i],D.CO[i]]);
+const WK=[3,4,5,1,2,0,6].map(i=>[i,SET_NM[i],D.CO[i]]);
 const EVK=5; // the work that carries the events
 const workN=(P,k,l)=>l;
 const dayPick=(P,own)=>{if(P.dead)return'';const mv=WK.some(([k])=>P.mine(k))||Object.values(P.cfg.evd||{}).some(l=>l.length),many=P.evs.length>1&&!P.kid,K=WK.filter(([k])=>P.week[k].length);
@@ -124,7 +131,7 @@ const dayPick=(P,own)=>{if(P.dead)return'';const mv=WK.some(([k])=>P.mine(k))||O
   <p><b>3. ${H('What work on each day?')}</b> <span class="sm">${H('Tap a day to change it.')}</span></p><div class="wkc">${P.wd.map(d=>{const on=K.filter(([k])=>P.week[k].includes(d)),op=ui.wo===d;
     return `<div class="wkr ${op?'op':''}"><button class="wkh" data-a="wo" data-v="${d}" aria-expanded="${op}"><b>${H(LD[d])}</b><span>${on.length?on.map(([k,l,c])=>`<i style="--c:${c}">${H(workN(P,k,l))}${k===EVK?esc(evt(d)):''}</i>`).join(''):`<em>${H('No work on this day. Tap to add some.')}</em>`}</span></button>${op?`<div class="wke">${K.map(([k,l,c])=>{const y=P.week[k].includes(d);return `<button class="sw ${y?'on':''}" style="--c:${c}" data-a="onw" data-k="${k}" data-v="${d}" role="switch" aria-checked="${y}"><span>${H(workN(P,k,l))}</span><i></i></button>`}).join('')}
       ${many&&P.week[EVK].includes(d)?`<p><b>${H('Which event on this day?')}</b></p><div class="chips">${P.evs.slice().sort().map(x=>{const m=((P.cfg.evd||{})[d]||[]).includes(x);return `<button class="chip ${m?'on':''}" data-a="evd" data-k="${d}" data-v="${x}" aria-pressed="${m}">${H(D.EV[x-1])}</button>`}).join('')}<button class="chip ${((P.cfg.evd||{})[d]||[]).length?'':'on'}" data-a="evd" data-k="${d}" data-v="0">${H('The plan picks')}</button></div>`:''}</div>`:''}</div>`}).join('')}</div>
-  ${hard(P)}<p class="sm">${H('The days share the work of the week. No session goes over the limit of the age.')}</p>${mv?`<button class="btn g full" data-a="onreset">${H('Back to the days of the plan')}</button>`:''}`};
+  ${hard(P)}<p class="sm">${H('The days share the work of the week within the configured session limits.')}</p>${mv?`<button class="btn g full" data-a="onreset">${H('Back to the days of the plan')}</button>`:''}`};
 // the heavy days should not stand side by side: a word, never a lock
 const hard=P=>{const h=P.wd.filter(d=>P.week[3].includes(d)&&P.week[5].includes(d)),b=h.filter(d=>h.includes(d+1)).map(d=>`${T(LD[d])} ${T('and')} ${T(LD[d+1])}`);return b.length?`<div class="warn">${H('Two hard days together')}: ${esc(b.join(', '))}. ${H('An easier day between them is better. You decide.')}</div>`:''};
 const dayFold=(P,own)=>`<details data-k="days"><summary><span>${H('Choose the days and the work')}<small>${P.wd?P.wd.map(d=>H(MON[d])).join(' · '):''}</small></span></summary><div>${dayPick(P,own)}</div></details>`;
@@ -136,9 +143,11 @@ const weekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0
   const os=[0,1,2,3,4,5,6].map(d=>P.at(x.w,d)),o=os[ui.d];
   return `<div id="week" class="wk st${x.st}"><h2>${H('Week')} ${x.w} ${H('of')} ${P.weeks}</h2><p>${dt(x.mon)} - ${dty(x.mon+6)} · ${H('macro')} ${x.m+1}, ${H('week')} ${x.k}</p><div class="tags"><span>${H(SN[x.st])}</span>${tags.map(s=>`<span>${H(s)}</span>`).join('')}</div></div>
   <div class="row"><button class="btn g" data-a="wkstep" data-v="-1">‹ ${H('Before')}</button><button class="btn g" data-a="wknow">${H('This week')}</button><button class="btn g" data-a="wkstep" data-v="1">${H('Next')} ›</button></div>
-  <div class="kv"><div><span class="big">${nf(x.a[5])}</span><small>${H('jumps')}</small></div><div><span class="big">${nf(x.a[4])}</span><small>${H('run-ups')}</small></div><div><span class="big">${nf(x.a[1]+x.a[2])}</span><small>${H('foot touches')}</small></div><div><span class="big">${nf(x.a[3])}</span><small>${H('metres fast')}</small></div></div>
+  <div class="kv"><div><span class="big">${nf(x.a[5]+x.a[8])}</span><small>${H('jumps')}</small></div><div><span class="big">${nf(x.a[4]+x.a[7])}</span><small>${H('run-ups')}</small></div><div><span class="big">${nf(x.a[1]+x.a[2])}</span><small>${H('foot touches')}</small></div><div><span class="big">${nf(x.a[3])}</span><small>${H('metres fast')}</small></div></div>
+  ${x.speedOmitted? `<p class="sm">${H('Speed automatically reduced by')} ${x.speedOmitted} m — ${H('no valid set fits the remaining weekly budget and session limits.')}</p>`:''}
+  <p class="sm">${H('Combined technical exposure')}: ${nf(x.a[4]+x.a[7]+x.a[5]+x.a[8])} ${H('approaches')} · ${nf(os.reduce((s,q)=>s+q.fullApproachM,0))} m ${H('estimated full approaches')}</p>
   <div class="days">${os.map((q,d)=>`<button data-a="d" data-v="${d}" class="${d===ui.d?'on':''} ${q.st===1?'comp':!q.train&&q.st!==2?'rest':''} ${q.date===t?'now':''}">${H(MON[d])}<small>${new Date(q.date*864e5).getUTCDate()}</small></button>`).join('')}</div>
-  ${P.evs.length>1&&!P.kid?`<p class="sm">${os.map((q,d)=>q.v&&q.v[5]?`<b>${H(MON[d])}</b> ${H(D.EV[q.ev-1])}`:'').filter(Boolean).join(' · ')}</p>`:''}<h3>${H(LD[ui.d])} ${dt(o.date)}</h3>${o.train&&sumLine(o)?`<p class="sm">${esc(sumLine(o))}</p>`:''}<div style="margin-top:10px">${dayCard(P,o)}</div>`};
+  ${P.evs.length>1&&!P.kid?`<p class="sm">${os.map((q,d)=>q.v&&(q.v[5]+q.v[8]+q.v[4]+q.v[7])?`<b>${H(MON[d])}</b> ${H(D.EV[q.ev-1])}`:'').filter(Boolean).join(' · ')}</p>`:''}<h3>${H(LD[ui.d])} ${dt(o.date)}</h3>${o.train&&sumLine(o)?`<p class="sm">${esc(sumLine(o))}</p>`:''}<div style="margin-top:10px">${dayCard(P,o)}</div>`};
 const nextPeak=(P,t)=>{const M=P.macros.find(M=>M.peak?M.peak.d>=t:P.cfg.start+M.end*7-2>=t);return M&&{d:M.peak?M.peak.d:P.start+M.end*7-2,nm:M.peak?M.peak.nm:T('Natural peak of the plan'),real:!!M.peak}};
 const advOf=c=>{if(!c||!['pain','sleep','energy','sore'].some(k=>c[k]))return'';if(c.pain==='Yes'||+c.p10>=4)return'HOLD';if(!(c.pain&&c.sleep&&c.energy&&c.sore))return'INC';return c.sleep==='Poor'||c.energy==='Low'||c.sore==='High'?'LESS':'READY'};
 const AV={READY:'Ready',LESS:'Less work?',HOLD:'Hold, look at it first',INC:'Not finished'};
@@ -167,14 +176,14 @@ plan(){const P=cur(),g=P.g,q=grp(g),a=S.ath&&A[S.ath],t=today();if(!ui.w){const 
   <h3>${H('Boys or girls')}</h3><div class="chips">${SX.map((x,i)=>ch('sex',i,x,'',q.sex===i)).join('')}</div>
   <h3>${H('How many peaks?')}</h3><div class="chips">${PER.map((x,i)=>ch('n',i+1,x,['1 peak','2 peaks','3 peaks'][i],P.n===i+1)).join('')}</div><p class="sm">${H('Good fit for')} ${D.GR[g]}: ${H(fit)}. ${P.type===0?H("Kids' Athletics is always Single."):''}</p>
   <h3>${H('Plan type')}</h3><div class="chips">${D.TYPES.map((x,i)=>ch('type',i,x,'',P.type===i)).join('')}</div>
-  <h3>${H('Sand pit or landing mat for training?')}</h3><div class="chips">${ch('pit',1,'Yes','',!!q.pit)}${ch('pit',0,'No','',!q.pit)}</div><h3>${H('Longest sprint you have space for')}</h3><div class="chips">${[30,40,50].map(x=>ch('mx',x,x+' m','',(+q.mx||50)===x)).join('')}</div>
+  <h3>${H('Correct landing facility for each selected event?')}</h3><div class="chips">${ch('pit',1,'Yes','',!!q.pit)}${ch('pit',0,'No','',!q.pit)}</div><h3>${H('Longest sprint you have space for')}</h3><div class="chips">${[30,40,50].map(x=>ch('mx',x,x+' m','',(+q.mx||50)===x)).join('')}</div>
   <h3>${H('Put the meets in?')}</h3><div class="chips">${ch('meetsIn',1,'Yes','',q.meetsIn)}${ch('meetsIn',0,'No, the natural plan','',!q.meetsIn)}</div>
   ${q.meetsIn?[0,1,2].slice(0,P.n).map(i=>`<label class="f">${H('Peak meet')} ${i+1}<select id="pk${i}" data-c="peak" data-i="${i}">${opt('',T('Pick a meet'),q.peaks[i]||'')}${ms.map(m=>opt(m[3],dt(day(m[0]))+' · '+m[3],q.peaks[i]||'')).join('')}</select></label>`).join(''):''}
   <label class="f">${H('Season starts (a Monday)')}<input id="pStart" type="date" data-c="start" value="${q.start}"></label>
   <button class="btn full" data-a="done">${H('Done. Show me the plan')}</button></div></details>
   ${dayFold(P,null)}`}</section>
   ${P.bad?`<div class="warn">${H(P.bad==='peaks'?'Pick the peak meets in Set up this plan. Until then you see the natural length.':'Check the peak meets: a macro is shorter than 6 weeks, or the season is longer than 48.')}</div>`:''}
-  ${P.dead?'':`<div class="sheet" id="gcard"><div class="row"><div><h3>${who(P)}</h3><small>${H(PER[P.n-1])} · ${H(D.TYPES[P.type])} · ${P.weeks} ${H('weeks')}</small></div><button class="chip" data-a="big">${H(ui.big?'Fit the screen':'Bigger')}</button></div>${graph(P)}<p><small>${H('Tap a week to see it. Tap a name to see only that line. The marks over the graph show the top week of each work. Grey bars = all the foot touches.')}</small></p>${readout(P)}</div>
+  ${P.dead?'':`<div class="sheet" id="gcard"><div class="row"><div><h3>${who(P)}</h3><small>${H(PER[P.n-1])} · ${H(D.TYPES[P.type])} · ${P.weeks} ${H('weeks')}</small></div><button class="chip" data-a="big">${H(ui.big?'Fit the screen':'Bigger')}</button></div>${graph(P)}<p><small>${H('Tap a week to see it. Tap a name to see only that line. The marks over the graph show the top week of each work. Grey bars = general contacts + bounds + completed jump reps.')}</small></p>${readout(P)}</div>
   ${weekBlock(P)}
   <details data-k="board"><summary>${H('The whole macrocycle, week by week')}</summary><div>${board(P)}</div></details>
   <details data-k="tot"><summary>${H('Season totals')}</summary><div>${totals(P,q,!a)}</div></details>`}`},
@@ -224,7 +233,7 @@ library(){const ul=a=>`<ul>${a.map(s=>`<li>${H(s)}</li>`).join('')}</ul>`,fd=(k,
 warm(){return list('Warm-up',D.warm)},safe(){return list('Safety',D.safe)},mday(){return list('Meet day',D.mday)},sources(){return list('Sources',D.sources)},
 limits(){const P=cur(),ac=ui.lg<0?P.ac:ui.lg,sx=ui.lx===undefined?P.sex:ui.lx,U=['min','touches','touches','m','','','km'],L=(k,i)=>k==='lim'?(S.lim.lim||D.lim)[sx][i][ac]:(S.lim.use||D.use)[i][ac];
   return back()+`<h1>${H('Limits')}</h1><p>${H('The most in one session sets the top week. Change a number and the whole plan changes. Purple = an estimate, the books have no number.')}</p><label class="f">${H('Age')}<select id="lAge" data-c="lage">${D.AG.map((x,i)=>`<option value="${i}"${i===ac?' selected':''}>${/^\d/.test(x)?H('Age')+' '+x:x}</option>`).join('')}</select></label><div class="chips">${SX.map((x,i)=>`<button class="chip ${i===sx?'on':''}" data-a="lx" data-v="${i}">${H(x)}</button>`).join('')}</div>
-  ${[['lim','Most in one session'],['use','How much of the limit the top week uses (%)']].map(([k,t])=>`<h2>${H(t)}</h2>${NM.map((n,i)=>`<label class="num"><span>${H(n)}${k==='lim'&&U[i]?` <small>${H(U[i])}</small>`:''}</span><input id="l${k}${i}" class="${k!=='lim'||D.limMine[i].includes(ac)?'mine':''}" inputmode="decimal" data-c="lim" data-k="${k}" data-i="${i}" value="${k==='use'?Math.round(L(k,i)*100):L(k,i)}"></label>`).join('')}`).join('')}<p class="sm">${H('Triple jump uses 60% of the jump limit: every triple is three hard landings. Full run-ups are counted inside the speed metres.')}</p><button class="btn r full" data-a="limreset">${H('Back to the first numbers')}</button>`},
+  ${[['lim','Most in one session'],['use','How much of the limit the top week uses (%)']].map(([k,t])=>`<h2>${H(t)}</h2>${SET_NM.map((n,i)=>`<label class="num"><span>${H(n)}${k==='lim'&&U[i]?` <small>${H(U[i])}</small>`:''}</span><input id="l${k}${i}" class="${k!=='lim'||D.limMine[i].includes(ac)?'mine':''}" inputmode="decimal" data-c="lim" data-k="${k}" data-i="${i}" value="${k==='use'?Math.round(L(k,i)*100):L(k,i)}"></label>`).join('')}`).join('')}<p class="sm">${H('Triple jump uses 60% of the combined jump limit. Approach and jump splits are provisional and share the original combined limits. Pure speed has a separate age ceiling. Full approach lengths are estimates; measure them at the facility.')}</p><button class="btn r full" data-a="limreset">${H('Back to the first numbers')}</button>`},
 data(){return back()+`<h1>${H('Your data')}</h1><p>${H(db?'Saved on this phone and in your account.':'Saved on this phone.')}</p><button class="btn full" data-a="copy">${H('Copy all my data')}</button><p class="sm">${H('Paste it in a note or a message to yourself. To bring it back, paste it here.')}</p><label class="f">${H('Paste a copy here')}<textarea id="dIn"></textarea></label><button class="btn g full" data-a="paste">${H('Load this copy')}</button>`}
 };
 const back=()=>`<button class="back" data-a="go" data-v="more">‹ ${H('More')}</button>`;
@@ -232,9 +241,9 @@ const list=(t,a)=>back()+`<h1>${H(t)}</h1>${a.map(([x,y])=>y===null?`<h2>${H(x)}
 const SH={'All of it':1,'Most':.75,'Half':.5,'A little':.25,'Nothing':0};
 function readout(P){const x=P.w[ui.w-1];if(!x)return'';return `<h3>${H('Week')} ${x.w} · ${dt(x.mon)}</h3><div class="pc">${NM.map((t,i)=>P.it[i].top?`<div style="--c:${D.CO[i]}" class="${x.top[i]?'top':''}"><span>${H(t)}${x.top[i]?' ★':''}</span><b>${Math.round(x.g[i]*100)}%</b></div>`:'').join('')}</div><button class="btn full" data-a="toweek">${H('Open the training of week')} ${x.w}</button>`}
 function board(P){const nw=P.find(today());const r=(n,f,c)=>`<tr><th class="name" style="--c:${c||'#1f3864'}">${H(n)}</th>${P.w.map(f).join('')}</tr>`;const CY=x=>x.left?'Getting form':x.pos===x.cl&&x.cl>1?'Easy week':'Building';
-  return `<div class="scroll sheet" style="padding:0"><table class="bd">${r('Week',x=>`<td class="s${x.st} ${nw&&nw.w===x.w?'cur':''}"><button data-a="wkgo" data-v="${x.w}">${x.w}</button></td>`)}${r('Dates',x=>`<td class="s${x.st}">${dt(x.mon)}</td>`)}${r('Stage',x=>`<td class="s${x.st}">${H(SN[x.st])}</td>`)}${r('Cycle',x=>`<td class="s${x.st}">${H(CY(x))}</td>`)}${r('Meets',x=>{const m=P.meets.filter(m=>m.f>=x.mon&&m.f<x.mon+7);return `<td style="white-space:normal;min-width:92px">${m.map(m=>(x.M.peak&&x.M.peak.nm===m.nm?'★ ':'')+esc(m.nm)).join('<br>')}</td>`})}${NM.map((t,i)=>P.it[i].top?r(t,x=>`<td class="${x.top[i]?'top':''}">${i===6?nf(x.a[i],1)+' km':i===3?nf(x.a[i])+' m':i===0?nf(x.a[i])+' min':nf(x.a[i])}</td>`,D.CO[i]):'').join('')}${r('All the foot touches',x=>`<td><b>${nf(x.a[1]+x.a[2]+x.a[5])}</b></td>`)}</table></div>`}
-function totals(P){const ov=P.over(),f=(i,v)=>i===3?nf(v/1000,1)+' km':i===6?nf(v,1)+' km':i===0?nf(v)+' min':nf(v);return `<table><tr><th></th><th class="n">${H('Season')}</th><th class="n">${H('Top week')}</th></tr>${NM.map((t,i)=>P.it[i].top?`<tr><td><b>${H(t)}</b></td><td class="n">${f(i,P.total[i])}</td><td class="n">${f(i,P.max[i])}</td></tr>`:'').join('')}</table><p><b>${ov.length?H('Over the limit of one session')+': '+ov.map(i=>H(NM[i])).join(', '):H('Every session is inside the limit of its age.')}</b></p>`}
-function workOf(id,dn){const P=planOf(id),f=P.find(dn),z={tech:0,all:0};if(!f)return{txt:T('Outside the season.'),...z};const o=P.at(f.w,f.d);if(o.st===1)return{txt:T('Competition')+': '+o.meet.nm,...z};if(o.st===2)return{txt:T('Day before the meet'),...z};if(!o.train)return{txt:T('Rest day.'),...z};return{txt:(o.v[5]?T(D.EV[o.ev-1])+': ':'')+(sumLine(o)||T('Strength and easy running')),tech:o.v[5],all:o.touch}}
+  return `<div class="scroll sheet" style="padding:0"><table class="bd">${r('Week',x=>`<td class="s${x.st} ${nw&&nw.w===x.w?'cur':''}"><button data-a="wkgo" data-v="${x.w}">${x.w}</button></td>`)}${r('Dates',x=>`<td class="s${x.st}">${dt(x.mon)}</td>`)}${r('Stage',x=>`<td class="s${x.st}">${H(SN[x.st])}</td>`)}${r('Cycle',x=>`<td class="s${x.st}">${H(CY(x))}</td>`)}${r('Meets',x=>{const m=P.meets.filter(m=>m.f>=x.mon&&m.f<x.mon+7);return `<td style="white-space:normal;min-width:92px">${m.map(m=>(x.M.peak&&x.M.peak.nm===m.nm?'★ ':'')+esc(m.nm)).join('<br>')}</td>`})}${NM.map((t,i)=>P.it[i].top?r(t,x=>`<td class="${x.top[i]?'top':''}">${i===6?nf(x.a[i],1)+' km':i===3?nf(x.a[i])+' m':i===0?nf(x.a[i])+' min':nf(x.a[i])}</td>`,D.CO[i]):'').join('')}${r('All the foot touches',x=>`<td><b>${nf(x.a[1]+x.a[2]+x.a[5]+x.a[8])}</b></td>`)}</table></div>`}
+function totals(P){const ov=P.over(),f=(i,v)=>i===3?nf(v/1000,1)+' km':i===6?nf(v,1)+' km':i===0?nf(v)+' min':nf(v);return `<table><tr><th></th><th class="n">${H('Season')}</th><th class="n">${H('Top week')}</th></tr>${NM.map((t,i)=>P.it[i].top?`<tr><td><b>${H(t)}</b></td><td class="n">${f(i,P.total[i])}</td><td class="n">${f(i,P.max[i])}</td></tr>`:'').join('')}</table><p><b>${ov.length?H('Over the limit of one session')+': '+ov.map(i=>H(NM[i])).join(', '):H('Every session is inside its configured limits.')}</b></p>`}
+function workOf(id,dn){const P=planOf(id),f=P.find(dn),z={tech:0,all:0};if(!f)return{txt:T('Outside the season.'),...z};const o=P.at(f.w,f.d);if(o.st===1)return{txt:T('Competition')+': '+o.meet.nm,...z};if(o.st===2)return{txt:T('Day before the meet'),...z};if(!o.train)return{txt:T('Rest day.'),...z};return{txt:(o.v[5]+o.v[8]+o.v[7]+o.v[4]?T(D.EV[o.ev-1])+': ':'')+(sumLine(o)||T('Strength and easy running')),tech:o.v[5]+o.v[8],all:o.touch}}
 function best(id,P,ev,not){ev=ev||P.ev;let b=null;for(const k in R){const r=R[k];if(k!==not&&r.aid===id&&r.ev===ev&&(!b||r.dist>b.dist))b=r}return b}
 const gradeT=(a,t)=>{const g=+t.age||+a.age;if(!(g>=12&&g<=17))return'';const ni={1:0,2:2,3:3}[t.test];if(ni===undefined)return'';const n=D.NORM[(+a.sex?'F':'M')+g][ni],v=+t.val,lo=t.test===1,ok=x=>lo?v<=x:v>=x;return ok(n[2])?'Excellent':ok(n[1])?'Good':ok(n[0])?'Fair':'Below'};
 const resForm=aid=>{const al=aList(),f=ui.rf=Object.assign({aid:aid||S.ath||al[0][0],meet:'',date:iso(today()),ev:0,dist:'',place:''},ui.rf||{});if(aid)f.aid=aid;if(!A[f.aid])f.aid=al[0][0];const P=planOf(f.aid),ev=+f.ev||P.ev||1,t=iso(today());
