@@ -121,3 +121,65 @@ details[id^="uni-"]>div{padding:8px}
 .ssf .uni-plot{max-height:none;height:auto}
 .uni-days .uni-day h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:23px}
 @media(max-width:420px){details[id^="uni-"]>div{padding:6px}.uni-athhero h1{font-size:28px}}
+
+.mc{display:grid;--lab:92px;grid-template-rows:30px 30px 36px 96px 24px 26px;gap:2px;background:#ffffff;border-radius:12px;padding:8px;min-width:max-content;color:#1d2433}
+.mc-l{position:sticky;left:-8px;z-index:3;background:#70AD47;color:#fff;font:700 12px/1.1 Barlow,sans-serif;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;padding:0 8px;border-radius:6px;grid-column:1;box-shadow:4px 0 0 #fff}
+.mc-b{border-radius:6px;display:flex;align-items:center;justify-content:center;text-align:center;font:600 12px/1.1 Barlow,sans-serif;padding:0 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-transform:uppercase;letter-spacing:.02em}
+.mc-w{border:0;border-radius:6px;padding:4px 3px 0;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;min-width:30px;position:relative}
+.mc-w .mc-bar{display:block;border-radius:4px 4px 0 0;min-height:4px;margin:0 3px}
+.mc-w .mc-n{display:block;height:24px;line-height:24px;font:700 13px/24px Barlow,sans-serif;color:#1d2433;text-align:center}
+.mc-w.sel{outline:3px solid #1d2433;outline-offset:1px;z-index:2}
+.mc-w.now .mc-n{background:var(--green);color:#fff;border-radius:0 0 6px 6px}
+.mc-m{border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#7a5a00}
+.key i.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.key{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:#d8e2f4}
+.key b{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* Sprint's actual compact macrocycle grid and season presentation, reused for
+   this event's own dates, stage, mesocycle, counted load and meets. */
+body{font-weight:400;line-height:1.5}
+.wrap{max-width:1100px;padding-inline:max(16px,4vw)}
+main[data-page="plan"]{max-width:none;background:#0a3a8c;color:#fff;padding-inline:max(16px,4vw);padding-bottom:24px;min-height:calc(100vh - 135px)}
+main[data-page="plan"]> *{max-width:1100px;margin-left:auto;margin-right:auto}
+main[data-page="plan"]>.set{max-width:none;margin-left:calc(-1 * max(16px,4vw));margin-right:calc(-1 * max(16px,4vw));padding-inline:max(16px,4vw)}
+main[data-page="plan"]>.set> *{max-width:1100px;margin-left:auto;margin-right:auto}
+main[data-page="plan"]>h1,main[data-page="plan"]>h2{color:#fff}
+main[data-page="plan"] #week{background:var(--bg);color:var(--ink);border-radius:16px;padding:12px;margin-top:18px}
+main[data-page="plan"]>details{color:var(--ink)}
+main[data-page="plan"]>.warn{color:#7a4a00}
+main[data-page="plan"] .mc-season{color:#fff}
+.mc-season{margin:14px 0 18px;min-width:0}
+.mc-title h2{margin:0;font-size:22px}
+.mc-scroll{max-width:100%;padding-bottom:6px;scrollbar-width:thin}
+.mc .mc-m{border:1px dashed #d7c89a;background:#fff;min-width:0;padding:0;cursor:pointer;font-size:14px;font-weight:800}
+.mc .mc-m.on{border-style:solid;background:#fff4cc}
+.mc .mc-ar{border:0;min-width:0;padding:1px;border-radius:5px;color:#1d2433;font:700 11px Barlow,sans-serif;cursor:pointer}
+.mc .mc-athlabel{background:#1F3864;border:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;display:block;text-align:left}
+.mc-key{color:inherit!important;line-height:1.4}
+.mc-season .key{color:#d8e2f4!important}
+.mc-numbers>div{padding:0 8px 8px}
+.mc-numbers .sheet{margin:0}
+.mc-scroll .mc-w:focus-visible,.mc-scroll .mc-ar:focus-visible,.mc-scroll .mc-m:focus-visible{outline:2px solid #1d2433;outline-offset:-2px}
+.mc-numbers .scroll{max-width:100%}
+.roster-key{color:var(--ink)!important;margin:10px 0 12px}
+.thero{margin:0 0 12px}.thero small{color:var(--soft);font-size:15px}.thero h1{margin-top:4px;font-size:clamp(30px,7vw,42px)}
+.today-choice{margin:8px 0 12px}
+.tcd{display:flex;align-items:center;gap:16px;padding:16px 18px;background:linear-gradient(120deg,#7021a0,#1b4d99);color:#fff;border-radius:18px;margin:12px 0}
+.tcd-n{display:flex;align-items:baseline;gap:3px;flex:none}.tcd-n b{font:800 clamp(38px,9vw,54px)/1 "Barlow Condensed",sans-serif}.tcd-n small{font-size:13px;font-weight:700;color:white}.tcd-t{flex:1;min-width:0}.tcd-t small,.tcd-t span{display:block;color:#e6dcf5;font-size:14px}.tcd-t b{display:block;font-size:20px;line-height:1.2;overflow-wrap:anywhere}
+.tnext{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;display:flex;gap:10px;align-items:center;text-align:left;padding:12px 14px;margin:10px 0}.tnext i{width:12px;height:12px;border-radius:50%;background:var(--mc);flex:none}.tnext div{flex:1}.tnext small,.tnext b{display:block}.tnext em{flex:none;font-size:13px;color:var(--soft);font-style:normal}
+.twhere{background:#fff;color:#1d2433;border:1px solid #d8deea;border-left:10px solid var(--sd);border-radius:18px;padding:14px 16px;margin:12px 0}.twhere h3,.twhere small{color:#1d2433!important}
+.tw-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.tw-top h3{font:800 24px/1.15 Barlow,sans-serif;margin:3px 0}.tw-top small{display:block;font-size:13px;line-height:1.35}
+.tw-ch{display:flex;flex-wrap:wrap;gap:6px}.tw-ch span{border-radius:99px;color:#fff;font-size:13px;font-weight:700;padding:4px 10px}.tw-ch .lt{background:#eef2f8;color:#1d2433;border:1px solid #d8deea}
+.twhere .sst-n{background:#1d2433;border-color:#fff}
+.tbtn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;padding:0 12px;border-radius:12px;background:#fcd116;color:#0a2a66;font:800 15px Barlow,sans-serif;border:0;cursor:pointer;text-align:center}.tbtn.wide{width:100%;margin-top:10px}
+.tcard2{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}.tc-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.tc-h h3{font:800 20px Barlow,sans-serif}.tc-h h3 small{display:block;font:600 14px Barlow,sans-serif;color:var(--soft);margin-top:2px}
+.sqsum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.sqsum span{display:inline-flex;gap:5px;align-items:center;padding:3px 9px;border-radius:99px;font-weight:600;font-size:13px;border:2px solid var(--c)}.sqsum b{color:var(--c);font-size:16px}
+.sqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.sq{position:relative;display:flex;align-items:center;gap:10px;text-align:left;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px}.sqd{display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:var(--sd);color:#fff;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--rc);font-weight:800;flex:none}.sqn{min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere}.sqn b{font-size:14px}.sqn small{font-size:12px}.sqm{position:absolute;right:4px;top:2px;color:#7030A0}
+.qas{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:14px 0}.qa{background:var(--tc);color:#fff;border:0;border-radius:16px;min-height:80px;padding:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;font:700 14px Barlow,sans-serif}.qa span{font-size:28px;line-height:1}
+.acards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px}.acard.uni-roster{display:flex;gap:12px!important;align-items:center;text-align:left;border:1px solid var(--line);border-left:8px solid var(--sd);background:var(--card);border-radius:14px;padding:14px;color:var(--ink);font:inherit;cursor:pointer;flex-wrap:nowrap}.acard .av{display:grid;place-items:center;width:48px;height:48px;font-size:20px;font-weight:800;background:var(--sd);color:white;border-radius:50%;flex:none}.acard b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}.acard small{display:block;color:var(--soft);font-size:13.5px;margin-top:2px}.acard .stg{display:inline-block;margin-top:6px;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:700;background:var(--sl);color:#1d2433}
+.ahero{border-radius:18px;padding:18px;background:linear-gradient(135deg,var(--stage,#548235),#2F5496);color:#fff}.ahero .uni-athname h1{font-size:32px}.ahero .apb{gap:8px;margin-top:10px}.ahero .apb span{background:#ffffff29;font-weight:600;border:0;border-radius:12px;padding:6px 12px}.acd{background:#fcd116;color:#0a2a66;border-radius:14px;padding:10px 14px;font-weight:600;margin-top:12px;line-height:1.3}.acd b{display:block;font:800 26px/1.2 "Barlow Condensed",sans-serif}
+.ajump{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.ajump button{border:1px solid var(--line);border-radius:99px;color:var(--ink);background:var(--card);font:700 14px Barlow,sans-serif;padding:6px 12px;min-height:38px}
+details.afold[id^="uni-"]{border-left:6px solid var(--fc);border-radius:14px;margin:10px 0}details.afold[id^="uni-"]>summary{font:800 17px Barlow,sans-serif;min-height:48px;background:none;color:var(--ink);padding:13px 14px}details.afold[id^="uni-"]>summary:after{color:var(--fc)}
+.meet-card{border-left:6px solid var(--mc);padding:12px}.meet-head{display:flex;align-items:center;gap:12px}.meet-date{background:var(--mc);color:#fff;border-radius:10px;flex:0 0 62px;text-align:center;padding:10px 4px;font:700 16px/1.1 "Barlow Condensed",sans-serif}.meet-head>div{flex:1;overflow-wrap:anywhere}
+@media(max-width:420px){.tcd{gap:10px;padding:14px 12px}.tcd-t b{font-size:17px}.tcd-n b{font-size:37px}.tcd-n small{font-size:12px}.tw-top h3{font-size:21px}.tw-top .tbtn{font-size:13px;padding:0 8px}.qas{grid-template-columns:repeat(2,minmax(0,1fr))}.sqg{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard2{padding:12px}.ss-v{grid-template-columns:repeat(2,minmax(0,1fr))}.ss-v span{display:grid;grid-template-columns:11px minmax(0,1fr);gap:4px}.ss-v span b{grid-column:2;margin-left:0;white-space:normal}}
+@media(max-width:360px){.sqg{grid-template-columns:minmax(0,1fr)}.tcd{flex-wrap:wrap}.tcd-t{flex-basis:150px}}
