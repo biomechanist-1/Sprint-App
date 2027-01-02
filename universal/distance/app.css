@@ -76,3 +76,48 @@ th.n{white-space:normal}
 .uni-plot{display:block;width:100%;height:auto;max-height:200px}.uni-tools{justify-content:flex-start;margin:10px 0}.uni-tools .btn{flex:1 1 120px}.uni-timer output{display:block;text-align:center;font:800 clamp(56px,14vw,100px)/1.15 "Barlow Condensed",Barlow,sans-serif;color:var(--hl);font-variant-numeric:tabular-nums}.uni-timer .row .btn{flex:1}.uni-nextmeet{margin:10px 0}.uni-full{position:fixed!important;inset:0!important;margin:0!important;z-index:50;overflow:auto;background:var(--bg);border-radius:0!important;padding:16px!important;max-width:none!important}.uni-full .scroll{max-width:100%}
 @media(min-width:720px){.uni-days{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){.uni-roster .uni-stage{margin-left:54px}.uni-stage-key span{font-size:12px}.uni-athhero{padding:12px}nav button{white-space:normal;font-size:12px}}
+
+.ss{background:#fff;color:#1d2433;border-radius:16px;padding:14px 10px 12px;margin:12px 0;border:1px solid var(--tline,#d8deea)}.ss-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:0 4px}.ss-top b{font:800 22px/1.15 "Barlow Condensed",sans-serif}.ss-top small{display:block;font-size:14px;color:#4a5568}.ss-top small b{font:700 14px Barlow,sans-serif;color:#1d2433}.ss-top button,.ssf-t>button{flex:none;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid #c3cad6;background:#f4f7fc;color:#1d2433;font:600 14px Barlow,sans-serif;cursor:pointer}
+.ss-k{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 4px 6px;font-size:14px}.ss-k i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}.ss svg text,.ssf svg text{font:500 12px Barlow,sans-serif;fill:#4a5568}.ss svg .ss-m,.ssf svg .ss-m{font-weight:700;fill:#1d2433}.ss svg .ss-b,.ssf svg .ss-b{font:700 12px Barlow,sans-serif;fill:#fff}.ss svg .ss-p,.ssf svg .ss-p{font:700 13px Barlow,sans-serif;fill:#1d2433}.ss-t{cursor:pointer}.ss>svg{display:block;touch-action:manipulation}
+.ss-c{margin:4px 4px 10px;font-size:13px;line-height:1.4;color:#4a5568}.ss-i{border-left:7px solid var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);border-radius:10px;padding:10px 12px}.ss-h{font:800 21px/1.2 "Barlow Condensed",sans-serif;color:var(--c);display:block}.ss-d{font-size:14px;font-weight:600}.ss-i p,.ss-w p{margin:6px 0 0;font-size:15px;line-height:1.4}.ss-w{padding:10px 4px 0}.ss-w>b{display:block;font-size:17px}.ss-w>span{font-size:14px;color:#4a5568}.ss-v{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 0}.ss-v span{display:flex;align-items:center;gap:6px;background:#f1f4fa;border-radius:8px;padding:7px 8px;font-size:13px;line-height:1.15}.ss-v i{flex:none;width:11px;height:11px;border-radius:3px}.ss-v b{margin-left:auto}
+.ss .tbtn.wide{margin-top:10px}.ss-l{display:flex;flex-wrap:wrap;gap:6px;margin:12px 2px 0}.ss-l button{min-height:44px;display:flex;align-items:center;gap:7px;padding:0 11px;border-radius:99px;border:1px solid #c3cad6;background:#fff;color:#1d2433;font:500 14px Barlow,sans-serif;cursor:pointer}.ss-no{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 11px;border-radius:99px;border:1px dashed #c3cad6;color:#4a5568;font-size:14px}.ss-no i{width:11px;height:11px;border-radius:3px}.ss-l button[aria-pressed=true]{border:2px solid #1d2433;font-weight:700}.ss-l button.dim{opacity:.5}
+#ssFull{position:fixed;inset:0;z-index:9999;background:#fff;overflow:hidden}.ssf{position:absolute;top:0;left:0;padding:8px 12px;box-sizing:border-box;color:#1d2433}.ssf-t{display:flex;align-items:center;gap:8px;height:46px}.ssf-t>b{font:800 19px "Barlow Condensed",sans-serif;white-space:nowrap}.ssf-t .ss-l{margin:0;flex:1;flex-wrap:nowrap;overflow-x:auto}.ssf-t .ss-l button{flex:none;font-size:13px;padding:0 9px}
+/* Graph layout: same chart card and modal interaction as Sprint. */
+.ss,.ss *,.ssf,.ssf * {box-sizing:border-box}
+.ss{min-width:0;overflow:hidden}
+.ss-top>div{min-width:0;overflow-wrap:anywhere}
+.ss-top button{white-space:nowrap}
+.ss .ss-i{margin-top:8px;border:0;border-left:7px solid var(--c);color:#1d2433}
+.ss .ss-i p,.ss-w p,.ss .ss-i span,.ss .ss-w span{color:#1d2433}
+.ss-v{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ss-v span{flex-wrap:wrap;min-width:0;overflow-wrap:anywhere}
+.ss-v b{white-space:nowrap;font-size:12px}
+.ss-open{display:block;width:100%;min-height:44px;border:0;border-radius:11px;background:#fcd116;color:#0a2a66;font:700 15px Barlow,sans-serif;margin-top:10px}
+.ss-svg{display:block;max-width:100%;touch-action:manipulation;overflow:hidden}
+.ssf-t>b{max-width:27%;overflow:hidden;text-overflow:ellipsis;flex:none}
+.ssf-t .ss-l{min-width:0;scrollbar-width:thin}
+.ssf-t>button{white-space:nowrap;flex:none;margin-left:auto}
+.ssf-note{font-size:14px;flex:1;min-width:0}
+.ss-progress{background:#fff;color:#1d2433;border-radius:16px;padding:10px}
+.ss-progress>p,.ss-progress small{color:#4a5568}
+.ss-progress svg text{font:500 12px Barlow,sans-serif;fill:#4a5568}
+.ss-progress .uni-plot{cursor:pointer;width:100%}
+@media(max-width:420px){.ss-top b{font-size:20px}.ss-top button{padding:0 8px;font-size:12px}.ss-v{grid-template-columns:1fr}.ss-l button{min-height:40px;font-size:13px}}
+
+
+/* Match Sprint's compact season strip and athlete section treatment. */
+.sst{position:relative;margin:14px 0 18px;padding:16px 0 0}
+.sst-b{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.sst-p{position:absolute;top:-3px;transform:translateX(-90%);font-style:normal;font-size:15px;color:#e9b414}
+.sst-n{position:absolute;top:11px;width:6px;height:24px;border-radius:3px;margin-left:-3px;background:var(--ink);border:2px solid var(--card);box-sizing:content-box}
+details[id^="uni-"]{border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}
+details[id^="uni-"]>summary{min-height:56px;font:700 18px Barlow,sans-serif;padding:6px 14px}
+details[id^="uni-"][open]>summary{background:var(--blue);color:#fff}
+details[id^="uni-"]>div{padding:8px}
+.uni-nextmeet>span:last-child{flex:0 0 auto;font-size:24px}
+.uni-athhero .uni-pbs span{border:0;background:#ffffff29;border-radius:12px;padding:8px 12px}
+.uni-athhero .uni-athname{min-width:0}
+.uni-roster{min-height:70px}
+.ssf .uni-plot{max-height:none;height:auto}
+.uni-days .uni-day h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-size:23px}
+@media(max-width:420px){details[id^="uni-"]>div{padding:6px}.uni-athhero h1{font-size:28px}}

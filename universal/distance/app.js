@@ -98,25 +98,60 @@ const sumLine=(o,P)=>P&&P.kid?`${T('Running games')}, ${nf(o.km,1)} km`:`${main1
 /* ---------- the season graph: every line shows, never one under another ---------- */
 const mark=(k,x,y,c,r=4.2)=>({sq:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}"/>`,sq0:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="#fff" stroke="${c}" stroke-width="2"/>`,ci:`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,ci0:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c}" stroke-width="2"/>`,tr:`<path d="M${x} ${y-r-1}l${r+1} ${2*r}h${-2*r-2}z" fill="${c}"/>`,tr0:`<path d="M${x} ${y-r-1}l${r+1} ${2*r}h${-2*r-2}z" fill="#fff" stroke="${c}" stroke-width="2"/>`,di:`<path d="M${x} ${y-r-1}l${r+1} ${r+1}l${-r-1} ${r+1}l${-r-1} ${-r-1}z" fill="${c}"/>`,di0:`<path d="M${x} ${y-r-1}l${r+1} ${r+1}l${-r-1} ${r+1}l${-r-1} ${-r-1}z" fill="#fff" stroke="${c}" stroke-width="2"/>`,x:`<path d="M${x-r} ${y-r}l${2*r} ${2*r}m0 ${-2*r}l${-2*r} ${2*r}" stroke="${c}" stroke-width="2.6" fill="none"/>`})[k];
 const SC=['','#dcebcf','#d5e6f6','#fbdcc6','#e6d5f2'], SD=['','#48752b','#226199','#b4510c','#6b2f9c'], SN=['','General','Specific','Pre-competition','Competition'];
-function graph(P){ const W=P.w,n=W.length,vw=Math.min((main.clientWidth-parseFloat(getComputedStyle(main).paddingLeft)*2-28)||310,846),big=ui.big?Math.max(vw,n*30):vw,l=36,r=8,cw=(big-l-r)/n,top=104,h=230,bot=top+h,X0=w=>l+(w-.5)*cw,Y=v=>bot-v*h;
-  const tw=W.map(x=>x.r.km),mx=Math.max(...tw,1); let s=`<text x="${l-5}" y="${top-12}" text-anchor="end">${H('Top')}</text>`;
-  P.macros.forEach(M=>{const a=l+(M.start-1)*cw;s+=`<text x="${a+2}" y="14" style="font-weight:800">${H('Macro')} ${M.m+1} · ${M.len} ${H('wks')}</text>`;let w=M.start;[[1,M.gen],[2,M.spec],[3,M.pre],[4,M.comp]].forEach(([k,c])=>{if(!c)return;const x=l+(w-1)*cw;s+=`<rect x="${x}" y="${top}" width="${c*cw}" height="${h}" fill="${SC[k]}"/><rect x="${x+.7}" y="22" width="${c*cw-1.4}" height="22" rx="4" fill="${SD[k]}"/><text x="${x+c*cw/2}" y="38" text-anchor="middle" style="fill:#fff">${c*cw>75?H(SN[k])+' ':''}${c}</text>`;w+=c})});
-  [0,.5,1].forEach(v=>s+=`<path d="M${l} ${Y(v)}H${big-r}" stroke="#fff" stroke-width="1.5"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`);
-  W.forEach((x,i)=>s+=`<rect x="${X0(x.w)-cw*.34}" y="${Y(tw[i]/mx*.9)}" width="${cw*.68}" height="${tw[i]/mx*.9*h}" fill="#7f8ba0" opacity=".28"/>`);
-  P.macros.slice(0,-1).forEach(M=>s+=`<path d="M${l+M.end*cw} ${top}V${bot}" stroke="#0d1a2e" stroke-dasharray="5 4"/>`);
-  const shown=NM.map((_,i)=>i).filter(i=>P.total[i]>0), off={};
-  W.forEach(x=>{const m={};shown.forEach(i=>{if(x.g[i]<=0)return;const k=Math.round(x.g[i]*50);(m[k]=m[k]||[]).push(i)});Object.values(m).forEach(a=>a.forEach((i,j)=>{(off[i]=off[i]||{})[x.w]=(j-(a.length-1)/2)*4}))});
-  shown.forEach(i=>{const dim=ui.only>=0&&ui.only!==i;let p='',open=false,ms='';W.forEach(x=>{const v=x.g[i];if(v<=0){open=false;return}const X=X0(x.w),y=Math.max(top+3,Y(v)+(off[i][x.w]||0));p+=(open?'L':'M')+X.toFixed(1)+' '+y.toFixed(1);open=true;if(x.top[i]){const k=shown.filter(j=>j<i&&x.top[j]).length;ms+=mark(MK[i],X,y,D.CO[i],3.4)+mark(MK[i],X,top-10-k*13,D.CO[i],4.3)}else if(x.w%3===i%3||ui.only===i)ms+=mark(MK[i],X,y,D.CO[i],3.1)});
-    s+=`<g opacity="${dim?.1:1}"><path d="${p}" fill="none" stroke="${D.CO[i]}" stroke-width="${ui.only===i?3.4:2.2}" stroke-linejoin="round"/>${ms}</g>`});
-  const st=ui.big?1:n>40?4:3;let lm=-1,lx=-1;
-  W.forEach(x=>{if((x.w-1)%st===0)s+=`<text x="${X0(x.w)}" y="${bot+15}" text-anchor="middle">${x.w}</text>`;const m=new Date((x.mon+3)*864e5).getUTCMonth();if(m!==lm){const mx0=X0(x.w)-cw/2,end=mx0>big-34;if(mx0-lx>=27||lx<0){s+=`<text x="${end?big-2:mx0}" y="${bot+32}"${end?' text-anchor="end"':''}>${H(MN[m])}</text>`;lx=mx0}lm=m}});
-  P.macros.forEach(M=>{if(M.peak)s+=`<text x="${X0(M.end)}" y="${bot+50}" text-anchor="end" style="fill:#c62828;font-weight:800">★ ${dt(M.peak.d)}</text>`});
-  const nw=P.find(today()),sel=W[ui.w-1];
-  if(nw)s+=`<path d="M${X0(nw.w)} ${top-6}V${bot}" stroke="#009e60" stroke-width="3" opacity=".75"/>`;
-  if(sel)s+=`<rect x="${l+(ui.w-1)*cw}" y="${top}" width="${cw}" height="${h}" fill="none" stroke="#0d1a2e" stroke-width="2"/>`;
-  s+=W.map(x=>`<rect data-a="wk" data-v="${x.w}" x="${l+(x.w-1)*cw}" y="${top}" width="${cw}" height="${h+20}" fill="transparent"/>`).join('');
-  return `<div class="scroll" id="gs"><svg class="g" width="${big}" height="${bot+58}" role="img" aria-label="${H('Season graph')}">${s}</svg></div>
-  <div class="lg">${NM.map((t,i)=>shown.includes(i)?`<button data-a="only" data-v="${i}" class="${ui.only>=0&&ui.only!==i?'off':''}"><svg width="22" height="14"><path d="M0 7h22" stroke="${D.CO[i]}" stroke-width="2"/>${mark(MK[i],11,7,D.CO[i],4)}</svg>${H(t)}</button>`:`<span class="none">${H(t)}: ${H('none for')} ${D.GR[P.g]}</span>`).join('')}</div>`}
+/* Sprint-style season chart: display only; all quantities come from existing plans. */
+const ssES={'Season graph, full screen':'Gráfico de temporada, pantalla completa','Full screen':'Pantalla completa','Close':'Cerrar','Each line is a percentage of its own highest scheduled week.':'Cada línea es un porcentaje de su propia semana de mayor carga programada.','Tap a week or stage to open the full graph. Tap a line name to isolate it.':'Pulsa una semana o etapa para abrir el gráfico completo. Pulsa el nombre de una línea para aislarla.','Grey bars':'Barras grises','Jump contacts and completed jumps':'Contactos y saltos completos','Counted running (km)':'Carrera contabilizada (km)','Top weeks here':'Semanas máximas aquí','Week':'Semana','of':'de','weeks':'semanas','Open week':'Abrir semana','training':'entrenamiento','All lines':'Todas las líneas','Progress graph, full screen':'Gráfico de progreso, pantalla completa','No scheduled load':'Sin carga programada','Peak':'Pico','Main meet':'Competición principal','Development meet':'Competición de desarrollo','General':'General','Specific':'Específica','Special':'Especial','Pre-competition':'Precompetición','Competition':'Competición','minutes':'minutos','throws':'lanzamientos','contacts':'contactos','approaches':'carreras de aproximación','jumps':'saltos','drills':'ejercicios','This week':'Esta semana'};
+const ssT=s=>S.lang==='es'&&ssES[s]?esc(ssES[s]):H(s);
+const ssColors=()=>uniKind==='multi'?CO:D.CO;
+const ssRow=x=>uniKind==='throws'?x.actual:uniKind==='distance'?x.r.t:x.a;
+const ssBarName=()=>({throws:'All the throws',jumps:'Jump contacts and completed jumps',distance:'All the km',multi:'Counted running (km)'})[uniKind];
+const ssAmount=(i,v)=>{if(uniKind==='multi')return amt(i,v);if(uniKind==='distance')return nf(v,2)+' '+H(D.U[i]);if(uniKind==='throws')return nf(v,2)+' '+(i<5?ssT('throws'):i===5?ssT('contacts'):i===8?'km':'m');return nf(v,2)+' '+ssT(['minutes','contacts','contacts','m','approaches','jumps','km','drills','jumps'][i])};
+const ssTitle=P=>{const a=ui.p==='athletes'&&A[ui.ath]?A[ui.ath]:S.ath&&A[S.ath]?A[S.ath]:null;return (a?esc(a.name)+' · ':'')+D.GR[P.g]+' · '+esc(evName(P))};
+function ssData(P){const rows=P.w.map(x=>NM.map((_,i)=>Math.max(0,Number(ssRow(x)[i])||0))),max=NM.map((_,i)=>Math.max(0,...rows.map(r=>r[i]))),spans=[];
+ P.w.forEach((x,i)=>{const b=spans[spans.length-1];if(b&&b.m===x.m&&b.k===x.st)b.n++;else spans.push({m:x.m,k:x.st,s:i,n:1})});
+ const tops=[];P.macros.forEach(M=>max.forEach((v,i)=>{if(!v)return;let j=-1,q=0;for(let k=M.start-1;k<M.end;k++){if(rows[k]&&rows[k][i]>q){j=k;q=rows[k][i]}}if(j>=0)tops.push({i,j})}));
+ return {P,rows,max,spans,tops,bars:P.w.map(uniMetric),shown:max.flatMap((v,i)=>v>0?[i]:[]),now:(P.find(today())||{w:0}).w-1}}
+function ssSel(D){return Math.max(0,Math.min(D.rows.length-1,(ui.w||D.now+1||1)-1))}
+function ssSvg(D,W,Ht,sel){W=Math.max(290,W);Ht=Math.max(235,Ht);const N=D.rows.length,L=38,R=8,T=60,B=68,ph=Ht-T-B,cw=(W-L-R)/N,X=i=>L+cw*(i+.5),Y=v=>T+ph-v*ph,C=ssColors(),focus=ui.only;
+ let s='<svg class="ss-svg" viewBox="0 0 '+W+' '+Ht+'" width="100%" height="'+Ht+'" role="img" aria-label="'+ssTitle(D.P)+'">';
+ D.P.macros.forEach(M=>{const w=(M.end-M.start+1)*cw;s+='<text class="ss-m" x="'+(L+cw*(M.start-1)+w/2)+'" y="15" text-anchor="middle">'+H('Macro')+' '+(M.m+1)+(w>100?' · '+M.len+' '+H('wks'):'')+'</text>'});
+ D.spans.forEach(x=>{const x0=L+cw*x.s,w=cw*x.n,c=SD[x.k]||'#79889d',nm=ssT(SN[x.k]||'Competition');s+='<rect x="'+x0+'" y="'+T+'" width="'+w+'" height="'+ph+'" fill="'+c+'" fill-opacity=".16"/><g data-ssw="'+x.s+'" class="ss-t"><rect x="'+(x0+.75)+'" y="22" width="'+Math.max(1,w-1.5)+'" height="30" rx="4" fill="'+c+'"/><text x="'+(x0+w/2)+'" y="42" text-anchor="middle" class="ss-b">'+(w>nm.length*6.4+20?nm+' '+x.n:w>13?x.n:'')+'</text></g>'});
+ [0,.5,1].forEach(v=>{s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#1d2433" stroke-opacity=".16"/><text x="'+(L-4)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v*100+(v===1?'%':'')+'</text>'});
+ s+='<rect x="'+(L+cw*sel)+'" y="'+T+'" width="'+cw+'" height="'+ph+'" fill="#fcd116" fill-opacity=".48"/>';if(D.now>=0)s+='<path d="M'+(X(D.now)-5)+' '+(T-1)+'h10l-5 7z" fill="#00a651"/>';
+ if(focus<0||focus===NM.length){const mx=Math.max(...D.bars,.001);D.bars.forEach((v,i)=>{const h=v/mx*ph;s+='<rect x="'+(L+cw*(i+.16))+'" y="'+(T+ph-h)+'" width="'+cw*.68+'" height="'+h+'" fill="#5d6675" fill-opacity="'+(focus===NM.length?.60:.22)+'"/>'})}
+ // Use the Sprint technique: separate coincident lines visually but keep selected line exact.
+ const raw=D.shown.map(i=>D.rows.map(r=>Y(r[i]/D.max[i]))),ys=raw.map(a=>a.slice()),gap=cw>15?3.8:2.6;
+ for(let j=0;j<N;j++){let order=raw.map((a,k)=>({k,y:a[j]})).sort((a,b)=>a.y-b.y||a.k-b.k);for(let k=1;k<order.length;k++)order[k].y=Math.max(order[k].y,order[k-1].y+gap);if(order.length){const shift=Math.max(0,order[order.length-1].y-(T+ph));order.forEach(o=>ys[o.k][j]=Math.max(T-4,o.y-shift))}}
+ D.shown.map((i,k)=>({i,k})).sort((a,b)=>(a.i===focus)-(b.i===focus)).forEach(({i,k})=>{const on=focus===i,points=D.rows.map((_,j)=>[X(j),on?raw[k][j]:ys[k][j]]),pt=points.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' '),lw=cw>16?2.8:2;
+ s+='<g opacity="'+(focus<0||on?1:.12)+'">'+(on?'<polyline fill="none" stroke="#fff" stroke-width="'+(lw+3.5)+'" points="'+pt+'"/>':'')+'<polyline fill="none" stroke="'+C[i]+'" stroke-width="'+(on?lw+1.6:lw)+'" stroke-linejoin="round" stroke-linecap="round" points="'+pt+'"/>';
+ points.forEach(([x,y],j)=>{if(on||j%(cw>22?1:cw>13?2:4)===k%(cw>22?1:cw>13?2:4))s+=mark(MK[i],x,y,C[i],cw>16||on?3.7:2.5)});D.tops.filter(t=>t.i===i).forEach(t=>{const p=points[t.j];s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.8" fill="'+C[i]+'" stroke="#fff" stroke-width="1.6"/>'});s+='</g>'});
+ const step=Math.max(1,Math.ceil(26/cw));let lm=-1,lx=-99;
+ D.P.w.forEach((x,i)=>{if(i%step===0)s+='<text x="'+X(i)+'" y="'+(T+ph+15)+'" text-anchor="middle">'+(S.lang==='es'?'S':'W')+x.w+'</text>';const m=new Date((x.mon+3)*864e5).getUTCMonth();if(m!==lm){const xx=L+cw*i;if(xx-lx>27&&xx<W-22){s+='<text x="'+xx+'" y="'+(T+ph+31)+'">'+H(MN[m])+'</text>';lx=xx}lm=m}
+ const mt=D.P.meets.filter(m=>m.f>=x.mon&&m.f<=x.mon+6);if(mt.length&&!D.P.macros.some(M=>M.end===x.w)){const type=mt.some(m=>m.ty==='Peak')?3:mt.some(m=>m.ty==='Main')?2:1;s+='<text x="'+X(i)+'" y="'+(T+ph+47)+'" text-anchor="middle" style="fill:#7030a0;font-size:14px">'+(['','◆','▲','★'][type])+'<title>'+mt.map(m=>esc(m.nm)).join(' · ')+'</title></text>'}});
+ D.P.macros.forEach(M=>{const x=L+cw*M.end;s+='<line x1="'+x+'" x2="'+x+'" y1="'+T+'" y2="'+(T+ph)+'" stroke="#1d2433" stroke-width="1.6" stroke-dasharray="6 4"/>';if(M.peak)s+='<text class="ss-p" x="'+Math.min(x,W-6)+'" y="'+(T+ph+62)+'" text-anchor="end">★ '+dt(M.peak.d)+'</text>'});
+ for(let i=0;i<N;i++)s+='<rect data-ssw="'+i+'" x="'+(L+cw*i)+'" y="'+T+'" width="'+cw+'" height="'+(ph+B-6)+'" fill="transparent" class="ss-t"/>';return s+'</svg>'}
+function ssStrip(P,now){const d=ssData(P),n=d.rows.length;return '<div class="sst" role="img" aria-label="'+H('Season progress')+'"><div class="sst-b">'+d.spans.map(x=>'<span style="flex:'+x.n+';background:'+SD[x.k]+'"></span>').join('')+'</div>'+P.macros.map(M=>'<i class="sst-p" style="left:'+100*M.end/n+'%" title="'+esc(M.peak?M.peak.nm:T('Natural peak of the plan'))+'">★</i>').join('')+'<i class="sst-n" style="left:'+100*(now+.5)/n+'%"></i></div>'}
+function ssLines(D){const C=ssColors(),b=(i,t,ic)=>'<button type="button" data-ssl="'+i+'" aria-pressed="'+(ui.only===i)+'" class="'+(ui.only>=0&&ui.only!==i?'dim':'')+'">'+ic+t+'</button>';
+ return b(-1,ssT('All lines'),'')+D.shown.map(i=>b(i,H(NM[i]),'<svg width="28" height="14" aria-hidden="true"><line x1="1" x2="27" y1="7" y2="7" stroke="'+C[i]+'" stroke-width="3"/>'+mark(MK[i],14,7,C[i],3.7)+'</svg>')).join('')+b(NM.length,ssT(ssBarName()),'<svg width="16" height="14" aria-hidden="true"><rect x="2" y="1" width="11" height="11" fill="#aab1bd"/></svg>')}
+function ssInfo(D,sel){const P=D.P,x=D.spans.find(b=>sel>=b.s&&sel<b.s+b.n),row=P.w[sel],C=ssColors(),mt=P.meets.filter(m=>m.f>=row.mon&&m.f<=row.mon+6),purposes=['','Build the general base.','Develop event-specific work.','Prepare for competition.','Compete and maintain form.'],top=D.tops.filter(t=>t.j>=x.s&&t.j<x.s+x.n);
+ return '<div class="ss-i uni-stagebox" style="--c:'+SD[x.k]+'"><b class="ss-h">'+ssT(SN[x.k])+'</b><span class="ss-d">'+dt(P.w[x.s].mon)+' – '+dty(P.w[x.s+x.n-1].mon+6)+' · '+x.n+' '+ssT('weeks')+'</span><p>'+H(purposes[x.k])+'</p>'+(top.length?'<p><b>'+ssT('Top weeks here')+':</b> '+top.map(t=>H(NM[t.i])+' ('+ssT('Week')+' '+P.w[t.j].w+')').join(' · ')+'</p>':'')+'</div><div class="ss-w"><b>'+ssT('Week')+' '+row.w+' '+ssT('of')+' '+D.rows.length+(sel===D.now?' · '+ssT('This week'):'')+'</b><span>'+dt(row.mon)+' – '+dty(row.mon+6)+' · '+nf(D.bars[sel],2)+' '+ssT(ssBarName())+'</span><div class="ss-v">'+(D.shown.length?D.shown.map(i=>'<span><i style="background:'+C[i]+'"></i>'+H(NM[i])+'<b>'+ssAmount(i,D.rows[sel][i])+' · '+Math.round(D.rows[sel][i]/D.max[i]*100)+'%</b></span>').join(''):ssT('No scheduled load'))+'</div>'+(mt.length?'<p>'+mt.map(m=>(m.ty==='Peak'?'★ ':m.ty==='Main'?'▲ ':'◆ ')+esc(m.nm)+' · '+dt(m.f)).join('<br>')+'</p>':'')+'<button class="ss-open" data-sso="1">'+ssT('Open week')+' '+row.w+' '+ssT('training')+' ›</button></div>'}
+function graph(P){if(P.dead||!P.w.length)return '';const D=ssData(P),sel=ssSel(D),W=Math.max(290,Math.min(1180,(main.clientWidth||390)-48)),used=[...new Set(D.spans.map(x=>x.k))];
+ return '<section class="ss" id="gcard"><div class="ss-top"><div><b>'+ssTitle(P)+'</b><small>'+H(PER[P.n-1])+' · '+H(D_TYPES(P))+'</small><small>'+dt(P.w[0].mon)+' – '+dty(P.w[P.w.length-1].mon+6)+' · <b>'+P.w.length+' '+ssT('weeks')+'</b></small></div><button type="button" data-ssf="1" aria-label="'+ssT('Full screen')+'">⤢ '+ssT('Full screen')+'</button></div><div class="ss-k">'+used.map(k=>'<span><i style="background:'+SD[k]+'"></i>'+ssT(SN[k])+' <b>'+D.spans.filter(x=>x.k===k).map(x=>x.n).join(' + ')+' '+H('wks')+'</b></span>').join('')+'</div>'+ssSvg(D,W,W>700?430:372,sel)+'<p class="ss-c">'+ssT('Each line is a percentage of its own highest scheduled week.')+' '+ssT('Grey bars')+': '+ssT(ssBarName())+'. ★ '+ssT('Peak')+' · ▲ '+ssT('Main meet')+' · ◆ '+ssT('Development meet')+'. '+ssT('Tap a week or stage to open the full graph. Tap a line name to isolate it.')+'</p>'+ssInfo(D,sel)+'<div class="ss-l">'+ssLines(D)+'</div></section>'}
+function D_TYPES(P){return D.TYPES[P.type]}
+let ssModal=null,ssOldOverflow='',ssFocus=null;
+function ssCurrent(){return ui.p==='athletes'&&A[ui.ath]?planOf(ui.ath):cur()}
+function ssPaint(){if(!ssModal)return;let el=document.getElementById('ssFull');if(!el){el=document.createElement('div');el.id='ssFull';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');document.body.appendChild(el)}
+ const w=innerWidth,h=innerHeight,rot=h>w,LW=rot?h:w,LH=rot?w:h;el.setAttribute('aria-label',ssT(ssModal.kind==='season'?'Season graph, full screen':'Progress graph, full screen'));const D=ssModal.kind==='season'?ssData(ssCurrent()):null;
+ el.innerHTML='<div class="ssf" style="width:'+LW+'px;height:'+LH+'px;'+(rot?'transform:rotate(90deg) translateY(-'+w+'px);transform-origin:0 0':'')+'"><div class="ssf-t"><b>'+(D?ssTitle(D.P)+' · '+ssT('Week')+' '+(ssSel(D)+1)+' / '+D.rows.length:esc(ssModal.a.label))+'</b>'+(D?'<div class="ss-l">'+ssLines(D)+'</div>':'<span class="ssf-note">'+H(ssModal.a.lower?'Lower time is better.':'Higher mark is better.')+'</span>')+'<button type="button" data-ssx="1">✕ '+ssT('Close')+'</button></div>'+(D?ssSvg(D,LW-24,LH-62,ssSel(D)):ssProgressSvg(ssModal.a,LW-24,LH-62))+'</div>'}
+function ssOpen(kind='season',a){if(!ssModal){ssOldOverflow=document.body.style.overflow;ssFocus=document.activeElement;document.body.style.overflow='hidden'}ssModal={kind,a};ssPaint();document.querySelector('#ssFull [data-ssx]')?.focus()}
+function ssClose(){if(!ssModal)return;ssModal=null;document.getElementById('ssFull')?.remove();document.body.style.overflow=ssOldOverflow;if(ssFocus&&ssFocus.isConnected)ssFocus.focus({preventScroll:true});else document.querySelector('#gcard [data-ssf]')?.focus({preventScroll:true})}
+function ssOpenWeek(){ssClose();if(ui.p==='athletes'){const d=$('#uni-week');if(d){ui.open.add('athletes'+ui.ath+':uni-week');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}}else $('#week')?.scrollIntoView({behavior:'smooth',block:'start'})}
+function ssProgressSvg(a,W,Ht){W=Math.max(290,W);Ht=Math.max(160,Ht);const v=a.values,lo=Math.min(...v.map(r=>r.v)),hi=Math.max(...v.map(r=>r.v)),L=64,R=18,T=24,B=40,ph=Ht-T-B,range=hi-lo||1,X=i=>v.length===1?W/2:L+(W-L-R)*i/(v.length-1),Y=r=>lo===hi?T+ph/2:T+ph-(a.lower?hi-r:r-lo)/range*ph,pts=v.map((r,i)=>[X(i),Y(r.v)]);
+ let s='<svg class="ss-svg uni-plot" width="100%" height="'+Ht+'" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="'+esc(a.label)+'">';[0,.5,1].forEach(t=>{let y=T+ph*(1-t),value=a.lower?hi-t*(hi-lo):lo+t*(hi-lo);s+='<path d="M'+L+' '+y+'H'+(W-R)+'" stroke="#1d2433" opacity=".15"/><text x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end">'+esc(a.format(value))+'</text>'});
+ s+='<polyline fill="none" stroke="#397bc9" stroke-width="2.8" points="'+pts.map(p=>p.join(',')).join(' ')+'"/>';const step=Math.max(1,Math.ceil(v.length/Math.max(2,Math.floor((W-L-R)/88))));pts.forEach(([x,y],i)=>{s+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#397bc9"><title>'+esc(v[i].date+' '+a.format(v[i].v))+'</title></circle>';if(i%step===0||i===v.length-1){if(i===v.length-1&&i%step!==0&&i%step<step/2)return;s+='<text x="'+x+'" y="'+(Ht-15)+'" text-anchor="'+(i===0?'start':i===v.length-1?'end':'middle')+'">'+esc(v[i].date)+'</text>'}});return s+'</svg>'}
+function ssProgressOpen(i){const P=ssCurrent(),a=uniMarks(ui.ath,P)[i];if(a&&a.values.length)ssOpen('progress',a)}
+document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;if(q('[data-ssx]')){ssClose();return}if(q('[data-ssf]')){ssOpen();return}if((b=q('[data-ssp]'))){ssProgressOpen(+b.dataset.ssp);return}if(q('[data-sso]')){ssOpenWeek();return}if((b=q('[data-ssl]'))){const i=+b.dataset.ssl;ui.only=ui.only===i?-1:i;if(ui.p==='athletes')ui.open.add('athletes'+ui.ath+':uni-season');render(true);ssPaint();return}if((b=q('[data-ssw]'))){ui.w=+b.dataset.ssw+1;ui.d=-1;if(ui.p==='athletes')ui.open.add('athletes'+ui.ath+':uni-season');render(true);if(ssModal)ssPaint();else ssOpen()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ssModal)ssClose()});addEventListener('resize',()=>{if(ssModal)ssPaint();if(document.getElementById('gcard'))render(true)});
+
 
 /* ---------- pages ---------- */
 const ui={wo:-1,p:'today',w:0,d:-1,only:-1,big:false,open:new Set(),ctab:'before',cday:0,ath:'',lib:'',mf:'',lg:-1};
@@ -181,7 +216,7 @@ plan(){const P=cur(),g=P.g,q=grp(g),a=S.ath&&A[S.ath],t=today();if(!ui.w){const 
   <label class="f">${H('Season starts (a Monday)')}<input id="pStart" type="date" data-c="start" value="${q.start}"></label>
   <button class="btn full" data-a="done">${H('Done. Show me the plan')}</button></div></details>`}</section>
   ${P.bad?`<div class="warn">${H(P.bad==='peaks'?'Pick the peak meets in Set up this plan. Until then you see the natural length.':'Check the peak meets: a macro is shorter than 6 weeks, or the season is longer than 48.')}</div>`:''}
-  ${P.dead?'':`<div class="sheet" id="gcard"><div class="row"><div><h3>${who(P)}</h3><small>${H(PER[P.n-1])} · ${H(D.TYPES[P.type])} · ${P.weeks} ${H('weeks')}</small></div><button class="chip" data-a="big">${H(ui.big?'Fit the screen':'Bigger')}</button></div>${graph(P)}<p><small>${H('Tap a week to see it. Tap a name to see only that line. The marks show the actual top week of each work in each macrocycle. Grey bars = all the km.')}</small></p>${readout(P)}</div>
+  ${P.dead?'':`${graph(P)}
   ${weekBlock(P)}
   <details data-k="board"><summary>${H('The whole macrocycle, week by week')}</summary><div>${board(P)}</div></details>
   <details data-k="tot"><summary>${H('Season totals')}</summary><div>${totals(P,q,!a)}</div></details>`}`},
@@ -377,22 +412,20 @@ function uniWeekBlock(P){uniWeek(P);const x=P.w[ui.w-1];if(!x)return'';const bas
 const weekBlock=uniWeekBlock;
 const uniBasePlan=pages.plan;
 pages.plan=()=>{let html=uniBasePlan(),P=cur();if(P.dead)return html;
- html=html.replace(/(<button class="chip" data-a="big"[^>]*>[^<]*<\/button>)/,'$1'+`<button class="chip" data-a="unifull">${H(ui.uniFull?'Exit full screen':'Full screen')}</button>`);
  const oldBoard=board(P),newBoard=uniBoard(P);
  html=html.replace(oldBoard,newBoard);
  const oldFold=`<details data-k="board"><summary>${H('The whole macrocycle, week by week')}</summary><div>${newBoard}</div></details>`;
  // Move the complete board above the daily plan, not hidden under the week.
  if(html.includes(oldFold)) html=html.replace(oldFold,'');
  else if(html.includes(newBoard))html=html.replace(newBoard,'');
- if(ui.uniFull)html=html.replace('class="sheet" id="gcard"','class="sheet uni-full" id="gcard"');
  const pos=html.indexOf('<div id="week"');
- if(pos>=0)html=html.slice(0,pos)+uniStageBox(P)+`<h2>${H('Macrocycle board')}</h2>`+newBoard+html.slice(pos);
+ if(pos>=0)html=html.slice(0,pos)+`<h2>${H('Macrocycle board')}</h2>`+newBoard+html.slice(pos);
  return html;
 };
 const uniBaseToday=pages.today;
 pages.today=()=>{const P=cur();if(P.dead)return `<h1>${H('Today')}</h1><div class="warn">${H('Check the peak meets on Plan: a macro is too short, or the season is too long.')}</div>${uniBtn('plan','Plan')}`;const t=today(),f=P.find(t),x=f&&P.w[f.w-1],np=nextPeak(P,t),m=P.meets.filter(m=>m.f>=t).sort((a,b)=>a.f-b.f)[0],n=P.weeks;
  const card=m?`<button class="ath uni-nextmeet" data-a="go" data-v="meets"><span><small>${H('Next meet')}</small><b>${esc(m.nm)}</b><small>${dty(m.f)}</small></span><span>›</span></button>`:'';
- const pr=n&&x?`<div class="card"><div class="row"><b>${H('Season progress')}</b><small>${H('Week')} ${f.w} ${H('of')} ${n}</small></div><div class="uni-progress"><i style="width:${100*f.w/n}%"></i>${P.macros.map(M=>`<span style="left:${Math.min(100,Math.max(0,100*M.end/n))}%" title="${esc(M.peak?M.peak.nm:T('Natural peak of the plan'))}">★</span>`).join('')}</div>${uniStageChip(x)}${uniKey(P)}</div>`:'';
+ const pr=n&&x?`<div class="card"><div class="row"><b>${H('Season progress')}</b><small>${H('Week')} ${f.w} ${H('of')} ${n}</small></div>${ssStrip(P,f.w-1)}${uniStageChip(x)}${uniKey(P)}</div>`:'';
  let h=uniBaseToday();if(m&&(!np||m.nm!==np.nm))h=h.replace(`<p><b>${H('Next meet')}:</b> ${esc(m.nm)}, ${dt(m.f)}</p>`,'');
  const heading=`<h2>${H("Today's work")}</h2>`;
  return h.replace(heading,card+pr+`<div class="row uni-tools">${uniBtn('check','Check in')}${uniBtn('week','Week')}</div>`+heading)
@@ -410,9 +443,8 @@ const uniMarks=(id,P)=>{
 };
 function uniProgress(m){
  if(!m.length)return `<p>${H('No results yet.')}</p>`;
- return m.map(a=>{const v=a.values,lo=Math.min(...v.map(r=>r.v)),hi=Math.max(...v.map(r=>r.v)),range=hi-lo||1,
- pts=v.map((r,i)=>[v.length===1?180:16+i*328/(v.length-1),hi===lo?60:104-(a.lower?hi-r.v:r.v-lo)/range*88]);
- return `<div class="card"><b>${esc(a.label)}</b><p class="sm">${H(a.lower?'Lower time is better.':'Higher mark is better.')}</p><svg class="uni-plot" role="img" aria-label="${esc(a.label)}" viewBox="0 0 360 120"><path d="M16 104H344" stroke="currentColor" opacity=".25"/><polyline fill="none" stroke="#397bc9" stroke-width="3" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#397bc9"><title>${esc(v[i].date+' '+a.format(v[i].v))}</title></circle>`).join('')}</svg><div class="row"><small>${esc(v[0].date)} · ${esc(a.format(v[0].v))}</small><small>${esc(v[v.length-1].date)} · ${esc(a.format(v[v.length-1].v))}</small></div><p><b>${H('best')}:</b> ${esc(a.format(a.lower?lo:hi))}</p></div>`
+ return m.map((a,i)=>{const v=a.values,lo=Math.min(...v.map(r=>r.v)),hi=Math.max(...v.map(r=>r.v)),W=Math.max(290,Math.min(1080,(main.clientWidth||390)-56));
+ return `<div class="ss-progress"><div class="ss-top"><div><b>${esc(a.label)}</b><small>${H(a.lower?'Lower time is better.':'Higher mark is better.')}</small></div><button data-ssp="${i}">⤢ ${ssT('Full screen')}</button></div><div data-ssp="${i}">${ssProgressSvg(a,W,180)}</div><p><b>${H('best')}:</b> ${esc(a.format(a.lower?lo:hi))}</p></div>`
  }).join('')
 }
 function uniAth(id){
@@ -429,7 +461,7 @@ function uniAth(id){
  ['week',"This week's training",P.dead?'':weekBlock(P)],
  ['limits','Limits',`<button class="btn g full" data-a="unilimits" data-v="${esc(id)}">${H('Limits')} · ${D.GR[a.g]}</button>`],
  ['edit','Change event / PBs / meets',`<button class="btn full" data-a="athedit">${H('Change')}</button>`+(uniKind==='distance'&&P.g>2?`<button class="btn g full" data-a="apace" data-v="${esc(id)}">${H('The paces of this athlete')}</button>`:'')],
- ['season','Season and peaks',P.dead?'':`<div class="sheet ${ui.uniFull?'uni-full':''}" id="gcard"><div class="row"><button class="chip" data-a="big">${H(ui.big?'Fit the screen':'Bigger')}</button><button class="chip" data-a="unifull">${H(ui.uniFull?'Exit full screen':'Full screen')}</button></div>${graph(P)}${readout(P)}</div>${uniStageBox(P)}${peaks}`],
+ ['season','Season and peaks',P.dead?'':`${graph(P)}${peaks}`],
  ['weeks','All the weeks',P.dead?'':uniBoard(P,false)],
  ['load','Load each week',P.dead?'':totals(P,grp(a.g),false)],
  ['journal','Journal',(a.notes?`<p>${esc(a.notes)}</p>`:'')+(journal||noLog)],
@@ -449,10 +481,10 @@ pages.week=()=>{const P=cur();return `<h1>${H('Week')}</h1><div class="groups">$
 const uniMore=pages.more;
 pages.more=()=>uniMore().replace(`<h1>${H('More')}</h1>`,`<h1>${H('More')}</h1><div class="row uni-tools">${uniBtn('check','Check in')}${uniBtn('week','Week')}${uniBtn('watch','Stopwatch')}${uniBtn('rest','Rest countdown')}</div>`);
 NAV.splice(2,1,['meets','Meets']);ic.meets='<path d="M5 3h14v5c0 5-3 7-7 7S5 13 5 8V3zM5 5H2v3c0 3 2 4 4 4m13-7h3v3c0 3-2 4-4 4M12 15v5m-5 1h10"/>';
-const uniGo=act.go;act.go=e=>{ui.uniFull=false;uniGo(e)};
+const uniGo=act.go;act.go=e=>{ssClose();uniGo(e)};
 act.unijump=e=>{const d=$('#uni-'+e.v);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}};
 act.unilimits=e=>{const a=A[e.v],p=planOf(e.v);go('limits');ui.lg=uniKind==='distance'?p.g:p.ac;render(true)};
-act.unifull=()=>{const el=$('#gcard');if(!el)return;ui.uniFull=!ui.uniFull;render(true)};
+act.unifull=()=>ssOpen();
 const oldWkgo=act.wkgo;act.wkgo=e=>{ui.uniFull=false;if(ui.p==='athletes')ui.open.add('athletes'+ui.ath+':uni-week');oldWkgo(e)};
 const oldToweek=act.toweek;act.toweek=()=>{if(ui.uniFull){ui.uniFull=false;render(true)}if(ui.p==='athletes'){const el=$('#uni-week');if(el)el.open=true}oldToweek()};
 const uniClocks={watch:{elapsed:0,start:0,run:false},rest:{elapsed:0,start:0,run:false,duration:60}};
