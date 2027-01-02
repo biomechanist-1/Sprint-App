@@ -12,14 +12,14 @@ const nf=(v,d=0)=>Number(v||0).toLocaleString('en-US',{minimumFractionDigits:d,m
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 
 /* ---------- storage: this phone first, and the owner's private store when the page has one ---------- */
-const COL=['set','athletes','checks','results','tests'], KEY='bcd_v1';
+const COL=['set','athletes','checks','results','tests'], KEY='bcd_v1', DBN=c=>'d_'+c;
 let S={lang:'en'}, A={}, C={}, R={}, X={}; // set, athletes, checks by day, results, tests
 const box={set:{},athletes:{},checks:{},results:{},tests:{}}; let db=null, wait={};
 const loadLocal=()=>{try{const j=JSON.parse(localStorage.getItem(KEY)||'{}');for(const c of COL)Object.assign(box[c],j[c]||{})}catch(e){}};
 const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(box))}catch(e){}};
 const alive=c=>Object.fromEntries(Object.entries(box[c]).filter(([,v])=>!v.del).map(([k,v])=>[k,v.d]));
 const sync=()=>{S=Object.assign({lang:'en',g:4,ath:'',groups:{},lim:{},tg:{},meets:null},(box.set.main&&box.set.main.d)||{});A=alive('athletes');C=alive('checks');R=alive('results');X=alive('tests');cache={}};
-const push=(c,id)=>{if(!db)return;const k=c+'/'+id;if(wait[k]){wait[k]=2;return}wait[k]=1;
+const push=(c,id)=>{if(!db)return;const k=DBN(c)+'/'+id;if(wait[k]){wait[k]=2;return}wait[k]=1;
   Promise.resolve(db.doc(k).set(JSON.parse(JSON.stringify(box[c][id])))).catch(()=>toast(T('Saved on this phone only. It did not reach your account.'))).then(()=>{const again=wait[k]===2;delete wait[k];if(again)push(c,id)})};
 const put=(c,id,d)=>{box[c][id]={d,t:Date.now()};saveLocal();push(c,id);cache={}};
 const drop=(c,id)=>{box[c][id]={del:1,d:{},t:Date.now()};saveLocal();push(c,id);sync()};
@@ -33,14 +33,15 @@ const TGT=(g,sx)=>(S.tg&&S.tg[g+'-'+sx])||(D.TG[g]||[])[sx]||[0,0,0,0];
 const meetsL=()=>(S.meets||D.MEETS);
 const gi=x=>D.GR.indexOf(x);
 let cache={};
-function planOf(id,g){ // id = athlete or '' for the group g
-  const a=id?A[id]:null; g=a?+a.g:g; const k=(id||'g')+g; if(cache[k])return cache[k];
+const daysOf=(a,q)=>{const ad=a&&(a.wd&&a.wd.length||+a.days),w=ad?(a.wd&&a.wd.length?a.wd:DD[+a.days]):q.wd&&q.wd.length?q.wd:DD[+q.days];return{wd:w,days:w.length,on:Object.assign({},q.on,a&&a.on)}};
+function planOf(id,g,form){ // id = athlete or '' for the group g
+  const a=form||(id?A[id]:null); g=a?+a.g:g; const k=(id||'g')+g; if(!form&&cache[k])return cache[k];
   const q=grp(g),ms=meetsL().map(m=>({f:day(m[0]),t:day(m[1]||m[0]),ty:m[2],nm:m[3],ve:m[4],a:m[5]?gi(m[5]):0,b:m[6]?gi(m[6]):7}));
   const pv=(n,d)=>a&&a[n]!==undefined&&a[n]!==''&&a[n]!==null?a[n]:d;
-  const cfg={g,type:+pv('type',q.type),n:+pv('n',q.n),days:+pv('days',q.days),start:day(q.start),ev:+pv('ev',q.ev)||1,sex:+pv('sex',q.sex),peaks:(a&&a.peaks&&a.peaks.some(x=>x)?a.peaks:q.peaks)||[],meetsIn:q.meetsIn,tot:+pv('tot',q.tot)||0,meets:ms,hol:S.hol||[day('2026-12-21')],lim:S.lim.lim};
+  const cfg={g,type:+pv('type',q.type),n:+pv('n',q.n),days:+pv('days',q.days),start:day(q.start),ev:+pv('ev',q.ev)||1,sex:+pv('sex',q.sex),peaks:(a&&a.peaks&&a.peaks.some(x=>x)?a.peaks:q.peaks)||[],meetsIn:q.meetsIn,tot:+pv('tot',q.tot)||0,meets:ms,...daysOf(a,q),hol:S.hol||[day('2026-12-21')],lim:S.lim.lim};
   const P=make(D,cfg); P.cfg=cfg; P.name=a?a.name:D.GR[g];
-  const own=a?[0,1,2,3].map(i=>{const b=bestT(id,D.RD[i]);return b||sec(a['t'+i])||0}):[0,0,0,0]; P.own=own.some(x=>x>0);
-  P.pc=g<3?null:paces(D,P.own?own:TGT(g,cfg.sex),cfg.ev,g); return cache[k]=P}
+  const own=a?[0,1,2,3].map(i=>{const b=form?0:bestT(id,D.RD[i]);return b||sec(a['t'+i])||0}):[0,0,0,0]; P.own=own.some(x=>x>0);
+  P.pc=g<3?null:paces(D,P.own?own:TGT(g,cfg.sex),cfg.ev,g); return form?P:cache[k]=P}
 const cur=()=>planOf(S.ath&&A[S.ath]?S.ath:'',S.g);
 const evName=P=>P.g<3?T('All the running'):P.g===3?T('Middle distance'):D.EV[P.ev-1]+' m';
 const who=P=>(S.ath&&A[S.ath]?esc(A[S.ath].name)+' · ':'')+`${D.GR[P.g]} · ${esc(evName(P))} · ${H(SX[P.sex])}`;
@@ -65,7 +66,7 @@ function items(P,o){ const x=o.x,L=[],g=P.g,pc=P.pc; if(o.st!==0||!o.train)retur
     if(o.ln)add('li',g===3?'Pace runs':'Long intervals',`${o.ln} x ${o.ll} m${pc?` ${T('in')} ${pk(pc.V*liPct(g,o.ll),o.ll)}`:''} (${nf(o.sum[3],1)} km)${g===3?', '+T('relaxed, all the same time'):''}. ${T('Rest')}: ${T(rest.li(o.ll))}`,D.CO[3]);
     if(o.en)add('se','Speed endurance',`${o.en} x ${o.el} m (${o.sum[5]} m), ${T('about 90-95% of their best')}. ${T('Rest')}: ${T(o.el<=100?'2-3 min':'4-5 min')}`,D.CO[5]);
     if(o.steady)add('st',o.fart?'Fartlek':'Steady run',o.fart?`${nf(o.steady,1)} km: ${T(g<=3?'1 min faster, 2 min easy, again and again':x.step<=3?'2 min faster, 2 min easy, again and again':'1 min faster, 1 min easy, again and again')}`:`${nf(o.steady,1)} km, ${T('strong but under control')}${pc?`, ${rng(P,.8,.87)}`:''}`,D.CO[2]);
-    const jl=D.JU[g<=2?0:g<=5?1:2],md=()=>{if(o.jn)add('jump','Jumps',`${T('3 exercises')}, ${o.jn} ${T('each')}:`,D.CO[7],jl[(o.w+o.str)%2]);if(o.mn)add('mb','Med ball',`${T('5 different throws')}, ${o.mn} ${T('each')}:`,D.CO[8],D.MBT)};
+    const jl=D.JU[g<=2?0:g<=5?1:2],md=()=>{if(o.jn)add('jump','Jumps',`${T('3 exercises')}, ${o.jn} ${T('each')}:`,D.CO[7],jl[(o.w+o.jo)%2]);if(o.mn)add('mb','Med ball',`${T('5 different throws')}, ${o.mn} ${T('each')}:`,D.CO[8],D.MBT)};
     if(!hard)add('warm','Warm-up',`${T('Joint mobility')}. ABC: ${dr.map(T).join(', ')}`,COLR.warm);
     md();
     if(o.gym)add('gym','Gym',`${T('6 exercises')}, ${T(D.gymT[g===5?0:1][x.gy-1])}:`,COLR.gym,D.GYM);
@@ -111,9 +112,24 @@ function graph(P){ const W=P.w,n=W.length,vw=Math.min((main.clientWidth-parseFlo
   <div class="lg">${NM.map((t,i)=>shown.includes(i)?`<button data-a="only" data-v="${i}" class="${ui.only>=0&&ui.only!==i?'off':''}"><svg width="22" height="14"><path d="M0 7h22" stroke="${D.CO[i]}" stroke-width="2"/>${mark(MK[i],11,7,D.CO[i],4)}</svg>${H(t)}</button>`:`<span class="none">${H(t)}: ${H('none for')} ${D.GR[P.g]}</span>`).join('')}</div>`}
 
 /* ---------- pages ---------- */
-const ui={p:'today',w:0,d:-1,only:-1,big:false,open:new Set(),ctab:'before',cday:0,ath:'',lib:'',mf:'',lg:-1};
+const ui={wo:-1,p:'today',w:0,d:-1,only:-1,big:false,open:new Set(),ctab:'before',cday:0,ath:'',lib:'',mf:'',lg:-1};
 const ic={today:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2v5M16 2v5"/>',check:'<path d="M4 12l5 5L20 6"/>',athletes:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-5 3-7 7-7s7 2 7 7M16 4a4 4 0 010 8M18 14c3 1 4 3 4 7"/>',more:'<path d="M4 6h16M4 12h16M4 18h16"/>'};
 const NAV=[['today','Today'],['plan','Plan'],['check','Check in'],['athletes','Athletes'],['more','More']];
+// ---- your week: which days, and the work of each day. Simple: tap a day, switch its work on or off.
+const DD={3:[0,2,4],4:[0,1,2,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]},EVK=-1;
+const WK=[6,4,3,5,2,1,0,9,7,8].map(i=>[i,i===0?'Long easy run':i===9?'Strength':NM[i],i===9?COLR.gym:D.CO[i]]);
+const workN=(P,k,l)=>k===3&&P.g===3?'Pace runs':l;
+const dayPick=(P,own)=>{if(P.dead)return'';const mv=WK.some(([k])=>P.mine(k))||Object.values(P.cfg.evd||{}).some(l=>l.length),many=false,K=WK.filter(([k])=>k===9||P.lim[k]>0);
+  const evt=d=>many&&((P.cfg.evd||{})[d]||[]).length?': '+P.cfg.evd[d].map(e=>T(D.EV[e-1])).join(' + '):'';
+  return `<p><b>1. ${H('How many days a week?')}</b></p><div class="chips three">${[3,4,5,6].map(x=>`<button class="chip ${own!==false&&P.days===x?'on':''}" data-a="wdn" data-v="${x}">${x}</button>`).join('')}${own===null?'':`<button class="chip ${own?'':'on'}" data-a="wdn" data-v="0">${H('As the group')}</button>`}</div>
+  <p><b>2. ${H('Which days?')}</b></p><div class="chips wd">${MON.map((x,d)=>`<button class="chip ${P.wd.includes(d)?'on':''}" data-a="wd" data-v="${d}" aria-pressed="${P.wd.includes(d)}" aria-label="${H(LD[d])}">${H(x)}</button>`).join('')}</div>
+  <p><b>3. ${H('What work on each day?')}</b> <span class="sm">${H('Tap a day to change it.')}</span></p><div class="wkc">${P.wd.map(d=>{const on=K.filter(([k])=>P.week[k].includes(d)),op=ui.wo===d;
+    return `<div class="wkr ${op?'op':''}"><button class="wkh" data-a="wo" data-v="${d}" aria-expanded="${op}"><b>${H(LD[d])}</b><span>${on.length?on.map(([k,l,c])=>`<i style="--c:${c}">${H(workN(P,k,l))}${k===EVK?esc(evt(d)):''}</i>`).join(''):`<em>${H('No work on this day. Tap to add some.')}</em>`}</span></button>${op?`<div class="wke">${K.map(([k,l,c])=>{const y=P.week[k].includes(d);return `<button class="sw ${y?'on':''}" style="--c:${c}" data-a="onw" data-k="${k}" data-v="${d}" role="switch" aria-checked="${y}"><span>${H(workN(P,k,l))}</span><i></i></button>`}).join('')}
+      ${many&&P.week[EVK].includes(d)?`<p><b>${H('Which event on this day?')}</b></p><div class="chips">${[].sort().map(x=>{const m=((P.cfg.evd||{})[d]||[]).includes(x);return `<button class="chip ${m?'on':''}" data-a="evd" data-k="${d}" data-v="${x}" aria-pressed="${m}">${H(D.EV[x-1])}</button>`}).join('')}<button class="chip ${((P.cfg.evd||{})[d]||[]).length?'':'on'}" data-a="evd" data-k="${d}" data-v="0">${H('The plan picks')}</button></div>`:''}</div>`:''}</div>`}).join('')}</div>
+  ${hard(P)}<p class="sm">${H('The days share the work of the week. No session goes over the limit of the age.')} ${H('Every training day also has easy running.')}</p>${mv?`<button class="btn g full" data-a="onreset">${H('Back to the days of the plan')}</button>`:''}`};
+// the heavy days should not stand side by side: a word, never a lock
+const hard=P=>{const h=P.wd.filter(d=>[3,4,5].some(k=>P.lim[k]>0&&P.week[k].includes(d))),b=h.filter(d=>h.includes(d+1)).map(d=>`${T(LD[d])} ${T('and')} ${T(LD[d+1])}`);return b.length?`<div class="warn">${H('Two hard days together')}: ${esc(b.join(', '))}. ${H('An easier day between them is better. You decide.')}</div>`:''};
+const dayFold=(P,own)=>`<details data-k="days"><summary><span>${H('Choose the days and the work')}<small>${P.wd?P.wd.map(d=>H(MON[d])).join(' · '):''}</small></span></summary><div>${dayPick(P,own)}</div></details>`;
 const wkKv=P=>{const x=P.w[ui.w-1],q=x.r.t[3]+x.r.t[4]+(x.r.t[5]+x.r.t[6]+x.r.t[1])/1000;return [[nf(x.r.km,1),'km of running'],[nf(x.r.t[0],1),'easy km'],[nf(x.r.t[2],1),'steady km'],[nf(q,1),'fast km']]};
 const weekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0||ui.d>6)ui.d=x.mon<=t&&t<x.mon+7?t-x.mon:0;
   const tags=[x.left?'come-down':'',x.big?'meet week':'',x.hol?'holiday: easy week':'',!x.left&&x.pos===x.cl&&x.cl>1?'easy week':'',x.top.some(Boolean)?'top week':''].filter(Boolean);
@@ -151,7 +167,7 @@ plan(){const P=cur(),g=P.g,q=grp(g),a=S.ath&&A[S.ath],t=today();if(!ui.w){const 
   <h3>${H('Boys or girls')}</h3><div class="chips">${SX.map((x,i)=>ch('sex',i,x,'',q.sex===i)).join('')}</div>
   <h3>${H('How many peaks?')}</h3><div class="chips">${PER.map((x,i)=>ch('n',i+1,x,['1 peak','2 peaks','3 peaks'][i],P.n===i+1)).join('')}</div><p class="sm">${H('Good fit for')} ${D.GR[g]}: ${H(fit)}. ${P.type===0?H("Kids' Athletics is always Single."):''}</p>
   <h3>${H('Plan type')}</h3><div class="chips">${D.TYPES.map((x,i)=>ch('type',i,x,'',P.type===i)).join('')}</div>
-  <h3>${H('Training days a week')}</h3><div class="chips">${[3,4,5,6].map(x=>ch('days',x,String(x),'',P.days===x)).join('')}</div>
+  ${dayFold(P,null)}
   <h3>${H('Put the meets in?')}</h3><div class="chips">${ch('meetsIn',1,'Yes','',q.meetsIn)}${ch('meetsIn',0,'No, the natural plan','',!q.meetsIn)}</div>
   ${q.meetsIn?[0,1,2].slice(0,P.n).map(i=>`<label class="f">${H('Peak meet')} ${i+1}<select id="pk${i}" data-c="peak" data-i="${i}">${opt('',T('Pick a meet'),q.peaks[i]||'')}${ms.map(m=>opt(m[3],dt(day(m[0]))+' · '+m[3],q.peaks[i]||'')).join('')}</select></label>`).join(''):''}
   <label class="f">${H('Season starts (a Monday)')}<input id="pStart" type="date" data-c="start" value="${q.start}"></label>
@@ -245,11 +261,12 @@ function athPage(id){const a=A[id],P=planOf(id),t=today(),b=best(id,P),f=P.find(
   <h2>${H('Results')}</h2><details data-k="nr"><summary>+ ${H('New result')}</summary><div>${resForm(id)}</div></details>${rs.map(([i,r])=>resRow(i,r)).join('')||`<p>${H('No results yet.')}</p>`}
   <h2>${H('Last days')}</h2>${cs.length?`<table>${cs.map(([k,c])=>{const q=c[id],v=advOf(q);return `<tr><td>${dt(day(k.slice(1)))}</td><td>${v?`<span class="adv ${v}">${H(AV[v])}</span>`:''}</td><td>${H(q.tr||'')}${q.seen?'<br><small>'+H(q.seen)+'</small>':''}${q.where?'<br><small>'+H(q.where)+' '+esc(q.p10||'')+'</small>':''}</td></tr>`}).join('')}</table>`:`<p>${H('Nothing logged yet.')}</p>`}${a.notes?`<h2>${H('Notes')}</h2><p>${esc(a.notes)}</p>`:''}`}
 function athForm(id){const f=ui.af=ui.af||Object.assign({name:'',sex:0,age:'',g:S.g,ev:1,t0:'',t1:'',t2:'',t3:'',t4:'',n:'',type:'',days:'',peaks:['','',''],tot:'',goal:'',notes:''},id!=='new'?JSON.parse(JSON.stringify(A[id])):{});
-  const ch=(k,v,l)=>`<button class="chip ${String(f[k])===String(v)?'on':''}" data-a="af" data-k="${k}" data-v="${v}">${H(l)}</button>`,inp=(k,l,x='')=>`<label class="f">${H(l)}<input id="a_${k}" data-c="af" data-k="${k}" value="${esc(f[k])}" ${x}></label>`,ms=meetsL().filter(m=>m[3]);
+  const ch=(k,v,l)=>`<button class="chip ${String(f[k])===String(v)?'on':''}" data-a="af" data-k="${k}" data-v="${v}">${H(l)}</button>`,inp=(k,l,x='')=>`<label class="f">${H(l)}<input id="a_${k}" data-c="af" data-k="${k}" value="${esc(f[k])}" ${x}></label>`,ms=meetsL().filter(m=>m[3]);ui.fp=planOf('',+f.g,Object.assign({},f));
   return `<button class="back" data-a="athclose">‹ ${H('Athletes')}</button><h1>${id==='new'?H('New athlete'):esc(f.name)}</h1>${inp('name','Name','autocomplete="off"')}<div class="two">${inp('age','Age','inputmode="numeric"')}</div><p><b>${H('Boy or girl')}</b></p><div class="chips">${SX.map((x,i)=>ch('sex',i,x)).join('')}</div><p><b>${H('Age group')}</b></p><div class="groups">${D.GR.map((x,i)=>ch('g',i,x)).join('')}</div>${+f.g>=4?`<p><b>${H('Races')}</b></p><div class="chips">${D.EV.map((x,i)=>ch('ev',i+1,x+' m')).join('')}</div>`:''}
   <h3>${H('Best times, like 2:05.50')}</h3><p class="sm">${H('One is enough. The paces come from here, and from the results you add later.')}</p><div class="two">${inp('t4','400 m')}${inp('t0','800 m')}${inp('t1','1500 m')}${inp('t2','3000 m')}${inp('t3','5000 m')}</div>
+  ${dayFold(ui.fp,!!(f.wd&&f.wd.length||+f.days))}
   <button class="btn full" data-a="athsave">${H('Save. Build the season')}</button>
-  <details data-k="amore"><summary>${H('More, only if you need it')}</summary><div><p>${H('What you leave alone follows the group.')}</p><p><b>${H('How many peaks?')}</b></p><div class="chips">${PER.map((x,i)=>ch('n',i+1,x)).join('')}${ch('n','','As the group')}</div><p><b>${H('Plan type')}</b></p><div class="chips">${D.TYPES.map((x,i)=>ch('type',i,x)).join('')}${ch('type','','As the group')}</div><p><b>${H('Training days a week')}</b></p><div class="chips">${[3,4,5,6].map(x=>ch('days',x,String(x))).join('')}${ch('days','','As the group')}</div>${[0,1,2].map(i=>`<label class="f">${H('Peak meet')} ${i+1}<select id="a_p${i}" data-c="apk" data-i="${i}"><option value="">${H('As the group')}</option>${ms.map(m=>`<option value="${esc(m[3])}"${f.peaks[i]===m[3]?' selected':''}>${dt(day(m[0]))} · ${esc(m[3])}</option>`).join('')}</select></label>`).join('')}${inp('goal','Goal time')}${inp('tot','Your own total of easy km for the season','inputmode="decimal"')}${inp('notes','Notes')}<button class="btn full" data-a="athsave">${H('Save. Build the season')}</button></div></details>${id!=='new'?(ui.sure?`<div class="warn">${H('Remove this athlete? The results and the check-ins go with the name.')}</div><div class="row"><button class="btn r" data-a="athdel">${H('Yes, remove')}</button><button class="btn g" data-a="nosure">${H('No')}</button></div>`:`<button class="btn r full" data-a="sure">${H('Remove this athlete')}</button>`):''}`}
+  <details data-k="amore"><summary>${H('More, only if you need it')}</summary><div><p>${H('What you leave alone follows the group.')}</p><p><b>${H('How many peaks?')}</b></p><div class="chips">${PER.map((x,i)=>ch('n',i+1,x)).join('')}${ch('n','','As the group')}</div><p><b>${H('Plan type')}</b></p><div class="chips">${D.TYPES.map((x,i)=>ch('type',i,x)).join('')}${ch('type','','As the group')}</div>${[0,1,2].map(i=>`<label class="f">${H('Peak meet')} ${i+1}<select id="a_p${i}" data-c="apk" data-i="${i}"><option value="">${H('As the group')}</option>${ms.map(m=>`<option value="${esc(m[3])}"${f.peaks[i]===m[3]?' selected':''}>${dt(day(m[0]))} · ${esc(m[3])}</option>`).join('')}</select></label>`).join('')}${inp('goal','Goal time')}${inp('tot','Your own total of easy km for the season','inputmode="decimal"')}${inp('notes','Notes')}<button class="btn full" data-a="athsave">${H('Save. Build the season')}</button></div></details>${id!=='new'?(ui.sure?`<div class="warn">${H('Remove this athlete? The results and the check-ins go with the name.')}</div><div class="row"><button class="btn r" data-a="athdel">${H('Yes, remove')}</button><button class="btn g" data-a="nosure">${H('No')}</button></div>`:`<button class="btn r full" data-a="sure">${H('Remove this athlete')}</button>`):''}`}
 
 /* ---------- draw and act ---------- */
 let tt;const toast=s=>{const e=$('#toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1900)};
@@ -268,6 +285,12 @@ const act={
  go:e=>go(e.v),lang(){S.lang=S.lang==='es'?'en':'es';saveS();render(true)},
  grp(e){S.g=+e.v;S.ath='';ui.w=0;ui.d=-1;ui.only=-1;saveS();render(true)},
  gset(e){const v=e.k==='meetsIn'?e.v==='1':+e.v;gset(e.k,v);render(true)},
+ wo(e){ui.wo=ui.wo===+e.v?-1:+e.v;render(true)},
+ ...(()=>{const P=()=>ui.p==='athletes'?ui.fp:cur(),set=o=>{if(ui.p==='athletes')Object.assign(ui.af,o);else for(const k in o)gset(k,o[k]);render(true)};return{
+  wdn(e){const v=+e.v;ui.wo=-1;set(v?{days:v,wd:DD[v]}:{days:'',wd:[]})},
+  wd(e){const l=P().wd,v=+e.v,n=(l.includes(v)?l.filter(x=>x!==v):[...l,v]).sort((a,b)=>a-b);if(n.length<3){toast(T('Three days is the least. Put the new day on first.'));return}if(n.length>6){toast(T('Six days is the most. Take one off first.'));return}set({wd:n,days:n.length})},
+  onw(e){const p=P(),k=e.k,v=+e.v,l=p.week[k],n=(l.includes(v)?l.filter(x=>x!==v):[...l,v]).sort((a,b)=>a-b);if(!n.length){toast(T('Keep at least one day. Put the new day on first.'));return}set({on:Object.assign({},p.cfg.on,{[k]:n})})},
+  onreset(){ui.wo=-1;set({on:ui.p==='athletes'?Object.fromEntries(Object.keys(grp(+ui.af.g).on||{}).map(k=>[k,[]])):{}})}}})(),
  done(){ui.open.delete('plan:setup');render(true);const c=$('#gcard');if(c)c.scrollIntoView()},
  big(){ui.big=!ui.big;render(true);if(ui.big&&$('#gs')){const s=$('#gs');s.scrollLeft=Math.max(0,(ui.w-4)*30)}},
  only(e){ui.only=ui.only===+e.v?-1:+e.v;render(true)},wk(e){ui.w=+e.v;ui.d=-1;render(true)},wkgo(e){ui.w=+e.v;ui.d=-1;render(true);$('#week').scrollIntoView()},

@@ -1,5 +1,9 @@
 // Spanish words. English text on the left, Spanish on the right.
 const ES={
+"U13 shot and discus: Cuba 2013, table 20. U11, and the U13 javelin and hammer, are an estimate: check the weight your meet uses.":"Bala y disco U13: Cuba 2013, tabla 20. U11, y la jabalina y el martillo U13, son una estimación: revisa el peso que usa tu competencia.",
+"Light and heavy are weights you can find in shops, chosen inside the 30% rule. If you have others close to them, use those.":"Ligero y pesado son pesos que se encuentran en tiendas, escogidos dentro de la regla del 30%. Si tienes otros parecidos, úsalos.",
+"The most in one session sets the top week. Change a number and the whole plan changes. Purple = an estimate, because the book has no number.":"El máximo de una sesión decide la semana tope. Cambia un número y cambia todo el plan. Morado = una estimación, porque el libro no trae el número.",
+"ESTIMATES  -  check these with your own eye":"ESTIMACIONES  -  revísalo con tu propio ojo",
 "and the other three":"y los otros tres",
 "Events":"Eventos",
 "Kids' Athletics always plays all four throws.":"Atletismo infantil siempre juega los cuatro lanzamientos.",
@@ -454,8 +458,6 @@ const ES={
 "a 1 kg ball":"una pelota de 1 kg",
 "a 2 kg ball":"una pelota de 2 kg",
 "U15 normal weights: Cuba 2013, table 6. U17 and U20: the weights thrown at CARIFTA. Senior: World Athletics.":"Pesos normales U15: Cuba 2013, tabla 6. U17 y U20: los pesos de CARIFTA. Adultos: World Athletics.",
-"U13 shot and discus: Cuba 2013, table 20. U11, and the U13 javelin and hammer, are an estimate: check the weight your meet uses.":"Bala y disco U13: Cuba 2013, tabla 20. U11, y la jabalina y el martillo U13, son una estimación: revisa el peso que usa tu competencia.",
-"Light and heavy are weights you can find in shops, chosen inside the 30% rule. If you have others close to them, use those.":"Ligero y pesado son pesos que se encuentran en tiendas, escogidos dentro de la regla del 30%. Si tienes otros parecidos, úsalos.",
 "A 0.9 kg disc is not common: a 1 kg disc for a 0.75 kg thrower is a little over 30%, so count it as a special throw.":"El disco de 0.9 kg no es común: uno de 1 kg para quien lanza 0.75 kg pasa un poco del 30%, cuéntalo como lanzamiento especial.",
 "Drills of each event":"Ejercicios técnicos de cada evento",
 "First weeks":"Primeras semanas",
@@ -711,7 +713,6 @@ const ES={
 "Easy walk or jog 5 minutes, opposite twists, stretch, eat and drink within the hour.":"Camina o trota suave 5 minutos, giros contrarios, estira, come y bebe antes de una hora.",
 "Next day":"Al otro día",
 "Write the distances in Results. Raced or threw the whole weekend: Monday is free or very easy. Only Saturday: train normally on Monday.":"Anota las distancias en Resultados. Si compitió todo el fin de semana: lunes libre o muy suave. Solo el sábado: lunes normal.",
-"The most in one session sets the top week. Change a number and the whole plan changes. Purple = an estimate, because the book has no number.":"El máximo de una sesión decide la semana tope. Cambia un número y cambia todo el plan. Morado = una estimación, porque el libro no trae el número.",
 "Most in one session":"Máximo en una sesión",
 "Times a week in the top week":"Veces por semana en la semana tope",
 "How much of the limit the top week uses (%)":"Cuánto del límite usa la semana tope (%)",
@@ -725,7 +726,6 @@ const ES={
 "The first numbers are back.":"Volvieron los números iniciales.",
 "Saved. The plan changed.":"Guardado. El plan cambió.",
 "Saved on this phone.":"Guardado en este teléfono.",
-"Saved on this phone and in your account.":"Guardado en este teléfono y en tu cuenta.",
 "Saved on this phone only. It did not reach your account.":"Guardado solo en este teléfono. No llegó a tu cuenta.",
 "Copy all my data":"Copiar todos mis datos",
 "Paste it in a note or a message to yourself. To bring it back, paste it here.":"Pégalo en una nota o en un mensaje para ti. Para recuperarlo, pégalo aquí.",
@@ -753,7 +753,6 @@ const ES={
 "Single, double, triple, plan types":"Simple, doble, triple y tipos de plan",
 "The Biomechanics sprint program and the IAAF Level III slides.":"El programa de velocidad Biomechanics y las láminas IAAF Nivel III.",
 "Cuba 2013, tables 18, 19, 28, 29, 30, 39 and 40.":"Cuba 2013, tablas 18, 19, 28, 29, 30, 39 y 40.",
-"ESTIMATES  -  check these with your own eye":"ESTIMACIONES  -  revísalo con tu propio ojo",
 "U7 to U11, 18-19 and Senior limits":"Límites U7 a U11, 18-19 y adultos",
 "The throws program stops at 17. U9 and U11 use Cuban Atletismo I where it has a number. 18-19 follows the yearly table. Senior starts from the Cuban class notes, 40-60 technical throws a session.":"El programa de lanzamientos llega hasta 17. U9 y U11 usan Atletismo I de Cuba donde hay número. 18-19 sigue la tabla anual. Adultos parte de las clases cubanas, 40-60 lanzamientos técnicos por sesión.",
 "Times a week and % of the limit":"Veces por semana y % del límite",
@@ -967,7 +966,6 @@ const ES={
 "U7 to U11, Senior, hills, race pace and the med ball. The books give week totals or no number.": "U7 a U11, adultos, cuestas, ritmo de competencia y balón medicinal. Los libros dan totales por semana o ningún número.",
 "Up to U11 there are no paces. They run and play.": "Hasta U11 no hay ritmos. Corren y juegan.",
 "Up to U13 everybody does the same running. The group is chosen from U15.": "Hasta U13 todos hacen la misma carrera. El grupo se elige desde U15.",
-"ESTIMATES: check these with your own eye": "ESTIMACIONES: revísalo con tus propios ojos",
 "Walk back": "Volver caminando",
 "Walk down": "Bajar caminando",
 "Where": "Dónde",
@@ -1051,5 +1049,5 @@ const ES={
 "Name, age, boy or girl, and one race time. That is enough: the season and the paces build themselves.": "Nombre, edad, niño o niña, y un tiempo de carrera. Basta con eso: la temporada y los ritmos se hacen solos.",
 "Type at least one time.": "Escribe al menos un tiempo.",
 "A session is over its limit. Look at your own season total.": "Una sesión pasa su límite. Revisa tu propio total.",
-"a km": "por km","How fast the km rise": "Cómo suben los km", "Cuban book: 5 to 25% from week to week. The km of a week never go more than 25% over the biggest of the last 6 weeks.": "Libro cubano: 5 a 25% de semana a semana. Los km de una semana nunca pasan más de 25% de la mayor de las últimas 6 semanas."
+"a km": "por km","How fast the km rise": "Cómo suben los km", "Cuban book: 5 to 25% from week to week. The km of a week never go more than 25% over the biggest of the last 6 weeks.": "Libro cubano: 5 a 25% de semana a semana. Los km de una semana nunca pasan más de 25% de la mayor de las últimas 6 semanas.","How many days a week?": "¿Cuántos días a la semana?", "Which days?": "¿Qué días?", "What work on each day?": "¿Qué trabajo cada día?", "Tap a day to change it.": "Toca un día para cambiarlo.", "No work on this day. Tap to add some.": "Sin trabajo este día. Toca para poner.", "The days share the work of the week. No session goes over the limit of the age.": "Los días se reparten el trabajo de la semana. Ninguna sesión pasa el límite de la edad.", "Back to the days of the plan": "Volver a los días del plan", "Two hard days together": "Dos días fuertes seguidos", "An easier day between them is better. You decide.": "Es mejor un día más suave entre ellos. Tú decides.", "and": "y", "Choose the days and the work": "Escoge los días y el trabajo", "Three days is the least. Put the new day on first.": "Tres días es lo mínimo. Pon primero el día nuevo.", "Keep at least one day. Put the new day on first.": "Deja al menos un día. Pon primero el día nuevo.", "Six days is the most. Take one off first.": "Seis días es lo máximo. Quita uno primero.", "Every training day also has easy running.": "Cada día de entrenamiento lleva también carrera suave.", "Strength": "Fuerza", "The most in one session sets the top week. Change a number and the whole plan changes. Purple = an estimate, the books have no number.": "Lo máximo en una sesión fija la semana tope. Cambia un número y cambia todo el plan. Morado = una estimación, los libros no dan número.", "Saved on this phone and in your account.": "Guardado en este teléfono y en tu cuenta.", "ESTIMATES: check these with your own eye": "ESTIMACIONES: revísalas con tus propios ojos", "Cuban lectures on middle and long distance: rests, interval sizes, race shares.": "Conferencias cubanas de medio fondo y fondo: descansos, tramos, porcentajes por carrera.", "General, strength, speed, special, competition: same book. The handover from work to work: the Biomechanics macrocycle.": "General, fuerza, velocidad, especial, competencia: mismo libro. El relevo de un trabajo a otro: el macrociclo Biomechanics.", "Pace runs": "Carreras de ritmo"
 };
