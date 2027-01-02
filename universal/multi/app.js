@@ -33,7 +33,7 @@ const setsOf=(g,sex)=>D.SETS.filter(s=>g>=s[1]&&g<=s[2]&&(s[3]===2||s[3]===sex))
 const gi=x=>D.GR.indexOf(x),meetsL=()=>(S.meets||D.MEETS),tap=(l,v)=>l.includes(v)?l.filter(x=>x!==v):[...l,v];
 let cache={};
 const settings=()=>{const o={};for(const k of ['lim','use'])if(S.lim[k])o[k]=S.lim[k];return o};
-function planOf(id,g){const a=id?A[id]:null;g=a?a.g:g;const k=(id||'g')+g;return cache[k]||(cache[k]=planFrom(a,g))}
+function planOf(id,g){const a=id?A[id]:null;g=a?a.g:g;const k=(id||'g')+g;if(cache[k])return cache[k];const P=planFrom(a,g);P.athId=id||'';return cache[k]=P}
 function planFrom(a,g){ // a = an athlete, or null for the whole group
   const q=grp(g),has=(n)=>a&&a[n]!==undefined&&a[n]!==''&&a[n]!==null,pv=(n,d)=>has(n)?a[n]:d;
   const ac=a&&a.age>=12&&a.age<=19?a.age-9:D.agOf[g],sex=+pv('sex',q.sex),type=+pv('type',q.type),mine=a&&a.evs&&a.evs.length,ge=q.evs&&q.evs[sex],evs=mine?a.evs:ge&&ge.length?ge:setsOf(g,sex)[0][4];
@@ -65,18 +65,26 @@ function hurText(P,o){const h=H1(P),r=`${o.hr} x ${o.hh} ${T('hurdles')}`;
   if(P.kid)return `${r}, ${T('mini ones, one foot in every gap, fast feet')}`;if(P.ac<=2)return `${r}, ${T('mini or 30 cm ones, 3 steps in between, both legs leading')}`;
   if(!P.have.hur)return `${r}, ${T('mini ones or a low soft bar, about')} ${h[1]} ${T('apart, 3 steps. Start')} ${h[0]} ${T('before the first. Real hurdles as soon as you get them')}`;
   return `${r}: ${T('start to the first')} ${h[0]}, ${h[1]} ${T('apart, 3 steps')}, ${o.x.st===1?T('low, about 50 to 76 cm'):h[2]}. ${o.x.st===1?T('Bring them closer so the rhythm is easy'):T('Check the height and spacing of your meet')}`}
-function spdText(P,o){const s=o.x;if(P.ac<=2)return `${o.spd} x ${o.vl} m: ${T(['races from funny starts','chase the partner','relay, team against team'][o.w%3])}`;
-  if(o.spdA)return `${o.spd} x ${o.vl} m, ${T(s.st===1?'standing or 3-point start, smooth and strong':'from the crouch start, full speed')}`;const f=o.vl===50?25:20;return `${o.spd} x ${o.vl} m: ${f===25?25:20} m ${T('to build up')}, ${f} m ${T('flat out, tall and relaxed')}`}
-const brk=(P,l)=>{const s=P.have.space;if(s>=l||s===400)return'';const u=s===75?Math.min(75,l/2):s===100&&l>100?l/2:50,k=Math.round(l/u);return k>1?` (${k} x ${u} m, ${T('10 s between the parts')})`:''};
+const groupSets=sets=>{const a=[];for(const q of sets){const t=q.n+' × '+q.d+' m',last=a[a.length-1];if(last&&last.t===t)last.n++;else a.push({t,n:1})}return a.map(({t,n})=>n>1?n+' × ('+t+')':'('+t+')').join(' + ')};
+function spdText(P,o){
+ const text=groupSets(o.speedSets)+' = '+o.speedM+' m '+T('counted speed');
+ const rest=[...new Set(o.speedSets.map(q=>q.d+q.build))].sort((a,b)=>a-b).map(m=>m+' m: '+(m/10)+' '+T('min')).join(' · ');
+ const kind=P.ac<=2?T(['races from funny starts','chase the partner','relay, team against team'][o.w%3]):o.spdA?T(o.x.st===1?'standing or 3-point start, smooth and strong':'from the crouch start, full speed'):o.speedSets[0].build+' m '+T('to build up')+', '+o.speedSets[0].d+' m '+T('flat out, tall and relaxed')+'. '+T('Run-ins not counted')+'; '+o.speedPhysical+' m '+T('actual distance');
+ return text+'. '+kind+'. '+T('Rest')+': '+rest+'; '+T('6-8 min between sets. Stop if speed or technique drops.')
+}
+const pieceText=a=>{const b=[];for(const v of a){const last=b[b.length-1];if(last&&last.v===v)last.n++;else b.push({v,n:1})}return b.map(q=>(q.n>1?q.n+' × ':'')+q.v+' m').join(' + ')};
+const brk=a=>a.length>1?' ('+pieceText(a)+'; '+T('10 s between the parts')+')':'';
+const paceRef=(P,e,rep,pct)=>{if(!P.athId||!e||!window.BioPace)return '';const b=bests(P.athId)[e],dist=+e.slice(1),v=BioPace.seconds(dist,b,rep,pct);return v===null?'':T('Target moving time')+': '+fm(e,v)+' ('+T('from recorded best')+')'};
+const paceNote=(P,e,r,pct)=>{const p=paceRef(P,e,r,pct);return p?' · '+p:' · '+T('No matching result; use controlled effort.')};
 function items(P,o){const x=o.x,L=[],ac=P.ac;if(o.st!==0||!o.train)return L;const add=(k,n,t,c,l,d)=>L.push({k,n,t,c,l,d});
   const cap={lj:P.have.pit?6:4,hj:P.have.mat?6:2,pv:P.have.vault?6:2},dr=e=>WTI[e]!==undefined?D.DRT[WTI[e]][x.step-1]:D.DR[e][Math.min(x.step,cap[e]||6)-1];
   add('warm','Warm-up',ac<=2?T('Chasing game, joint mobility, 2 x 20 m skips'):`${T('800 m easy jog, joint mobility, running drills')}, ${T(o.d%2?'drill set 2':'drill set 1')}`,COLR.warm);
   if(o.spd)add('spd',ac<=2?'Races':o.spdA?'Starts and acceleration':'Top speed',spdText(P,o),CO[9]);
-  if(o.hr)add('hur','Hurdles',hurText(P,o),CO[6],null,P.kid?'':D.DR.h[x.step-1]);
-  o.tj.forEach(([e,n])=>add(e,EN(e),jumpText(P,o,e,n),CO[4],null,P.kid?'':dr(e)));
+  if(o.hr)add('hur',o.hurEvent?EN(o.hurEvent):'Hurdles',hurText(P,o),CO[6],null,P.kid?'':D.DR.h[x.step-1]);
+  o.tj.forEach(([e,n])=>add(e,EN(e),jumpText(P,o,e,n)+(P.kid?'':'. '+n+' '+T('approaches included in technical attempts')),CO[4],null,P.kid?'':dr(e)));
   o.tt.forEach(([e,n])=>add(e,EN(e),P.kid?`${n} ${T('throws')}: ${T(D.KID[(o.w*3+o.d)%12])}. ${T('Use both hands')}`:throwText(P,o,e,n),CO[5],null,P.kid?'':dr(e)));
-  if(o.se)add('se','Speed endurance',`${o.se} x ${o.sl} m${brk(P,o.sl)}, ${T(x.st===1?'about 85%':'90-95%')}`,CO[8]);
-  if(o.sp)add('sp',`${T('Long-run work')}: ${P.En.length?T(EN(P.En[0])):'800 m'}`,`${o.sp} x ${o.pl} m, ${T(x.st===1?'even pace, about 80% of race speed':x.st===2?'about 90% of race speed':'race speed')}. ${T('On a track or round the edge of a field')}`,CO[7]);
+  if(o.se)add('se','Speed endurance',`${o.se} x ${o.sl} m${brk(o.sePieces)}, ${T(x.st===1?'about 85%':'90-95%')}`+paceNote(P,P.Ru.find(e=>+e.slice(1)===o.sl),o.sl,x.st===1?.85:.9),CO[8]);
+  if(o.sp)add('sp',`${T('Long-run work')}: ${o.spEvent?T(EN(o.spEvent)):'800 m'}`,`${o.sp} x ${o.pl} m, ${T(x.st===1?'even pace, about 80% of race speed':x.st===2?'about 90% of race speed':'race speed')}. ${T('On a track or round the edge of a field')}`+(o.spPieces.length>1?' · '+T('If only the straight is available, broken option')+brk(o.spPieces):'')+paceNote(P,o.spEvent,o.pl,x.st===1?.8:x.st===2?.9:1),CO[7]);
   const three=(n,u,l)=>`${n*3} ${T(u)}. ${T('3 exercises')}, ${n} ${T('each')}:`;
   if(o.jump)add('jump','General jumps',three(o.jump,'contacts'),CO[2],D.JU[ac<=2?0:ac<=6?1:2][o.w%(ac<=2?2:3)]);
   if(o.gen)add('gen','Med ball throws',`${o.gen*6} ${T('throws with')} ${T(D.MB[P.g][P.sex])}. ${T('6 different throws')}, ${o.gen} ${T('each')}:`,CO[1],D.GEN);
@@ -85,28 +93,28 @@ function items(P,o){const x=o.x,L=[],ac=P.ac;if(o.st!==0||!o.train)return L;cons
   if(o.circ)add('circ',!P.band?'Strength games':'Circuit',!P.band?T('10 minutes: bear walk, crab walk, wheelbarrow, tug of war, climbing'):`${T('Circuit')} ${o.ci%2?'B':'A'}: ${T('10 exercises, 10 reps each')}, ${o.circ} ${T(o.circ===1?'round':'rounds')}`,COLR.circ);
   if(o.aer)add('aer',ac<=2?'Running games':'Easy running',ac<=2?`${T('about')} ${nf(o.aer,1)} km`:`${nf(o.aer,1)} km, ${T('can talk while running')}`,CO[0]);
   add('flex','Stretch',T(P.kid?'5 minutes easy stretch':'15 minutes, all the big muscles'),COLR.flex);return L}
-function notes(P,o){if(o.st||!o.train||P.kid)return'';const r=[];for(const [k,on] of [['spd',o.spd],['hur',o.hr],['tj',o.tj.length],['tt',o.tt.length],['se',o.se],['sp',o.sp],['gen',o.gen],['jump',o.jump],['gym',o.gym],['circ',o.circ]])if(on)r.push(D.REST[k]);
-  return `<details data-k="how"><summary>${H('The rest between')}</summary><div><ul>${r.map(s=>`<li>${H(s)}</li>`).join('')}</ul><p>${H('Stop an event when the technique goes. Better less than too much.')}</p></div></details>`}
+function notes(P,o){if(o.st||!o.train||P.kid)return'';const r=[];for(const [k,on] of [['spd',o.spd],['hur',o.hr],['tj',o.tj.length],['tt',o.tt.length],['se',o.se],['sp',o.sp],['gen',o.gen],['jump',o.jump],['gym',o.gym],['circ',o.circ]])if(on&&k!=='spd')r.push(D.REST[k]);
+  return `<details data-k="how-${o.date}"><summary>${H('The rest between')}</summary><div><ul>${r.map(s=>`<li>${H(s)}</li>`).join('')}</ul><p>${H('Stop an event when the technique goes. Better less than too much.')}</p></div></details>`}
 const dayCard=(P,o)=>{if(!o||o.off)return `<p>${H('Outside the season.')}</p>`;
   if(o.st===1)return `<div class="cmp">${H('Competition')}: ${esc(o.meet.nm)}</div><p>${H('See Meet day in More for the plan of the day.')}</p>`;
   if(o.st===2)return `<div class="eve">${H('Day before the meet: rest, or an easy warm-up and check the run-ups.')}</div>`;
   if(o.st===3)return `<div class="eve">${H('Day after a two-day meet: rest or an easy walk.')}</div>`;
   if(!o.train)return `<p>${H('Rest day.')}</p>`;
-  return (o.combo?`<div class="eve">${H('Practise the switch: do the events one after the other, 10 to 15 minutes between them, like in the meet.')}</div>`:'')+items(P,o).map(i=>`<div class="it" style="--c:${i.c}"><small>${H(i.n)}</small><div>${esc(i.t)}${i.l?`<ul>${i.l.map(s=>`<li>${H(s)}</li>`).join('')}</ul>`:''}</div>${i.d?`<div class="dr"><b>${H('Drills')}:</b> ${H(i.d)}</div>`:''}</div>`).join('')+notes(P,o)};
+  return (o.speedUnallocated?`<p class="warn">${H('Speed physical distance reduced to fit valid sets')}: ${o.speedUnallocated} m.</p>`:'')+(o.tj.length+o.tt.length>1?`<p class="sm">${H('Shared technical budget')}: ${o.sum[4]} ${H('jump attempts')} · ${o.sum[5]} ${H('throws')}. ${H('Review the full workload and rest before training.')}</p>`:'')+(o.combo?`<div class="eve">${H('Practise the switch: do the events one after the other, 10 to 15 minutes between them, like in the meet.')}</div>`:'')+items(P,o).map(i=>`<div class="it" style="--c:${i.c}"><small>${H(i.n)}</small><div>${esc(i.t)}${i.l?`<ul>${i.l.map(s=>`<li>${H(s)}</li>`).join('')}</ul>`:''}</div>${i.d?`<div class="dr"><b>${H('Drills')}:</b> ${H(i.d)}</div>`:''}</div>`).join('')+notes(P,o)};
 const sumLine=o=>{const b=[];if(o.spd)b.push(T('Speed'));if(o.hr)b.push(T('Hurdles'));[...o.tj,...o.tt].forEach(q=>b.push(T(EN(q[0]))));if(o.se)b.push(T('Speed endurance'));if(o.sp)b.push(T('Long-run work'));if(!b.length){if(o.jump||o.bound)b.push(T('Jumps'));if(o.gen)b.push(T('Med ball'));if(o.gym)b.push(T('Gym'));else if(o.circ)b.push(T('Circuit'));if(o.aer)b.push(T('Easy running'))}return b.join(' · ')};
 
 /* ---------- the season graph: every line shows, never one under another ---------- */
 const mark=(k,x,y,c,r=4.2)=>({sq:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="${c}"/>`,sq0:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" fill="#fff" stroke="${c}" stroke-width="2"/>`,ci:`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`,ci0:`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c}" stroke-width="2"/>`,tr:`<path d="M${x} ${y-r-1}l${r+1} ${2*r}h${-2*r-2}z" fill="${c}"/>`,tr0:`<path d="M${x} ${y-r-1}l${r+1} ${2*r}h${-2*r-2}z" fill="#fff" stroke="${c}" stroke-width="2"/>`,di:`<path d="M${x} ${y-r-1}l${r+1} ${r+1}l${-r-1} ${r+1}l${-r-1} ${-r-1}z" fill="${c}"/>`,di0:`<path d="M${x} ${y-r-1}l${r+1} ${r+1}l${-r-1} ${r+1}l${-r-1} ${-r-1}z" fill="#fff" stroke="${c}" stroke-width="2"/>`,x:`<path d="M${x-r} ${y-r}l${2*r} ${2*r}m0 ${-2*r}l${-2*r} ${2*r}" stroke="${c}" stroke-width="2.6" fill="none"/>`})[k];
 const SC=['','#dcebcf','#d5e6f6','#fbdcc6','#e6d5f2'], SD=['','#48752b','#226199','#b4510c','#6b2f9c'], SN=['','General','Specific','Pre-competition','Competition'];
 function graph(P){ const shown=NM.map((_,i)=>i).filter(i=>P.it[i].ses>0),W=P.w,n=W.length,vw=Math.min(Math.max(290,main.clientWidth-parseFloat(getComputedStyle(main).paddingLeft)*2-28)||310,846),big=ui.big?Math.max(vw,n*30):vw,l=36,r=8,cw=(big-l-r)/n,top=132,h=230,bot=top+h,X0=w=>l+(w-.5)*cw,Y=v=>bot-v*h;
-  const tw=W.map(x=>shown.reduce((s,i)=>s+x.g[i],0)),mx=Math.max(...tw,.1); let s=`<text x="${l-5}" y="${top-12}" text-anchor="end">${H('Top')}</text>`;
+  const tw=W.map(x=>shown.reduce((s,i)=>s+x.actualG[i],0)),mx=Math.max(...tw,.1); let s=`<text x="${l-5}" y="${top-12}" text-anchor="end">${H('Top')}</text>`;
   P.macros.forEach(M=>{const a=l+(M.start-1)*cw;s+=`<text x="${a+2}" y="14" style="font-weight:800">${H('Macro')} ${M.m+1} · ${M.len} ${H('wks')}</text>`;let w=M.start;[[1,M.gen],[2,M.spec],[3,M.pre],[4,M.comp]].forEach(([k,c])=>{if(!c)return;const x=l+(w-1)*cw;s+=`<rect x="${x}" y="${top}" width="${c*cw}" height="${h}" fill="${SC[k]}"/><rect x="${x+.7}" y="22" width="${c*cw-1.4}" height="22" rx="4" fill="${SD[k]}"/><text x="${x+c*cw/2}" y="38" text-anchor="middle" style="fill:#fff">${c*cw>75?H(SN[k])+' ':''}${c}</text>`;w+=c})});
   [0,.5,1].forEach(v=>s+=`<path d="M${l} ${Y(v)}H${big-r}" stroke="#fff" stroke-width="1.5"/><text x="${l-5}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>`);
   W.forEach((x,i)=>s+=`<rect x="${X0(x.w)-cw*.34}" y="${Y(tw[i]/mx*.9)}" width="${cw*.68}" height="${tw[i]/mx*.9*h}" fill="#7f8ba0" opacity=".28"/>`);
   P.macros.slice(0,-1).forEach(M=>s+=`<path d="M${l+M.end*cw} ${top}V${bot}" stroke="#0d1a2e" stroke-dasharray="5 4"/>`);
   const off={};
-  W.forEach(x=>{const m={};shown.forEach(i=>{if(x.g[i]<=0)return;const k=Math.round(x.g[i]*50);(m[k]=m[k]||[]).push(i)});Object.values(m).forEach(a=>a.forEach((i,j)=>{(off[i]=off[i]||{})[x.w]=(j-(a.length-1)/2)*4}))});
-  shown.forEach(i=>{const dim=ui.only>=0&&ui.only!==i;let p='',open=false,ms='';W.forEach(x=>{const v=x.g[i];if(v<=0){open=false;return}if(v<=0)return;const X=X0(x.w),y=Math.max(top+3,Y(v)+(off[i][x.w]||0));p+=(open?'L':'M')+X.toFixed(1)+' '+y.toFixed(1);open=true;if(x.top[i]){const k=shown.filter(j=>j<i&&x.top[j]).length;ms+=mark(MK[i],X,y,CO[i],3.4)+mark(MK[i],X,top-10-k*13,CO[i],4.3)}else if(x.w%3===i%3||ui.only===i)ms+=mark(MK[i],X,y,CO[i],3.1)});
+  W.forEach(x=>{const m={};shown.forEach(i=>{if(x.actualG[i]<=0)return;const k=Math.round(x.actualG[i]*50);(m[k]=m[k]||[]).push(i)});Object.values(m).forEach(a=>a.forEach((i,j)=>{(off[i]=off[i]||{})[x.w]=(j-(a.length-1)/2)*4}))});
+  shown.forEach(i=>{const dim=ui.only>=0&&ui.only!==i;let p='',open=false,ms='';W.forEach(x=>{const v=x.actualG[i];if(v<=0){open=false;return}if(v<=0)return;const X=X0(x.w),y=Math.max(top+3,Y(v)+(off[i][x.w]||0));p+=(open?'L':'M')+X.toFixed(1)+' '+y.toFixed(1);open=true;if(x.top[i]){const k=shown.filter(j=>j<i&&x.top[j]).length;ms+=mark(MK[i],X,y,CO[i],3.4)+mark(MK[i],X,top-10-k*13,CO[i],4.3)}else if(x.w%3===i%3||ui.only===i)ms+=mark(MK[i],X,y,CO[i],3.1)});
     s+=`<g opacity="${dim?.1:1}"><path d="${p}" fill="none" stroke="${CO[i]}" stroke-width="${ui.only===i?3.4:2.2}" stroke-linejoin="round"/>${ms}</g>`});
   const st=ui.big?1:n>40?4:3;let lm=-1,lx=-1;
   W.forEach(x=>{if((x.w-1)%st===0)s+=`<text x="${X0(x.w)}" y="${bot+15}" text-anchor="middle">${x.w}</text>`;const m=new Date((x.mon+3)*864e5).getUTCMonth();if(m!==lm){const mx0=X0(x.w)-cw/2,end=mx0>big-34;if(mx0-lx>=27||lx<0){s+=`<text x="${end?big-2:mx0}" y="${bot+32}"${end?' text-anchor="end"':''}>${H(MN[m])}</text>`;lx=mx0}lm=m}});
@@ -136,7 +144,7 @@ const dayPick=(P,own)=>{const mv=WL.some(([k])=>P.mine(k)),hard=P.wd.filter(d=>P
   <p><b>3. ${H('The work of each day')}</b></p><p class="sm">${H('Tap a day to change its work.')}</p>${P.wd.map(d=>{const op=ui.dd===d;return `<div class="wkd"><button class="dayb" data-a="dd" data-v="${d}" aria-expanded="${op}"><b>${H(LD[d])}</b><span>${WL.filter(([k])=>P.week[k].includes(d)&&!(k==='gym'&&!P.band)).map(([k,l])=>`<i style="background:${WC(k)}">${H(l)}</i>`).join('')}</span></button>${op?`<div class="chips">${WL.filter(([k])=>P.canHave(k)&&(k!=='gym'||P.band)).map(([k,l])=>`<button class="chip ${P.week[k].includes(d)?'on':''}" data-a="onw" data-k="${k}" data-v="${d}" aria-pressed="${P.week[k].includes(d)}">${H(l)}</button>`).join('')}</div>`:''}</div>`}).join('')}
   ${emp.length?`<div class="warn">${H('No work on')}: ${emp.map(d=>H(LD[d])).join(', ')}.</div>`:''}${full.length?`<div class="warn">${H('A very full day')}: ${full.map(d=>H(LD[d])).join(', ')}. ${H('Move some work if you can.')}</div>`:''}${two!==undefined?`<p class="sm">${H('Two fast days together')}: ${H(LD[two])}, ${H(LD[two+1])}. ${H('Better with a day between, if you can.')}</p>`:''}
   ${mv?`<button class="btn g full" data-a="onreset">${H('Back to the days of the plan')}</button>`:''}`};
-const weekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0||ui.d>6)ui.d=x.mon<=t&&t<x.mon+7?t-x.mon:0;
+const legacyWeekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0||ui.d>6)ui.d=x.mon<=t&&t<x.mon+7?t-x.mon:0;
   const tags=[x.left?'come-down':'',x.main+x.peak?'meet week':'',x.hol?'holiday: easy week':'',!x.left&&x.pos===x.cl&&x.cl>1?'easy week':'',x.top.some(Boolean)?'top week':''].filter(Boolean),os=[0,1,2,3,4,5,6].map(d=>P.at(x.w,d)),o=os[ui.d];
   return `<div id="week" class="wk st${x.st}"><h2>${H('Week')} ${x.w} ${H('of')} ${P.weeks}</h2><p>${dt(x.mon)} - ${dty(x.mon+6)} · ${H('macro')} ${x.m+1}, ${H('week')} ${x.k}</p><div class="tags"><span>${H(SN[x.st])}</span>${tags.map(s=>`<span>${H(s)}</span>`).join('')}</div></div>
   <div class="row"><button class="btn g" data-a="wkstep" data-v="-1">‹ ${H('Before')}</button><button class="btn g" data-a="wknow">${H('This week')}</button><button class="btn g" data-a="wkstep" data-v="1">${H('Next')} ›</button></div>
@@ -144,7 +152,7 @@ const weekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0
   <div class="days">${os.map((q,d)=>`<button data-a="d" data-v="${d}" class="${d===ui.d?'on':''} ${q.st===1?'comp':!q.train&&q.st!==2?'rest':''} ${q.date===t?'now':''}">${H(MON[d])}<small>${new Date(q.date*864e5).getUTCDate()}</small></button>`).join('')}</div>
   <h3>${H(LD[ui.d])} ${dt(o.date)}</h3>${o.st===0&&o.train?`<p class="sm">${esc(sumLine(o))}</p>`:''}<div style="margin-top:10px">${dayCard(P,o)}</div>`};
 const order=P=>{const s=setOf(P);return s?[s[4].slice(0,s[5]),s[4].slice(s[5])]:[P.evs,[]]};
-const nextPeak=(P,t)=>{const M=P.macros.find(M=>M.peak?M.peak.d>=t:P.cfg.start+M.end*7-2>=t);return M&&{d:M.peak?M.peak.d:P.start+M.end*7-2,nm:M.peak?M.peak.nm:T('Natural peak of the plan'),real:!!M.peak}};
+const nextPeak=(P,t)=>{const M=P.macros.find(M=>M.peak?M.peak.d>=t:P.start+M.end*7-2>=t);return M&&{d:M.peak?M.peak.d:P.start+M.end*7-2,nm:M.peak?M.peak.nm:T('Natural peak of the plan'),real:!!M.peak}};
 const advOf=c=>{if(!c||!['pain','sleep','energy','sore'].some(k=>c[k]))return'';if(c.pain==='Yes'||+c.p10>=4)return'HOLD';if(!(c.pain&&c.sleep&&c.energy&&c.sore))return'INC';return c.sleep==='Poor'||c.energy==='Low'||c.sore==='High'?'LESS':'READY'};
 const AV={READY:'Ready',LESS:'Less work?',HOLD:'Hold, look at it first',INC:'Not finished'};
 const aList=()=>Object.entries(A).sort((a,b)=>a[1].g-b[1].g||a[1].name.localeCompare(b[1].name));
@@ -220,32 +228,33 @@ library(){const ul=a=>`<ul>${a.map(s=>`<li>${H(s)}</li>`).join('')}</ul>`,fd=(k,
   return back()+`<h1>${H('Exercises')}</h1><h2>${H('Drills of each event')}</h2>${[['h','Hurdles'],['lj','Long jump'],['hj','High jump'],['pv','Pole vault']].map(([k,n])=>fd('d'+k,n,st(D.DR[k]))).join('')}${['Shot put','Discus','Javelin'].map((n,i)=>fd('t'+i,n,st(D.DRT[i]))).join('')}${fd('dbt','Ball throw',st(D.DR.bt))}<h2>${H('General work')}</h2>${fd('gen','The 6 med ball throws',D.GEN.map((s,i)=>`<p><b>${H(s)}</b><br>${H(D.GENH[i])}</p>`).join(''))}${fd('ju','General jumps',['U7 - U11','12 - 15','16 +'].map((t,i)=>`<b>${t}</b>${ul(D.JU[i].flat())}`).join('')+`<p>${H('No depth jumps before 16.')}</p>`)}${fd('bo','Bounds',ul([...new Set(D.BO.flat())]))}${fd('ca','Circuit A',ul(D.CA))}${fd('cb','Circuit B',ul(D.CB))}${fd('gy','Gym, from 14',D.GYM.map((s,j)=>`<b>${H('Gym day')} ${j+1}</b>${ul(s.split(', '))}`).join(''))}${fd('gl','Gym, 12 and 13 years',`<p>${H('Light bar or stick. Learn the movement.')}</p>`+ul(D.GYL.split(', ')))}${fd('kg','Throwing games',ul(D.KID))}<h2>${H('Weights of the throws')}</h2><div class="scroll"><table><tr><th></th><th>${H('Shot put')}</th><th>${H('Discus')}</th><th>${H('Javelin')}</th></tr>${D.GR.slice(3).map((x,i)=>[0,1].map(s=>`<tr><td><b>${x}</b> <small>${H(s?'Girls':'Boys')}</small></td>${[0,1,2].map(e=>`<td>${H(D.WT[(i+3)*2+s][e*3+1])}</td>`).join('')}</tr>`).join('')).join('')}</table></div>`},
 warm(){return list('Warm-up',D.warm)},safe(){return list('Safety',D.safe)},mday(){return list('Meet day',D.mday)},sources(){return list('Sources',D.sources)},
 limits(){const P=cur(),ac=ui.lg<0?P.ac:ui.lg,sx=P.sex,V=(k,i)=>k==='lim'?(S.lim.lim||D.lim)[i][sx][ac]:(S.lim.use||D.use)[i][ac];
-  return back()+`<h1>${H('Limits')}</h1><p>${H('The most in one session sets the top week. Change a number and the whole plan changes. Purple = an estimate, because the book has no number.')}</p><label class="f">${H('Age')}<select id="lAge" data-c="lage">${D.AG.map((x,i)=>`<option value="${i}"${i===ac?' selected':''}>${/^\d/.test(x)?H('Age')+' '+x:x}</option>`).join('')}</select></label><p class="sm">${H(SX[sx])}</p>
+  return back()+`<h1>${H('Limits')}</h1><p>${H('The most in one session sets the top week. Change a number and the whole plan changes. Purple = an estimate, because the book has no number.')} ${H('Technical events share their calculated session budget.')}</p><label class="f">${H('Age')}<select id="lAge" data-c="lage">${D.AG.map((x,i)=>`<option value="${i}"${i===ac?' selected':''}>${/^\d/.test(x)?H('Age')+' '+x:x}</option>`).join('')}</select></label><p class="sm">${H(SX[sx])}</p>
   ${[['lim','Most in one session'],['use','How much of the limit the top week uses (%)']].map(([k,t])=>`<h2>${H(t)}</h2>${D.limName.map((n,i)=>`<label class="num"><span>${H(n)}</span><input id="l${k}${i}" class="${k==='use'||D.limMine[i].includes(ac)?'mine':''}" inputmode="decimal" data-c="lim" data-k="${k}" data-i="${i}" value="${k==='use'?Math.round(V(k,i)*100):V(k,i)}"></label>`).join('')}`).join('')}<button class="btn r full" data-a="limreset">${H('Back to the first numbers')}</button>`},
 data(){return back()+`<h1>${H('Your data')}</h1><p>${H(db?'Saved on this phone and in your account.':'Saved on this phone.')}</p><button class="btn full" data-a="copy">${H('Copy all my data')}</button><p class="sm">${H('Paste it in a note or a message to yourself. To bring it back, paste it here.')}</p><label class="f">${H('Paste a copy here')}<textarea id="dIn"></textarea></label><button class="btn g full" data-a="paste">${H('Load this copy')}</button>`}
 };
 const back=()=>`<button class="back" data-a="go" data-v="more">‹ ${H('More')}</button>`;
 const list=(t,a)=>back()+`<h1>${H(t)}</h1>${a.map(([x,y])=>y===null?`<h2>${H(x)}</h2>`:`<p><b>${H(x)}</b><br>${H(y)}</p>`).join('')}`;
 const SH={'All of it':1,'Most':.75,'Half':.5,'A little':.25,'Nothing':0};
-function readout(P){const x=P.w[ui.w-1];if(!x)return'';return `<h3>${H('Week')} ${x.w} · ${dt(x.mon)}</h3><div class="pc">${NM.map((t,i)=>P.it[i].ses?`<div style="--c:${CO[i]}" class="${x.top[i]?'top':''}"><span>${H(t)}${x.top[i]?' ★':''}</span><b>${Math.round(x.g[i]*100)}%</b></div>`:'').join('')}</div><button class="btn full" data-a="toweek">${H('Open the training of week')} ${x.w}</button>`}
+function readout(P){const x=P.w[ui.w-1];if(!x)return'';return `<h3>${H('Week')} ${x.w} · ${dt(x.mon)}</h3><div class="pc">${NM.map((t,i)=>P.it[i].ses?`<div style="--c:${CO[i]}" class="${x.top[i]?'top':''}"><span>${H(t)}${x.top[i]?' ★':''}</span><b>${Math.round(x.actualG[i]*100)}%</b></div>`:'').join('')}</div><button class="btn full" data-a="toweek">${H('Open the training of week')} ${x.w}</button>`}
 const amt=(i,v)=>i===0?nf(v,1)+' km':[3,7,8,9].includes(i)?(v>=1000?nf(v/1000,1)+' km':nf(v)+' m'):nf(v);
 function board(P){const nw=P.find(today()),r=(n,f,c)=>`<tr><th class="name" style="--c:${c||'#1f3864'}">${H(n)}</th>${P.w.map(f).join('')}</tr>`;
   return `<div class="scroll sheet" style="padding:0"><table class="bd">${r('Week',x=>`<td class="s${x.st} ${nw&&nw.w===x.w?'cur':''}"><button data-a="wkgo" data-v="${x.w}">${x.w}</button></td>`)}${r('Dates',x=>`<td class="s${x.st}">${dt(x.mon)}</td>`)}${r('Stage',x=>`<td class="s${x.st}">${H(SN[x.st])}</td>`)}${r('Meets',x=>`<td style="white-space:normal;min-width:92px">${P.meets.filter(m=>m.f>=x.mon&&m.f<x.mon+7).map(m=>(x.M.peak&&x.M.peak.nm===m.nm?'★ ':'')+esc(m.nm)).join('<br>')}</td>`)}${NM.map((t,i)=>P.it[i].ses?r(t,x=>`<td class="${x.top[i]?'top':''}">${amt(i,x.a[i])}</td>`,CO[i]):'').join('')}</table></div>`}
 function totals(P){const ov=P.over(),r=P.byEv();return `<div class="scroll"><table><tr><th></th><th class="n">${H('Season')}</th><th class="n">${H('Top week')}</th><th class="n">${H('Most in a session')}</th></tr>${NM.map((t,i)=>P.it[i].ses?`<tr><td><b>${H(t)}</b></td><td class="n">${amt(i,P.total[i])}</td><td class="n">${amt(i,P.max[i])}</td><td class="n">${amt(i,P.it[i].lim)}</td></tr>`:'').join('')}</table></div>${Object.keys(r).length?`<p><b>${H('Jumps and throws of the season, by event')}:</b> ${Object.entries(r).map(([e,v])=>`${H(EN(e))} ${nf(v)}`).join(' · ')}</p>`:''}<p><b>${ov.length?H('Over the limit of one session')+': '+ov.map(i=>H(NM[i])).join(', '):H('Every session is inside the limit of its age.')}</b></p>`}
-function workOf(id,dn){const P=planOf(id),f=P.find(dn);if(!f)return{txt:T('Outside the season.'),all:0};const o=P.at(f.w,f.d);if(o.st===1)return{txt:T('Competition')+': '+o.meet.nm,all:0};if(o.st===2)return{txt:T('Day before the meet'),all:0};if(o.st===3||!o.train)return{txt:T('Rest day.'),all:0};return{txt:sumLine(o),all:1}}
+function workOf(id,dn){const P=planOf(id),f=P.find&&P.find(dn);if(!f)return{txt:T('Outside the season.'),all:0};const o=P.at(f.w,f.d);if(o.st===1)return{txt:T('Competition')+': '+o.meet.nm,all:0};if(o.st===2)return{txt:T('Day before the meet'),all:0};if(o.st===3||!o.train)return{txt:T('Rest day.'),all:0};return{txt:sumLine(o),all:1}}
 /* marks: seconds or metres. 2:15.3 is two minutes 15.3 */
-const isT=e=>'rhe'.includes(EK(e)),pm=s=>{s=String(s??'').trim().replace(',','.');if(!s)return null;const q=s.split(':').map(Number);if(q.some(x=>!isFinite(x)))return null;const v=q.reduce((a,x)=>a*60+x,0);return v>0?Math.round(v*100)/100:null};
+const isT=e=>'rhe'.includes(EK(e)),pm=s=>{s=String(s??'').trim().replace(',','.');if(!/^\d+(?:\.\d+)?(?::\d+(?:\.\d+)?)?$/.test(s))return null;const q=s.split(':').map(Number);if(q.length>1&&q[1]>=60)return null;const v=q.reduce((a,x)=>a*60+x,0);return v>0?Math.round(v*100)/100:null};
+const validMark=(e,v)=>ENG.validMark(D,e,v),parseMark=(e,s)=>!isT(e)&&String(s).includes(':')?null:((v)=>v!==null&&validMark(e,v)?v:null)(pm(s));
 const fm=(e,v)=>v==null?'-':!isT(e)?nf(v,2)+' m':v>=60?`${Math.floor(v/60)}:${(v%60).toFixed(2).padStart(5,'0')}`:nf(v,2)+' s';
 const pts=(e,sex,v)=>ENG.points(D,e,sex,v),better=(e,a,b)=>b==null||(isT(e)?a<b:a>b);
-const bests=(id,not,bef)=>{const b={};for(const k in R){const r=R[k];if(r.aid!==id||k===not||bef&&(r.date>bef.date||r.date===bef.date&&(r.t||0)>=(bef.t||0)))continue;for(const e in r.m)if(better(e,r.m[e],b[e]))b[e]=r.m[e]}return b};
+const bests=(id,not,bef)=>{const b={};for(const k in R){const r=R[k];if(r.aid!==id||k===not||bef&&(r.date>bef.date||r.date===bef.date&&(r.t||0)>=(bef.t||0)))continue;for(const e in r.m)if(validMark(e,r.m[e])&&better(e,r.m[e],b[e]))b[e]=r.m[e]}return b};
 const total=(m,sex)=>{let s=0,n=0,z=0;for(const e in m){const p=pts(e,sex,m[e]);if(p===null)z++;else{s+=p;n++}}return{s,n,z}};
-const markGrid=(evs,sex,m,c)=>`<div class="marks">${evs.map(e=>{const v=pm(m[e]),p=v===null?null:pts(e,sex,v);return `<label><span>${H(EN(e))}</span><input id="${c}_${e}" data-c="${c}" data-k="${e}" value="${esc(m[e]??'')}" inputmode="${isT(e)?'text':'decimal'}" placeholder="${EK(e)==='e'?'2:30.5':isT(e)?H('seconds'):H('metres')}"><b>${p===null?'':nf(p)}</b></label>`}).join('')}</div>`;
-const sumPts=(evs,sex,m)=>{const q={};for(const e of evs){const v=pm(m[e]);if(v!==null)q[e]=v}const t=total(q,sex);return t.n?`<p class="tot"><span class="big">${nf(t.s)}</span> ${H('points')}${t.z?` <small>(${t.z} ${H(t.z===1?'event has no official points':'events have no official points')})</small>`:''}</p>`:`<p class="sm">${H(t.z?'These events have no official points. Use the table of your meet.':'Type the marks and the points add up here.')}</p>`};
+const markGrid=(evs,sex,m,c)=>`<div class="marks">${evs.map(e=>{const v=parseMark(e,m[e]),p=v===null?null:pts(e,sex,v);return `<label><span>${H(EN(e))}</span><input id="${c}_${e}" data-c="${c}" data-k="${e}" value="${esc(m[e]??'')}" inputmode="${isT(e)?'text':'decimal'}" placeholder="${EK(e)==='e'?'2:30.5':isT(e)?H('seconds'):H('metres')}"><b>${p===null?'':nf(p)}</b></label>`}).join('')}</div>`;
+const sumPts=(evs,sex,m)=>{const q={};for(const e of evs){const v=parseMark(e,m[e]);if(v!==null)q[e]=v}const t=total(q,sex);return t.n?`<p class="tot"><span class="big">${nf(t.s)}</span> ${H('points')}${t.z?` <small>(${t.z} ${H(t.z===1?'event has no official points':'events have no official points')})</small>`:''}</p>`:`<p class="sm">${H(t.z?'These events have no official points. Use the table of your meet.':'Type the marks and the points add up here.')}</p>`};
 const resForm=aid=>{const al=aList(),f=ui.rf=Object.assign({aid:aid||(S.ath&&A[S.ath]?S.ath:al[0][0]),meet:'',date:iso(today()),m:{}},ui.rf||{});if(aid)f.aid=aid;if(!A[f.aid])f.aid=al[0][0];const P=planOf(f.aid),ms=meetsL().filter(m=>m[3]).slice().sort((a,b)=>Math.abs(day(a[0])-today())-Math.abs(day(b[0])-today()));
   return `<div class="card"><h3>${H('New result')}</h3>${aid?'':`<label class="f">${H('Athlete')}<select id="rA" data-c="rf" data-k="aid">${al.map(([id,a])=>`<option value="${id}"${id===f.aid?' selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`}<label class="f">${H('Meet')}<select id="rM" data-c="rmeet"><option value="">${H('Training test')}</option>${ms.map(m=>`<option value="${esc(m[3])}"${m[3]===f.meet?' selected':''}>${dt(day(m[0]))} · ${esc(m[3])}</option>`).join('')}</select></label><label class="f">${H('Date')}<input id="rD" type="date" data-c="rf" data-k="date" value="${f.date}"></label><p><b>${H('Marks')}</b></p><p class="sm">${H('Fill only the events that were done. Time as 11.85 or 2:45.3, distance in metres.')}</p>${markGrid(P.evs,P.sex,f.m,'rm')}${sumPts(P.evs,P.sex,f.m)}<button class="btn full" data-a="addres">${H('Save the result')}</button></div>`};
-const resRow=(id,r)=>{const a=A[r.aid];if(!a)return'';const sex=planOf(r.aid).sex,t=total(r.m,sex),b=bests(r.aid,id,r);return `<div class="ath" style="align-items:flex-start"><span><b>${esc(a.name)}${t.n?` · ${nf(t.s)} ${H('points')}`:''}</b><small>${esc(r.meet||T('Training test'))}, ${dty(day(r.date))}</small><small>${Object.entries(r.m).map(([e,v])=>`${H(EN(e))} <b style="display:inline;font-size:inherit">${fm(e,v)}</b>${b[e]!==undefined&&better(e,v,b[e])?' ★':''}`).join(' · ')}</small></span><button class="back" data-a="delres" data-v="${id}" aria-label="${H('Remove')}">✕</button></div>`};
+const resRow=(id,r)=>{const a=A[r.aid];if(!a)return'';const sex=planOf(r.aid).sex,t=total(r.m,sex),b=bests(r.aid,id,r);return `<div class="ath" style="align-items:flex-start"><span><b>${esc(a.name)}${t.n?` · ${nf(t.s)} ${H('points')}`:''}</b><small>${esc(r.meet||T('Training test'))}, ${dty(day(r.date))}</small><small>${Object.entries(r.m).map(([e,v])=>`${H(EN(e))} <b style="display:inline;font-size:inherit">${fm(e,v)}</b>${!validMark(e,v)?' · '+H('Check the mark'):b[e]!==undefined&&better(e,v,b[e])?' ★':''}`).join(' · ')}</small></span><button class="back" data-a="delres" data-v="${id}" aria-label="${H('Remove')}">✕</button></div>`};
 const gradeT=(a,t)=>{const g=+t.age||+a.age;if(!(g>=12&&g<=19))return'';const n=(D.NORM[(+a.sex?'F':'M')+g]||[])[t.test];if(!n)return'';const v=+t.val,lo=t.test<2||t.test>3,ok=x=>lo?v<=x:v>=x;return ok(n[2])?'Excellent':ok(n[1])?'Good':ok(n[0])?'Fair':'Below'};
-function stats(id,f,t){let pl=0,done=0,came=0,tot=0;for(const k in C){const d=day(k.slice(1));if(d<f||d>t)continue;const c=C[k][id];if(!c||!c.tr)continue;tot++;if(SH[c.tr]>0)came++;pl++;done+=SH[c.tr]}return{pl,dn:done,came,tot}}
+function stats(id,f,t){let pl=0,done=0,came=0,tot=0;for(const k in C){const d=day(k.slice(1));if(d<f||d>t)continue;const c=C[k][id];if(!c||!c.tr||!workOf(id,d).all)continue;tot++;if(SH[c.tr]>0)came++;pl++;done+=SH[c.tr]}return{pl,dn:done,came,tot}}
 function report(al){const m=ui.cday-wd(ui.cday);return [['This week',m,m+6],['The whole season',0,1e6]].map(([t,f,e])=>`<h2>${H(t)}</h2><table><tr><th>${H('Athlete')}</th><th class="n">${H('Came')}</th><th class="n">${H('Work done')}</th></tr>${al.map(([id,a])=>{const s=stats(id,f,e);return `<tr><td>${esc(a.name)}</td><td class="n">${s.came} ${H('of')} ${s.tot}</td><td class="n">${s.pl?Math.round(s.dn/s.pl*100)+'%':'-'}</td></tr>`}).join('')}</table>`).join('')+`<p class="sm">${H('Counted from the days you logged. Missed work is lost: nobody makes it up.')}</p>`}
 const bestTable=(id,P)=>{const b=bests(id),a=A[id],g=a.goals||{},t=total(Object.fromEntries(P.evs.filter(e=>b[e]!==undefined).map(e=>[e,b[e]])),P.sex),low=P.evs.filter(e=>b[e]!==undefined&&pts(e,P.sex,b[e])!==null).sort((x,y)=>pts(x,P.sex,b[x])-pts(y,P.sex,b[y]));
   return `<table><tr><th>${H('Event')}</th><th class="n">${H('Best')}</th><th class="n">${H('Points')}</th></tr>${P.evs.map(e=>{const p=b[e]!==undefined?pts(e,P.sex,b[e]):null;return `<tr><td><b>${H(EN(e))}</b>${P.weak.includes(e)?` <small>${H('weak')}</small>`:''}</td><td class="n">${b[e]!==undefined?fm(e,b[e]):'-'}</td><td class="n">${p===null?'-':nf(p)}</td></tr>`}).join('')}</table>${t.n?`<p class="tot"><span class="big">${nf(t.s)}</span> ${H('points with all the bests together')}</p>`:''}${low.length>=3?`<p class="sm">${H('Fewest points now')}: <b>${low.slice(0,2).map(e=>H(EN(e))).join(', ')}</b>. ${H('That is where the next points are.')}</p>`:''}`};
@@ -296,12 +305,12 @@ const act={
  ck(e){const c=(C['d'+iso(ui.cday)]||{})[e.id]||{},o={[e.k]:String(c[e.k])===e.v?'':e.v};if(e.k==='pain'&&e.v==='No'){o.where='';o.p10=''}ck(e.id,o);render(true)},
  good(e){ck(e.id,{pain:'No',sleep:'Good',energy:'Normal',sore:'None',dec:'Train as planned',where:'',p10:''});ui.open.delete('check:c'+e.id);render(true)},
  allgood(){aList().forEach(([id])=>{if(!advOf((C['d'+iso(ui.cday)]||{})[id]))ck(id,{pain:'No',sleep:'Good',energy:'Normal',sore:'None',dec:'Train as planned'})});render(true);toast(T('Done. Change only who is not good.'))},
- alldid(){aList().forEach(([id])=>{if(!((C['d'+iso(ui.cday)]||{})[id]||{}).tr)ck(id,{tr:'All of it'})});render(true);toast(T('Done. Change only who did less.'))},
+ alldid(){aList().forEach(([id])=>{if(workOf(id,ui.cday).all&&!((C['d'+iso(ui.cday)]||{})[id]||{}).tr)ck(id,{tr:'All of it'})});render(true);toast(T('Done. Change only who did less.'))},
  addath(){ui.p='athletes';ui.ath='new';ui.edit=true;ui.af=null;render()},athopen(e){ui.p='athletes';ui.ath=e.v;ui.edit=false;ui.af=null;ui.w=0;ui.d=-1;ui.only=-1;ui.rf=null;render()},athclose(){if(ui.edit&&ui.ath!=='new'){ui.edit=false;ui.af=null;render()}else{ui.ath='';ui.edit=false;ui.af=null;render()}},athedit(){ui.edit=true;ui.af=null;ui.sure=false;render()},
  af(e){ui.af[e.k]=e.v===''?'':+e.v;if(e.k==='g'||e.k==='sex'){ui.af.evs=[];ui.af.weak=[]}if(e.k==='g'){const a=num(ui.af.age);if(a&&!(e.v==='7'?a>=20:a>=[0,7,9,11,13,15,17][+e.v]&&a<=[6,8,10,12,14,16,19][+e.v]))ui.af.age=''}render(true)},
  athsave(){const f=ui.af;f.name=f.name.trim();if(!f.name){toast(T('Write the name first.'));return}f.age=num(f.age)||'';if(f.age)f.g=f.age>=20?7:f.age>=17?6:f.age>=15?5:f.age>=13?4:f.age>=11?3:f.age>=9?2:f.age>=7?1:0;const id=ui.ath==='new'?uid():ui.ath;A[id]=f;put('athletes',id,f);ui.ath=id;ui.edit=false;ui.af=null;ui.w=0;render();toast(T('Saved. The season is ready.'))},
  sure(){ui.sure=true;render(true)},nosure(){ui.sure=false;render(true)},athdel(){const id=ui.ath;drop('athletes',id);if(S.ath===id){S.ath='';saveS()}ui.ath='';ui.edit=false;ui.af=null;render();toast(T('Removed.'))},
- addres(){const f=ui.rf,P=planOf(f.aid),m={};for(const e of P.evs){const s=f.m[e];if(s===undefined||String(s).trim()==='')continue;const v=pm(s);if(v===null){toast(`${T('Check the mark')}: ${T(EN(e))}`);return}m[e]=v}if(!Object.keys(m).length){toast(T('Type at least one mark first.'));return}const b=bests(f.aid),nb=Object.keys(m).filter(e=>b[e]!==undefined&&better(e,m[e],b[e])).length,id=uid();R[id]={aid:f.aid,meet:f.meet,date:f.date,m,t:Date.now()};put('results',id,R[id]);ui.rf=Object.assign({},f,{m:{}});render(true);toast(nb?`${nb} ${T(nb===1?'new best!':'new bests!')}`:T('Saved.'))},
+ addres(){const f=ui.rf,P=planOf(f.aid),m={};for(const e of P.evs){const s=f.m[e];if(s===undefined||String(s).trim()==='')continue;const v=parseMark(e,s);if(v===null){toast(`${T('Check the mark')}: ${T(EN(e))}`);return}m[e]=v}if(!Object.keys(m).length){toast(T('Type at least one mark first.'));return}const b=bests(f.aid),nb=Object.keys(m).filter(e=>b[e]!==undefined&&better(e,m[e],b[e])).length,id=uid();R[id]={aid:f.aid,meet:f.meet,date:f.date,m,t:Date.now()};put('results',id,R[id]);ui.rf=Object.assign({},f,{m:{}});render(true);toast(nb?`${nb} ${T(nb===1?'new best!':'new bests!')}`:T('Saved.'))},
  delres(e){drop('results',e.v);render(true);toast(T('Removed.'))},
  addtest(){const a=$('#tA').value,v=num($('#tV').value);if(v===null){toast(T('Type the result first.'));return}const id=uid();X[id]={aid:a,test:+$('#tT').value,date:$('#tD').value||iso(today()),val:v,age:A[a].age};put('tests',id,X[id]);render(true);toast(T('Saved.'))},deltest(e){drop('tests',e.v);render(true)},
  mty(e){const m=JSON.parse(JSON.stringify(meetsL()));m[+e.i][2]=e.v;S.meets=m;saveS();render(true)},medit(e){ui.me=+e.v;render(true)},mdel(e){const m=JSON.parse(JSON.stringify(meetsL()));m.splice(+e.i,1);S.meets=m;ui.me=-1;saveS();render(true);toast(T('Removed.'))},
@@ -318,12 +327,139 @@ const chg={
  lage(e){ui.lg=+e.v;render(true)},lim(e){const v=num(e.v),P=cur(),ac=ui.lg<0?P.ac:ui.lg;if(v===null||v<0){render(true);return}const t=JSON.parse(JSON.stringify(S.lim[e.k]||D[e.k]));if(e.k==='use')t[+e.i][ac]=Math.min(100,v)/100;else t[+e.i][P.sex][ac]=v;S.lim[e.k]=t;saveS();render(true);toast(T('Saved. The plan changed.'))},
 };
 const arg=el=>({v:el.dataset.v??el.value,k:el.dataset.k,i:el.dataset.i,id:el.dataset.id});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!act[b.dataset.a])return;const k=['a','k','v','id','i'].filter(x=>b.dataset[x]!==undefined).map(x=>`[data-${x}="${CSS.escape(b.dataset[x])}"]`).join(''),y=b.getBoundingClientRect().top,fix=!/^(wkgo|done|toweek|ckopen|addmeet|go|athopen|big)$/.test(b.dataset.a);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!act[b.dataset.a])return;const k=['a','k','v','id','i'].filter(x=>b.dataset[x]!==undefined).map(x=>`[data-${x}="${CSS.escape(b.dataset[x])}"]`).join(''),y=b.getBoundingClientRect().top,fix=!/^(wkgo|done|toweek|ckopen|addmeet|go|athopen|big|unijump|unifull)$/.test(b.dataset.a);
   act[b.dataset.a](arg(b));if(fix){const e2=main.querySelector(k);if(e2&&e2.getBoundingClientRect().height)scrollBy(0,e2.getBoundingClientRect().top-y)}});
 document.addEventListener('change',e=>{const b=e.target.closest('[data-c]');if(b&&chg[b.dataset.c])chg[b.dataset.c]({v:b.value,k:b.dataset.k,i:b.dataset.i,id:b.dataset.id})});
 document.addEventListener('input',e=>{const b=e.target.closest('[data-c="af"],[data-c="rf"],[data-c="rm"],[data-c="pm"]');if(b&&b.tagName==='INPUT'){const c=b.dataset.c,o=c==='af'?ui.af:c==='rm'?ui.rf.m:c==='pm'?ui.pc:ui.rf;if(o)o[b.dataset.k]=b.value}});
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;render(true)}});
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(pages[p]&&p!==ui.p)go(p)});
+/* Universal interface: presentations only; all work comes from the existing plan. */
+const uniKind='multi';
+const uniBtn=(p,l)=>`<button class="btn g" data-a="go" data-v="${p}">${H(l)}</button>`;
+const uniInitial=a=>esc(String(a.name||'').trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase());
+const uniWeek=P=>{if(!ui.w||ui.w>P.weeks)ui.w=(P.find(today())||{}).w||1;return ui.w};
+const uniStageChip=x=>x?`<span class="uni-stage" style="--stage:${SD[x.st]}">${H(SN[x.st])}</span>`:`<small>${H('Outside the season.')}</small>`;
+const uniFold=(key,label,html)=>`<details id="uni-${key}" data-k="uni-${key}"><summary>${H(label)}</summary><div>${html}</div></details>`;
+const uniKey=P=>`<div class="uni-stage-key">${SN.slice(1).map((s,i)=>{const n=P.w.filter(w=>w.st===i+1).length;return n?`<span style="--stage:${SD[i+1]}">${H(s)} · ${n} ${H('weeks')}</span>`:''}).join('')}</div>`;
+function uniStageBox(P){
+ const x=P.w[uniWeek(P)-1];if(!x)return '';
+ const ws=P.w.filter(w=>w.m===x.m&&w.st===x.st),first=ws[0],last=ws[ws.length-1];
+ const peaks=NM.map((n,i)=>{const a=ws.filter(w=>w.top&&w.top[i]).map(w=>w.w);return a.length?`<li>${H(n)}: ${H('Week')} ${a.join(', ')}</li>`:''}).join('');
+ const purposes=['','Build the general base.','Develop event-specific work.','Prepare for competition.','Compete and maintain form.'];
+ return `<section class="card uni-stagebox" style="--stage:${SD[x.st]}"><h3>${H(SN[x.st])} · ${H('Macro')} ${x.m+1}</h3><p>${H(purposes[x.st])}</p><p class="sm">${dt(first.mon)} – ${dty(last.mon+6)} · ${ws.length} ${H('weeks')}</p>${peaks?`<b>${H('Top weeks')}</b><ul>${peaks}</ul>`:`<p class="sm">${H('No top week in this stage.')}</p>`}</section>${uniKey(P)}`
+}
+const uniMetric=x=>uniKind==='throws'?x.actual.slice(0,5).reduce((a,b)=>a+b,0):uniKind==='jumps'?x.a[1]+x.a[2]+x.a[5]+x.a[8]:uniKind==='distance'?x.r.km:(x.actualG||x.g).reduce((a,b)=>a+b,0);
+function uniBoard(P,roster=true){
+ const row=(label,fn)=>`<tr><th class="name">${H(label)}</th>${P.w.map(fn).join('')}</tr>`;
+ const max=Math.max(1,...P.w.map(uniMetric)),barLabel={throws:'All the throws',jumps:'All the foot touches',distance:'All the km',multi:'Relative load'}[uniKind];
+ let meso=0,macro=-1;const extra=row('Phase',x=>`<td class="s${x.st}">${H(x.st===4?'Competition':'Preparation')}</td>`)+row('Mesocycle',x=>{if(x.m!==macro){macro=x.m;meso=0}if(x.pos===1)meso++;return `<td class="s${x.st}">${x.pos&&x.cl? (x.m+1)+'.'+(x.cn||meso)+' · '+x.pos+'/'+x.cl:'–'}</td>`})+row(barLabel,x=>`<td><div class="uni-loadbar" title="${esc(nf(uniMetric(x),1))}"><i style="height:${100*uniMetric(x)/max}%"></i></div></td>`);
+ const athletes=roster?aList().map(([id,a])=>{const ap=planOf(id);return `<tr><th class="name"><button class="uni-link" data-a="athopen" data-v="${esc(id)}">${esc(a.name)}</button></th>${P.w.map(x=>{const f=ap.find(x.mon),aw=f&&ap.w[f.w-1];return aw?`<td class="s${aw.st}" title="${H(SN[aw.st])}">${aw.w}</td>`:'<td>–</td>'}).join('')}</tr>`}).join(''):'';
+ return board(P).replace('</table>',extra+athletes+'</table>');
+}
+function uniWeekBlock(P){uniWeek(P);const x=P.w[ui.w-1];if(!x)return'';const base=legacyWeekBlock(P),at=base.indexOf('<div class="days">');
+ if(at<0)return base;
+ return base.slice(0,at)+`<div class="row uni-week-tools"><button class="btn g" data-a="unishare">${H('Share as a picture')}</button></div><div class="uni-days">${LD.map((l,d)=>{const o=P.at(x.w,d);return `<article class="card uni-day ${o.date===today()?'uni-now':''}"><h3>${H(l)} · ${dt(o.date)}</h3>${o.st===0&&o.train&&sumLine(o)?`<p class="sm">${esc(sumLine(o))}</p>`:''}${dayCard(P,o)}</article>`}).join('')}</div>`
+}
+const weekBlock=P=>{const h=uniWeekBlock(P),x=P.w[ui.w-1];return !x||!x.approaches?h:h.replace('<div class="uni-week-tools">',`<p class="sm"><b>${H('Approaches already included in technical attempts')}:</b> ${x.approaches}${x.approachOnly?' · '+x.approachOnly+' '+H('approach-only attempts'):''}</p><div class="uni-week-tools">`)};
+const uniBasePlan=pages.plan;
+pages.plan=()=>{let html=uniBasePlan(),P=cur();if(P.dead)return html;
+ html=html.replace(/(<button class="chip" data-a="big"[^>]*>[^<]*<\/button>)/,'$1'+`<button class="chip" data-a="unifull">${H(ui.uniFull?'Exit full screen':'Full screen')}</button>`);
+ const oldBoard=board(P),newBoard=uniBoard(P);
+ html=html.replace(oldBoard,newBoard);
+ const oldFold=`<details data-k="board"><summary>${H('The whole macrocycle, week by week')}</summary><div>${newBoard}</div></details>`;
+ // Move the complete board above the daily plan, not hidden under the week.
+ if(html.includes(oldFold)) html=html.replace(oldFold,'');
+ else if(html.includes(newBoard))html=html.replace(newBoard,'');
+ if(ui.uniFull)html=html.replace('class="sheet" id="gcard"','class="sheet uni-full" id="gcard"');
+ const pos=html.indexOf('<div id="week"');
+ if(pos>=0)html=html.slice(0,pos)+uniStageBox(P)+`<h2>${H('Macrocycle board')}</h2>`+newBoard+html.slice(pos);
+ return html;
+};
+const uniBaseToday=pages.today;
+pages.today=()=>{const P=cur();if(P.dead)return `<h1>${H('Today')}</h1><div class="warn">${H('Check the peak meets on Plan: a macro is too short, or the season is too long.')}</div>${uniBtn('plan','Plan')}`;const t=today(),f=P.find(t),x=f&&P.w[f.w-1],np=nextPeak(P,t),m=P.meets.filter(m=>m.f>=t).sort((a,b)=>a.f-b.f)[0],n=P.weeks;
+ const card=m?`<button class="ath uni-nextmeet" data-a="go" data-v="meets"><span><small>${H('Next meet')}</small><b>${esc(m.nm)}</b><small>${dty(m.f)}</small></span><span>›</span></button>`:'';
+ const pr=n&&x?`<div class="card"><div class="row"><b>${H('Season progress')}</b><small>${H('Week')} ${f.w} ${H('of')} ${n}</small></div><div class="uni-progress"><i style="width:${100*f.w/n}%"></i>${P.macros.map(M=>`<span style="left:${Math.min(100,Math.max(0,100*M.end/n))}%" title="${esc(M.peak?M.peak.nm:T('Natural peak of the plan'))}">★</span>`).join('')}</div>${uniStageChip(x)}${uniKey(P)}</div>`:'';
+ let h=uniBaseToday();if(m&&(!np||m.nm!==np.nm))h=h.replace(`<p><b>${H('Next meet')}:</b> ${esc(m.nm)}, ${dt(m.f)}</p>`,'');
+ const heading=`<h2>${H("Today's work")}</h2>`;
+ return h.replace(heading,card+pr+`<div class="row uni-tools">${uniBtn('check','Check in')}${uniBtn('week','Week')}</div>`+heading)
+};
+const uniBaseAthletes=pages.athletes;
+const uniMarks=(id,P)=>{
+ const m={};const add=(k,label,v,lower,date,format)=>{if(!Number.isFinite(+v)||+v<=0)return;(m[k]||(m[k]={label,lower,format,values:[]})).values.push({v:+v,date})};
+ for(const r of Object.values(R)){if(r.aid!==id)continue;
+  if(uniKind==='throws')add(r.ev+'|'+r.imp,T(D.EV[r.ev-1])+' · '+T(r.imp||''),r.dist,false,r.date,v=>nf(v,2)+' m');
+  if(uniKind==='jumps')add(r.ev,T(D.EV[r.ev-1]),r.dist,false,r.date,v=>nf(v,2)+' m');
+  if(uniKind==='distance'&&BP.valid(+r.ds,+r.v))add(r.ds+'|'+(r.timing||'FAT'),r.ds+' m · '+T(r.timing||'FAT'),r.v,true,r.date,v=>ft(v));
+  if(uniKind==='multi')for(const [e,v] of Object.entries(r.m||{}))if(validMark(e,v))add(e,T(EN(e)),v,isT(e),r.date,v=>fm(e,v));
+ }
+ return Object.values(m).map(a=>({...a,values:a.values.sort((a,b)=>a.date.localeCompare(b.date))}));
+};
+function uniProgress(m){
+ if(!m.length)return `<p>${H('No results yet.')}</p>`;
+ return m.map(a=>{const v=a.values,lo=Math.min(...v.map(r=>r.v)),hi=Math.max(...v.map(r=>r.v)),range=hi-lo||1,
+ pts=v.map((r,i)=>[v.length===1?180:16+i*328/(v.length-1),hi===lo?60:104-(a.lower?hi-r.v:r.v-lo)/range*88]);
+ return `<div class="card"><b>${esc(a.label)}</b><p class="sm">${H(a.lower?'Lower time is better.':'Higher mark is better.')}</p><svg class="uni-plot" role="img" aria-label="${esc(a.label)}" viewBox="0 0 360 120"><path d="M16 104H344" stroke="currentColor" opacity=".25"/><polyline fill="none" stroke="#397bc9" stroke-width="3" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#397bc9"><title>${esc(v[i].date+' '+a.format(v[i].v))}</title></circle>`).join('')}</svg><div class="row"><small>${esc(v[0].date)} · ${esc(a.format(v[0].v))}</small><small>${esc(v[v.length-1].date)} · ${esc(a.format(v[v.length-1].v))}</small></div><p><b>${H('best')}:</b> ${esc(a.format(a.lower?lo:hi))}</p></div>`
+ }).join('')
+}
+function uniAth(id){
+ const a=A[id],P=planOf(id);if(P.dead)return `<button class="back" data-a="athclose">‹ ${H('Athletes')}</button><h1>${esc(a.name)}</h1><div class="warn">${H('Check the peak meets of this athlete.')}</div><button class="btn full" data-a="athedit">${H('Change')}</button>`;const f=P.find(today()),np=nextPeak(P,today()),marks=uniMarks(id,P),rs=Object.entries(R).filter(([,r])=>r.aid===id).sort((x,y)=>y[1].date.localeCompare(x[1].date)),cs=Object.entries(C).filter(([,c])=>c[id]).sort((x,y)=>y[0].localeCompare(x[0])),s=stats(id,0,1e6);
+ uniWeek(P);
+ const marksText=uniKind==='distance'?[400,800,1500,3000,5000].map(d=>{const v=bestT(id,d);return v?`<span>${d} m · ${ft(v)}</span>`:''}).join(''):marks.map(a=>`<span>${esc(a.label)} · ${esc(a.format((a.lower?Math.min:Math.max)(...a.values.map(r=>r.v))))}</span>`).join('');
+ const tests=Object.values(X).filter(t=>t.aid===id).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<p><b>${H(D.TN[t.test])}</b> · ${esc(t.val)} · ${esc(t.date)}</p>`).join('');
+ const journal=cs.filter(([,c])=>c[id].tr||c[id].seen||c[id].dec||c[id].note).map(([k,c])=>{const q=c[id];return `<p><b>${dt(day(k.slice(1)))}</b> · ${H(q.tr||'')} ${H(q.dec||'')} ${H(q.seen||'')} ${esc(q.note||'')}</p>`}).join('');
+ const ready=cs.filter(([,c])=>advOf(c[id])).map(([k,c])=>{const q=c[id],v=advOf(q);return `<p><b>${dt(day(k.slice(1)))}</b> · <span class="adv ${v}">${H(AV[v])}</span> ${H(q.sleep||'')} · ${H(q.energy||'')} · ${H(q.sore||'')} ${H(q.where||'')} ${esc(q.p10||'')}</p>`}).join('');
+ const noLog=`<p>${H('Nothing logged yet.')}</p>`,noRes=`<p>${H('No results yet.')}</p>`;
+ const peaks=P.macros.map(M=>`<p><b>${H('Macro')} ${M.m+1}</b> · ${M.peak?esc(M.peak.nm)+' · '+dty(M.peak.d):H('Natural peak of the plan')+' · '+dty(P.start+M.end*7-2)}</p>`).join('');
+ const meetList=P.meets.map(m=>`<p><b>${esc(m.nm)}</b> · ${dty(m.f)}</p>`).join('');
+ const sections=[
+ ['week',"This week's training",P.dead?'':weekBlock(P)],
+ ['limits','Limits',`<button class="btn g full" data-a="unilimits" data-v="${esc(id)}">${H('Limits')} · ${D.GR[a.g]}</button>`],
+ ['edit','Change event / PBs / meets',`<button class="btn full" data-a="athedit">${H('Change')}</button>`+(uniKind==='distance'&&P.g>2?`<button class="btn g full" data-a="apace" data-v="${esc(id)}">${H('The paces of this athlete')}</button>`:'')],
+ ['season','Season and peaks',P.dead?'':`<div class="sheet ${ui.uniFull?'uni-full':''}" id="gcard"><div class="row"><button class="chip" data-a="big">${H(ui.big?'Fit the screen':'Bigger')}</button><button class="chip" data-a="unifull">${H(ui.uniFull?'Exit full screen':'Full screen')}</button></div>${graph(P)}${readout(P)}</div>${uniStageBox(P)}${peaks}`],
+ ['weeks','All the weeks',P.dead?'':uniBoard(P,false)],
+ ['load','Load each week',P.dead?'':totals(P,grp(a.g),false)],
+ ['journal','Journal',(a.notes?`<p>${esc(a.notes)}</p>`:'')+(journal||noLog)],
+ ['ready','Readiness',ready||noLog],
+ ['progress','Progress',uniProgress(marks)],
+ ['tests','Tests and results',uniBtn('tests','Tests')+tests+`<details data-k="nr"><summary>+ ${H('New result')}</summary><div>${resForm(id)}</div></details>`+(rs.map(([i,r])=>resRow(i,r)).join('')||noRes)],
+ ['done','Planned against done',`<div class="kv"><div><span class="big">${nf(s.dn,1)} / ${nf(s.pl,1)}</span><small>${H({throws:'Throws',jumps:'Foot touches',distance:'km',multi:'Sessions'}[uniKind])}</small></div><div><span class="big">${s.came} / ${s.tot}</span><small>${H('days trained')}</small></div></div><p class="sm">${H('Counted from the days you logged. Missed work is lost: nobody makes it up.')}</p>`],
+ ['pb','PBs and targets',uniKind==='multi'?bestTable(id,P):`<div class="uni-pbs">${marksText||noRes}</div>${a.goal?`<p>${H('goal')}: ${esc(a.goal)}</p>`:''}`],
+ ['meets','Meets',meetList||`<p>${H('No meets')}</p>`]
+ ];
+ return `<button class="back" data-a="athclose">‹ ${H('Athletes')}</button><div class="uni-athhero" style="--stage:${f?SD[P.w[f.w-1].st]:'#1f4f99'}"><div class="row"><div class="uni-avatar">${uniInitial(a)}</div><div class="uni-athname"><h1>${esc(a.name)}</h1><p>${D.GR[a.g]}${a.age?', '+esc(a.age)+' '+H('years'):''} · ${esc(evName(P))}</p></div></div><div class="uni-pbs">${marksText}</div>${np?`<p>★ ${H('To the next peak')}: ${esc(np.nm)} · ${dty(np.d)}</p>`:''}</div>${P.bad?`<div class="warn">${H('Check the peak meets of this athlete.')}</div>`:''}<div class="chips uni-jump">${sections.map(([k,l])=>`<button class="chip" data-a="unijump" data-v="${k}">${H(l)}</button>`).join('')}</div>${sections.map(([k,l,h])=>uniFold(k,l,h)).join('')}`
+}
+pages.athletes=()=>{if(ui.ath==='new'||ui.edit)return uniBaseAthletes();if(ui.ath&&A[ui.ath])return uniAth(ui.ath);const al=aList();if(!al.length)return uniBaseAthletes();
+ return `<div class="row"><h1>${H('Athletes')}</h1><button class="btn" data-a="addath">+ ${H('Add')}</button></div>${al.map(([id,a])=>{const P=planOf(id),f=P.find(today());return `<button class="ath uni-roster" data-a="athopen" data-v="${esc(id)}"><span class="uni-avatar">${uniInitial(a)}</span><span><b>${esc(a.name)}</b><small>${D.GR[a.g]}${a.age?', '+esc(a.age)+' '+H('years'):''} · ${esc(evName(P))}</small></span>${uniStageChip(f&&P.w[f.w-1])}</button>`}).join('')}`
+};
+pages.week=()=>{const P=cur();return `<h1>${H('Week')}</h1><div class="groups">${D.GR.map((g,i)=>`<button class="chip ${P.g===i&&!S.ath?'on':''}" data-a="grp" data-v="${i}">${g}</button>`).join('')}</div>${aList().length?`<label class="f">${H('Or one athlete')}<select data-c="path"><option value="">${H('The whole group')}</option>${aList().map(([id,a])=>`<option value="${esc(id)}" ${id===S.ath?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`:''}${P.dead?`<p>${H('Outside the season.')}</p>`:weekBlock(P)}`};
+const uniMore=pages.more;
+pages.more=()=>uniMore().replace(`<h1>${H('More')}</h1>`,`<h1>${H('More')}</h1><div class="row uni-tools">${uniBtn('check','Check in')}${uniBtn('week','Week')}${uniBtn('watch','Stopwatch')}${uniBtn('rest','Rest countdown')}</div>`);
+NAV.splice(2,1,['meets','Meets']);ic.meets='<path d="M5 3h14v5c0 5-3 7-7 7S5 13 5 8V3zM5 5H2v3c0 3 2 4 4 4m13-7h3v3c0 3-2 4-4 4M12 15v5m-5 1h10"/>';
+const uniGo=act.go;act.go=e=>{ui.uniFull=false;uniGo(e)};
+act.unijump=e=>{const d=$('#uni-'+e.v);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}};
+act.unilimits=e=>{const a=A[e.v],p=planOf(e.v);go('limits');ui.lg=uniKind==='distance'?p.g:p.ac;render(true)};
+act.unifull=()=>{const el=$('#gcard');if(!el)return;ui.uniFull=!ui.uniFull;render(true)};
+const oldWkgo=act.wkgo;act.wkgo=e=>{ui.uniFull=false;if(ui.p==='athletes')ui.open.add('athletes'+ui.ath+':uni-week');oldWkgo(e)};
+const oldToweek=act.toweek;act.toweek=()=>{if(ui.uniFull){ui.uniFull=false;render(true)}if(ui.p==='athletes'){const el=$('#uni-week');if(el)el.open=true}oldToweek()};
+const uniClocks={watch:{elapsed:0,start:0,run:false},rest:{elapsed:0,start:0,run:false,duration:60}};
+const uniTime=k=>{const c=uniClocks[k],v=c.elapsed+(c.run?Math.max(0,Date.now()-c.start):0);return k==='rest'?Math.max(0,c.duration*1000-v):v};
+const uniFmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function uniTimer(k){const c=uniClocks[k];return `<h1>${H(k==='rest'?'Rest countdown':'Stopwatch')}</h1><div class="card uni-timer"><output id="uni-clock">${uniFmt(uniTime(k))}</output>${k==='rest'?`<label class="f">${H('Seconds')}<input id="uni-seconds" type="number" min="1" max="7200" value="${c.duration}" data-c="uniduration" ${c.run?'disabled':''}></label>`:''}<div class="row"><button class="btn" data-a="uniclok" data-v="${k}">${H(c.run?'Pause':'Start')}</button><button class="btn g" data-a="unireset" data-v="${k}">${H('Reset')}</button></div><p id="uni-clock-end" aria-live="polite">${k==='rest'&&!uniTime(k)?H('Rest complete'):''}</p></div>`}
+pages.watch=()=>uniTimer('watch');pages.rest=()=>uniTimer('rest');
+act.uniclok=e=>{const c=uniClocks[e.v];if(c.run){c.elapsed+=Date.now()-c.start;c.run=false}else{if(!uniTime(e.v)&&e.v==='rest')c.elapsed=0;c.start=Date.now();c.run=true}render(true)};
+act.unireset=e=>{const c=uniClocks[e.v];c.elapsed=0;c.run=false;render(true)};
+chg.uniduration=e=>{const v=Number(e.v);if(Number.isFinite(v)&&v>=1&&v<=7200){uniClocks.rest.duration=Math.round(v);uniClocks.rest.elapsed=0}render(true)};
+if(typeof setInterval==='function')setInterval(()=>{const c=uniClocks.rest;if(c.run&&!uniTime('rest')){c.run=false;c.elapsed=c.duration*1000;if(ui.p==='rest')render(true)}if(ui.p==='watch'||ui.p==='rest'){const e=$('#uni-clock');if(e)e.textContent=uniFmt(uniTime(ui.p))}},200);
+act.unishare=()=>{try{
+ const P=ui.p==='athletes'&&A[ui.ath]?planOf(ui.ath):cur(),x=P.w[ui.w-1];if(!x)return;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),lines=[];
+ const wrap=(s,font)=>{ctx.font=font;let l='';for(const w of String(s).split(/\s+/)){if(ctx.measureText(l+' '+w).width>930&&l){lines.push([l,font]);l=w}else l+=(l?' ':'')+w}if(l)lines.push([l,font])};
+ wrap(T('Week')+' '+x.w+' · '+dty(x.mon)+' – '+dty(x.mon+6),'bold 32px sans-serif');wrap(evName(P)+' · '+D.GR[P.g],'26px sans-serif');
+ for(let d=0;d<7;d++){const o=P.at(x.w,d),html=dayCard(P,o),doc=document.createElement('div');doc.innerHTML=html.replace(/<\/(div|p|li|small|h[1-6])>/g,'</$1>\n').replace(/<br\s*\/?\s*>/g,'\n');lines.push(['','24px sans-serif']);wrap(T(LD[d])+' · '+dt(o.date),'bold 28px sans-serif');for(const line of doc.textContent.split('\n').map(s=>s.trim()).filter(Boolean))wrap(line,'24px sans-serif')}
+ canvas.width=1000;canvas.height=lines.length*37+70;ctx.fillStyle='#07152e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fcd116';ctx.fillRect(0,0,1000,9);lines.forEach(([s,font],i)=>{ctx.font=font;ctx.fillStyle=font.startsWith('bold')?'#fcd116':'#eef2f8';ctx.fillText(s,35,50+i*37)});
+ canvas.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'training-week-'+x.w+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)},'image/png')
+ }catch(e){toast(T('Picture could not be created.'))}};
+
 loadLocal();sync();const h0=location.hash.slice(1);if(pages[h0])ui.p=h0;render();connect();
 window.__app={ui,go,render,get S(){return S},get A(){return A},planOf,cur,items};
 }

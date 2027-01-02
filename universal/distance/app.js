@@ -138,7 +138,7 @@ const dayPick=(P,own)=>{if(P.dead)return'';const mv=WK.some(([k])=>P.mine(k))||O
 const hard=P=>{const h=P.wd.filter(d=>[3,4,5].some(k=>P.lim[k]>0&&P.week[k].includes(d))),b=h.filter(d=>h.includes(d+1)).map(d=>`${T(LD[d])} ${T('and')} ${T(LD[d+1])}`);return b.length?`<div class="warn">${H('Two hard days together')}: ${esc(b.join(', '))}. ${H('An easier day between them is better. You decide.')}</div>`:''};
 const dayFold=(P,own)=>`<details data-k="days"><summary><span>${H('Choose the days and the work')}<small>${P.wd?P.wd.map(d=>H(MON[d])).join(' · '):''}</small></span></summary><div>${dayPick(P,own)}</div></details>`;
 const wkKv=P=>{const x=P.w[ui.w-1],q=x.r.t[3]+x.r.t[4]+(x.r.t[5]+x.r.t[6]+x.r.t[1])/1000;return [[nf(x.r.km,1),'km of running'],[nf(x.r.t[0],1),'easy km'],[nf(x.r.t[2],1),'steady km'],[nf(q,1),'fast km']]};
-const weekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0||ui.d>6)ui.d=x.mon<=t&&t<x.mon+7?t-x.mon:0;
+const legacyWeekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0||ui.d>6)ui.d=x.mon<=t&&t<x.mon+7?t-x.mon:0;
   const tags=[x.left?'come-down':'',x.big?'meet week':'',x.hol?'holiday: easy week':'',!x.left&&x.pos===x.cl&&x.cl>1?'easy week':'',x.top.some(Boolean)?'top week':''].filter(Boolean);
   const os=[0,1,2,3,4,5,6].map(d=>P.at(x.w,d)),o=os[ui.d];
   return `<div id="week" class="wk st${x.st}"><h2>${H('Week')} ${x.w} ${H('of')} ${P.weeks}</h2><p>${dt(x.mon)} - ${dty(x.mon+6)} · ${H('macro')} ${x.m+1}, ${H('week')} ${x.k}</p><div class="tags"><span>${H(SN[x.st])}</span>${tags.map(s=>`<span>${H(s)}</span>`).join('')}</div></div>
@@ -146,7 +146,7 @@ const weekBlock=P=>{const x=P.w[ui.w-1];if(!x)return'';const t=today();if(ui.d<0
   <div class="kv">${wkKv(P).map(([v,l])=>`<div><span class="big">${v}</span><small>${H(l)}</small></div>`).join('')}</div>
   <div class="days">${os.map((q,d)=>`<button data-a="d" data-v="${d}" class="${d===ui.d?'on':''} ${q.st===1?'comp':!q.train&&q.st<2?'rest':''} ${q.date===t?'now':''}">${H(MON[d])}<small>${new Date(q.date*864e5).getUTCDate()}</small></button>`).join('')}</div>
   <h3>${H(LD[ui.d])} ${dt(o.date)}</h3>${o.st===0&&o.train?`<p class="sm">${esc(sumLine(o,P))}</p>`:''}<div style="margin-top:10px">${dayCard(P,o)}</div>`};
-const nextPeak=(P,t)=>{const M=P.macros.find(M=>M.peak?M.peak.d>=t:P.cfg.start+M.end*7-2>=t);return M&&{d:M.peak?M.peak.d:P.start+M.end*7-2,nm:M.peak?M.peak.nm:T('Natural peak of the plan'),real:!!M.peak}};
+const nextPeak=(P,t)=>{const M=P.macros.find(M=>M.peak?M.peak.d>=t:P.start+M.end*7-2>=t);return M&&{d:M.peak?M.peak.d:P.start+M.end*7-2,nm:M.peak?M.peak.nm:T('Natural peak of the plan'),real:!!M.peak}};
 const advOf=c=>{if(!c||!['pain','sleep','energy','sore'].some(k=>c[k]))return'';if(c.pain==='Yes'||+c.p10>=4)return'HOLD';if(!(c.pain&&c.sleep&&c.energy&&c.sore))return'INC';return c.sleep==='Poor'||c.energy==='Low'||c.sore==='High'?'LESS':'READY'};
 const AV={READY:'Ready',LESS:'Less work?',HOLD:'Hold, look at it first',INC:'Not finished'};
 const aList=()=>Object.entries(A).sort((a,b)=>a[1].g-b[1].g||a[1].name.localeCompare(b[1].name));
@@ -341,12 +341,139 @@ const chg={
  own(e){gset('tot',num(e.v)||'');render(true)}
 };
 const arg=el=>({v:el.dataset.v??el.value,k:el.dataset.k,i:el.dataset.i,id:el.dataset.id});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!act[b.dataset.a])return;const k=['a','k','v','id','i'].filter(x=>b.dataset[x]!==undefined).map(x=>`[data-${x}="${CSS.escape(b.dataset[x])}"]`).join(''),y=b.getBoundingClientRect().top,fix=!/^(wkgo|done|toweek|ckopen|addmeet|go|athopen|big)$/.test(b.dataset.a);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!act[b.dataset.a])return;const k=['a','k','v','id','i'].filter(x=>b.dataset[x]!==undefined).map(x=>`[data-${x}="${CSS.escape(b.dataset[x])}"]`).join(''),y=b.getBoundingClientRect().top,fix=!/^(wkgo|done|toweek|ckopen|addmeet|go|athopen|big|unijump|unifull)$/.test(b.dataset.a);
   act[b.dataset.a](arg(b));if(fix){const e2=main.querySelector(k);if(e2&&e2.getBoundingClientRect().height)scrollBy(0,e2.getBoundingClientRect().top-y)}});
 document.addEventListener('change',e=>{const b=e.target.closest('[data-c]');if(b&&chg[b.dataset.c])chg[b.dataset.c]({v:b.value,k:b.dataset.k,i:b.dataset.i,id:b.dataset.id})});
 document.addEventListener('input',e=>{const b=e.target.closest('[data-c="af"],[data-c="rf"]');if(b&&b.tagName==='INPUT'){const o=b.dataset.c==='af'?ui.af:ui.rf;if(o)o[b.dataset.k]=b.value}});
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==rw){rw=innerWidth;render(true)}});
 addEventListener('hashchange',()=>{const p=location.hash.slice(1);if(pages[p]&&p!==ui.p)go(p)});
+/* Universal interface: presentations only; all work comes from the existing plan. */
+const uniKind='distance';
+const uniBtn=(p,l)=>`<button class="btn g" data-a="go" data-v="${p}">${H(l)}</button>`;
+const uniInitial=a=>esc(String(a.name||'').trim().split(/\s+/).slice(0,2).map(s=>s[0]||'').join('').toUpperCase());
+const uniWeek=P=>{if(!ui.w||ui.w>P.weeks)ui.w=(P.find(today())||{}).w||1;return ui.w};
+const uniStageChip=x=>x?`<span class="uni-stage" style="--stage:${SD[x.st]}">${H(SN[x.st])}</span>`:`<small>${H('Outside the season.')}</small>`;
+const uniFold=(key,label,html)=>`<details id="uni-${key}" data-k="uni-${key}"><summary>${H(label)}</summary><div>${html}</div></details>`;
+const uniKey=P=>`<div class="uni-stage-key">${SN.slice(1).map((s,i)=>{const n=P.w.filter(w=>w.st===i+1).length;return n?`<span style="--stage:${SD[i+1]}">${H(s)} · ${n} ${H('weeks')}</span>`:''}).join('')}</div>`;
+function uniStageBox(P){
+ const x=P.w[uniWeek(P)-1];if(!x)return '';
+ const ws=P.w.filter(w=>w.m===x.m&&w.st===x.st),first=ws[0],last=ws[ws.length-1];
+ const peaks=NM.map((n,i)=>{const a=ws.filter(w=>w.top&&w.top[i]).map(w=>w.w);return a.length?`<li>${H(n)}: ${H('Week')} ${a.join(', ')}</li>`:''}).join('');
+ const purposes=['','Build the general base.','Develop event-specific work.','Prepare for competition.','Compete and maintain form.'];
+ return `<section class="card uni-stagebox" style="--stage:${SD[x.st]}"><h3>${H(SN[x.st])} · ${H('Macro')} ${x.m+1}</h3><p>${H(purposes[x.st])}</p><p class="sm">${dt(first.mon)} – ${dty(last.mon+6)} · ${ws.length} ${H('weeks')}</p>${peaks?`<b>${H('Top weeks')}</b><ul>${peaks}</ul>`:`<p class="sm">${H('No top week in this stage.')}</p>`}</section>${uniKey(P)}`
+}
+const uniMetric=x=>uniKind==='throws'?x.actual.slice(0,5).reduce((a,b)=>a+b,0):uniKind==='jumps'?x.a[1]+x.a[2]+x.a[5]+x.a[8]:uniKind==='distance'?x.r.km:x.g.reduce((a,b)=>a+b,0);
+function uniBoard(P,roster=true){
+ const row=(label,fn)=>`<tr><th class="name">${H(label)}</th>${P.w.map(fn).join('')}</tr>`;
+ const max=Math.max(1,...P.w.map(uniMetric)),barLabel={throws:'All the throws',jumps:'All the foot touches',distance:'All the km',multi:'Relative load'}[uniKind];
+ let meso=0,macro=-1;const extra=row('Phase',x=>`<td class="s${x.st}">${H(x.st===4?'Competition':'Preparation')}</td>`)+row('Mesocycle',x=>{if(x.m!==macro){macro=x.m;meso=0}if(x.pos===1)meso++;return `<td class="s${x.st}">${x.pos&&x.cl? (x.m+1)+'.'+(x.cn||meso)+' · '+x.pos+'/'+x.cl:'–'}</td>`})+row(barLabel,x=>`<td><div class="uni-loadbar" title="${esc(nf(uniMetric(x),1))}"><i style="height:${100*uniMetric(x)/max}%"></i></div></td>`);
+ const athletes=roster?aList().map(([id,a])=>{const ap=planOf(id);return `<tr><th class="name"><button class="uni-link" data-a="athopen" data-v="${esc(id)}">${esc(a.name)}</button></th>${P.w.map(x=>{const f=ap.find(x.mon),aw=f&&ap.w[f.w-1];return aw?`<td class="s${aw.st}" title="${H(SN[aw.st])}">${aw.w}</td>`:'<td>–</td>'}).join('')}</tr>`}).join(''):'';
+ return board(P).replace('</table>',extra+athletes+'</table>');
+}
+function uniWeekBlock(P){uniWeek(P);const x=P.w[ui.w-1];if(!x)return'';const base=legacyWeekBlock(P),at=base.indexOf('<div class="days">');
+ if(at<0)return base;
+ return base.slice(0,at)+`<div class="row uni-week-tools"><button class="btn g" data-a="unishare">${H('Share as a picture')}</button></div><div class="uni-days">${LD.map((l,d)=>{const o=P.at(x.w,d);return `<article class="card uni-day ${o.date===today()?'uni-now':''}"><h3>${H(l)} · ${dt(o.date)}</h3>${o.st===0&&o.train&&sumLine(o)?`<p class="sm">${esc(sumLine(o))}</p>`:''}${dayCard(P,o)}</article>`}).join('')}</div>`
+}
+const weekBlock=uniWeekBlock;
+const uniBasePlan=pages.plan;
+pages.plan=()=>{let html=uniBasePlan(),P=cur();if(P.dead)return html;
+ html=html.replace(/(<button class="chip" data-a="big"[^>]*>[^<]*<\/button>)/,'$1'+`<button class="chip" data-a="unifull">${H(ui.uniFull?'Exit full screen':'Full screen')}</button>`);
+ const oldBoard=board(P),newBoard=uniBoard(P);
+ html=html.replace(oldBoard,newBoard);
+ const oldFold=`<details data-k="board"><summary>${H('The whole macrocycle, week by week')}</summary><div>${newBoard}</div></details>`;
+ // Move the complete board above the daily plan, not hidden under the week.
+ if(html.includes(oldFold)) html=html.replace(oldFold,'');
+ else if(html.includes(newBoard))html=html.replace(newBoard,'');
+ if(ui.uniFull)html=html.replace('class="sheet" id="gcard"','class="sheet uni-full" id="gcard"');
+ const pos=html.indexOf('<div id="week"');
+ if(pos>=0)html=html.slice(0,pos)+uniStageBox(P)+`<h2>${H('Macrocycle board')}</h2>`+newBoard+html.slice(pos);
+ return html;
+};
+const uniBaseToday=pages.today;
+pages.today=()=>{const P=cur();if(P.dead)return `<h1>${H('Today')}</h1><div class="warn">${H('Check the peak meets on Plan: a macro is too short, or the season is too long.')}</div>${uniBtn('plan','Plan')}`;const t=today(),f=P.find(t),x=f&&P.w[f.w-1],np=nextPeak(P,t),m=P.meets.filter(m=>m.f>=t).sort((a,b)=>a.f-b.f)[0],n=P.weeks;
+ const card=m?`<button class="ath uni-nextmeet" data-a="go" data-v="meets"><span><small>${H('Next meet')}</small><b>${esc(m.nm)}</b><small>${dty(m.f)}</small></span><span>›</span></button>`:'';
+ const pr=n&&x?`<div class="card"><div class="row"><b>${H('Season progress')}</b><small>${H('Week')} ${f.w} ${H('of')} ${n}</small></div><div class="uni-progress"><i style="width:${100*f.w/n}%"></i>${P.macros.map(M=>`<span style="left:${Math.min(100,Math.max(0,100*M.end/n))}%" title="${esc(M.peak?M.peak.nm:T('Natural peak of the plan'))}">★</span>`).join('')}</div>${uniStageChip(x)}${uniKey(P)}</div>`:'';
+ let h=uniBaseToday();if(m&&(!np||m.nm!==np.nm))h=h.replace(`<p><b>${H('Next meet')}:</b> ${esc(m.nm)}, ${dt(m.f)}</p>`,'');
+ const heading=`<h2>${H("Today's work")}</h2>`;
+ return h.replace(heading,card+pr+`<div class="row uni-tools">${uniBtn('check','Check in')}${uniBtn('week','Week')}</div>`+heading)
+};
+const uniBaseAthletes=pages.athletes;
+const uniMarks=(id,P)=>{
+ const m={};const add=(k,label,v,lower,date,format)=>{if(!Number.isFinite(+v)||+v<=0)return;(m[k]||(m[k]={label,lower,format,values:[]})).values.push({v:+v,date})};
+ for(const r of Object.values(R)){if(r.aid!==id)continue;
+  if(uniKind==='throws')add(r.ev+'|'+r.imp,T(D.EV[r.ev-1])+' · '+T(r.imp||''),r.dist,false,r.date,v=>nf(v,2)+' m');
+  if(uniKind==='jumps')add(r.ev,T(D.EV[r.ev-1]),r.dist,false,r.date,v=>nf(v,2)+' m');
+  if(uniKind==='distance'&&BP.valid(+r.ds,+r.v))add(r.ds+'|'+(r.timing||'FAT'),r.ds+' m · '+T(r.timing||'FAT'),r.v,true,r.date,v=>ft(v));
+  if(uniKind==='multi')for(const [e,v] of Object.entries(r.m||{}))add(e,T(EN(e)),v,isT(e),r.date,v=>fm(e,v));
+ }
+ return Object.values(m).map(a=>({...a,values:a.values.sort((a,b)=>a.date.localeCompare(b.date))}));
+};
+function uniProgress(m){
+ if(!m.length)return `<p>${H('No results yet.')}</p>`;
+ return m.map(a=>{const v=a.values,lo=Math.min(...v.map(r=>r.v)),hi=Math.max(...v.map(r=>r.v)),range=hi-lo||1,
+ pts=v.map((r,i)=>[v.length===1?180:16+i*328/(v.length-1),hi===lo?60:104-(a.lower?hi-r.v:r.v-lo)/range*88]);
+ return `<div class="card"><b>${esc(a.label)}</b><p class="sm">${H(a.lower?'Lower time is better.':'Higher mark is better.')}</p><svg class="uni-plot" role="img" aria-label="${esc(a.label)}" viewBox="0 0 360 120"><path d="M16 104H344" stroke="currentColor" opacity=".25"/><polyline fill="none" stroke="#397bc9" stroke-width="3" points="${pts.map(p=>p.join(',')).join(' ')}"/>${pts.map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="4" fill="#397bc9"><title>${esc(v[i].date+' '+a.format(v[i].v))}</title></circle>`).join('')}</svg><div class="row"><small>${esc(v[0].date)} · ${esc(a.format(v[0].v))}</small><small>${esc(v[v.length-1].date)} · ${esc(a.format(v[v.length-1].v))}</small></div><p><b>${H('best')}:</b> ${esc(a.format(a.lower?lo:hi))}</p></div>`
+ }).join('')
+}
+function uniAth(id){
+ const a=A[id],P=planOf(id);if(P.dead)return `<button class="back" data-a="athclose">‹ ${H('Athletes')}</button><h1>${esc(a.name)}</h1><div class="warn">${H('Check the peak meets of this athlete.')}</div><button class="btn full" data-a="athedit">${H('Change')}</button>`;const f=P.find(today()),np=nextPeak(P,today()),marks=uniMarks(id,P),rs=Object.entries(R).filter(([,r])=>r.aid===id).sort((x,y)=>y[1].date.localeCompare(x[1].date)),cs=Object.entries(C).filter(([,c])=>c[id]).sort((x,y)=>y[0].localeCompare(x[0])),s=stats(id,0,1e6);
+ uniWeek(P);
+ const marksText=uniKind==='distance'?[400,800,1500,3000,5000].map(d=>{const v=bestT(id,d);return v?`<span>${d} m · ${ft(v)}</span>`:''}).join(''):marks.map(a=>`<span>${esc(a.label)} · ${esc(a.format((a.lower?Math.min:Math.max)(...a.values.map(r=>r.v))))}</span>`).join('');
+ const tests=Object.values(X).filter(t=>t.aid===id).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>`<p><b>${H(D.TN[t.test])}</b> · ${esc(t.val)} · ${esc(t.date)}</p>`).join('');
+ const journal=cs.filter(([,c])=>c[id].tr||c[id].seen||c[id].dec||c[id].note).map(([k,c])=>{const q=c[id];return `<p><b>${dt(day(k.slice(1)))}</b> · ${H(q.tr||'')} ${H(q.dec||'')} ${H(q.seen||'')} ${esc(q.note||'')}</p>`}).join('');
+ const ready=cs.filter(([,c])=>advOf(c[id])).map(([k,c])=>{const q=c[id],v=advOf(q);return `<p><b>${dt(day(k.slice(1)))}</b> · <span class="adv ${v}">${H(AV[v])}</span> ${H(q.sleep||'')} · ${H(q.energy||'')} · ${H(q.sore||'')} ${H(q.where||'')} ${esc(q.p10||'')}</p>`}).join('');
+ const noLog=`<p>${H('Nothing logged yet.')}</p>`,noRes=`<p>${H('No results yet.')}</p>`;
+ const peaks=P.macros.map(M=>`<p><b>${H('Macro')} ${M.m+1}</b> · ${M.peak?esc(M.peak.nm)+' · '+dty(M.peak.d):H('Natural peak of the plan')+' · '+dty(P.start+M.end*7-2)}</p>`).join('');
+ const meetList=P.meets.map(m=>`<p><b>${esc(m.nm)}</b> · ${dty(m.f)}</p>`).join('');
+ const sections=[
+ ['week',"This week's training",P.dead?'':weekBlock(P)],
+ ['limits','Limits',`<button class="btn g full" data-a="unilimits" data-v="${esc(id)}">${H('Limits')} · ${D.GR[a.g]}</button>`],
+ ['edit','Change event / PBs / meets',`<button class="btn full" data-a="athedit">${H('Change')}</button>`+(uniKind==='distance'&&P.g>2?`<button class="btn g full" data-a="apace" data-v="${esc(id)}">${H('The paces of this athlete')}</button>`:'')],
+ ['season','Season and peaks',P.dead?'':`<div class="sheet ${ui.uniFull?'uni-full':''}" id="gcard"><div class="row"><button class="chip" data-a="big">${H(ui.big?'Fit the screen':'Bigger')}</button><button class="chip" data-a="unifull">${H(ui.uniFull?'Exit full screen':'Full screen')}</button></div>${graph(P)}${readout(P)}</div>${uniStageBox(P)}${peaks}`],
+ ['weeks','All the weeks',P.dead?'':uniBoard(P,false)],
+ ['load','Load each week',P.dead?'':totals(P,grp(a.g),false)],
+ ['journal','Journal',(a.notes?`<p>${esc(a.notes)}</p>`:'')+(journal||noLog)],
+ ['ready','Readiness',ready||noLog],
+ ['progress','Progress',uniProgress(marks)],
+ ['tests','Tests and results',uniBtn('tests','Tests')+tests+`<details data-k="nr"><summary>+ ${H('New result')}</summary><div>${resForm(id)}</div></details>`+(rs.map(([i,r])=>resRow(i,r)).join('')||noRes)],
+ ['done','Planned against done',`<div class="kv"><div><span class="big">${nf(s.dn,1)} / ${nf(s.pl,1)}</span><small>${H({throws:'Throws',jumps:'Foot touches',distance:'km',multi:'Sessions'}[uniKind])}</small></div><div><span class="big">${s.came} / ${s.tot}</span><small>${H('days trained')}</small></div></div><p class="sm">${H('Counted from the days you logged. Missed work is lost: nobody makes it up.')}</p>`],
+ ['pb','PBs and targets',uniKind==='multi'?bestTable(id,P):`<div class="uni-pbs">${marksText||noRes}</div>${a.goal?`<p>${H('goal')}: ${esc(a.goal)}</p>`:''}`],
+ ['meets','Meets',meetList||`<p>${H('No meets')}</p>`]
+ ];
+ return `<button class="back" data-a="athclose">‹ ${H('Athletes')}</button><div class="uni-athhero" style="--stage:${f?SD[P.w[f.w-1].st]:'#1f4f99'}"><div class="row"><div class="uni-avatar">${uniInitial(a)}</div><div class="uni-athname"><h1>${esc(a.name)}</h1><p>${D.GR[a.g]}${a.age?', '+esc(a.age)+' '+H('years'):''} · ${esc(evName(P))}</p></div></div><div class="uni-pbs">${marksText}</div>${np?`<p>★ ${H('To the next peak')}: ${esc(np.nm)} · ${dty(np.d)}</p>`:''}</div>${P.bad?`<div class="warn">${H('Check the peak meets of this athlete.')}</div>`:''}<div class="chips uni-jump">${sections.map(([k,l])=>`<button class="chip" data-a="unijump" data-v="${k}">${H(l)}</button>`).join('')}</div>${sections.map(([k,l,h])=>uniFold(k,l,h)).join('')}`
+}
+pages.athletes=()=>{if(ui.ath==='new'||ui.edit)return uniBaseAthletes();if(ui.ath&&A[ui.ath])return uniAth(ui.ath);const al=aList();if(!al.length)return uniBaseAthletes();
+ return `<div class="row"><h1>${H('Athletes')}</h1><button class="btn" data-a="addath">+ ${H('Add')}</button></div>${al.map(([id,a])=>{const P=planOf(id),f=P.find(today());return `<button class="ath uni-roster" data-a="athopen" data-v="${esc(id)}"><span class="uni-avatar">${uniInitial(a)}</span><span><b>${esc(a.name)}</b><small>${D.GR[a.g]}${a.age?', '+esc(a.age)+' '+H('years'):''} · ${esc(evName(P))}</small></span>${uniStageChip(f&&P.w[f.w-1])}</button>`}).join('')}`
+};
+pages.week=()=>{const P=cur();return `<h1>${H('Week')}</h1><div class="groups">${D.GR.map((g,i)=>`<button class="chip ${P.g===i&&!S.ath?'on':''}" data-a="grp" data-v="${i}">${g}</button>`).join('')}</div>${aList().length?`<label class="f">${H('Or one athlete')}<select data-c="path"><option value="">${H('The whole group')}</option>${aList().map(([id,a])=>`<option value="${esc(id)}" ${id===S.ath?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`:''}${P.dead?`<p>${H('Outside the season.')}</p>`:weekBlock(P)}`};
+const uniMore=pages.more;
+pages.more=()=>uniMore().replace(`<h1>${H('More')}</h1>`,`<h1>${H('More')}</h1><div class="row uni-tools">${uniBtn('check','Check in')}${uniBtn('week','Week')}${uniBtn('watch','Stopwatch')}${uniBtn('rest','Rest countdown')}</div>`);
+NAV.splice(2,1,['meets','Meets']);ic.meets='<path d="M5 3h14v5c0 5-3 7-7 7S5 13 5 8V3zM5 5H2v3c0 3 2 4 4 4m13-7h3v3c0 3-2 4-4 4M12 15v5m-5 1h10"/>';
+const uniGo=act.go;act.go=e=>{ui.uniFull=false;uniGo(e)};
+act.unijump=e=>{const d=$('#uni-'+e.v);if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}};
+act.unilimits=e=>{const a=A[e.v],p=planOf(e.v);go('limits');ui.lg=uniKind==='distance'?p.g:p.ac;render(true)};
+act.unifull=()=>{const el=$('#gcard');if(!el)return;ui.uniFull=!ui.uniFull;render(true)};
+const oldWkgo=act.wkgo;act.wkgo=e=>{ui.uniFull=false;if(ui.p==='athletes')ui.open.add('athletes'+ui.ath+':uni-week');oldWkgo(e)};
+const oldToweek=act.toweek;act.toweek=()=>{if(ui.uniFull){ui.uniFull=false;render(true)}if(ui.p==='athletes'){const el=$('#uni-week');if(el)el.open=true}oldToweek()};
+const uniClocks={watch:{elapsed:0,start:0,run:false},rest:{elapsed:0,start:0,run:false,duration:60}};
+const uniTime=k=>{const c=uniClocks[k],v=c.elapsed+(c.run?Math.max(0,Date.now()-c.start):0);return k==='rest'?Math.max(0,c.duration*1000-v):v};
+const uniFmt=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+function uniTimer(k){const c=uniClocks[k];return `<h1>${H(k==='rest'?'Rest countdown':'Stopwatch')}</h1><div class="card uni-timer"><output id="uni-clock">${uniFmt(uniTime(k))}</output>${k==='rest'?`<label class="f">${H('Seconds')}<input id="uni-seconds" type="number" min="1" max="7200" value="${c.duration}" data-c="uniduration" ${c.run?'disabled':''}></label>`:''}<div class="row"><button class="btn" data-a="uniclok" data-v="${k}">${H(c.run?'Pause':'Start')}</button><button class="btn g" data-a="unireset" data-v="${k}">${H('Reset')}</button></div><p id="uni-clock-end" aria-live="polite">${k==='rest'&&!uniTime(k)?H('Rest complete'):''}</p></div>`}
+pages.watch=()=>uniTimer('watch');pages.rest=()=>uniTimer('rest');
+act.uniclok=e=>{const c=uniClocks[e.v];if(c.run){c.elapsed+=Date.now()-c.start;c.run=false}else{if(!uniTime(e.v)&&e.v==='rest')c.elapsed=0;c.start=Date.now();c.run=true}render(true)};
+act.unireset=e=>{const c=uniClocks[e.v];c.elapsed=0;c.run=false;render(true)};
+chg.uniduration=e=>{const v=Number(e.v);if(Number.isFinite(v)&&v>=1&&v<=7200){uniClocks.rest.duration=Math.round(v);uniClocks.rest.elapsed=0}render(true)};
+if(typeof setInterval==='function')setInterval(()=>{const c=uniClocks.rest;if(c.run&&!uniTime('rest')){c.run=false;c.elapsed=c.duration*1000;if(ui.p==='rest')render(true)}if(ui.p==='watch'||ui.p==='rest'){const e=$('#uni-clock');if(e)e.textContent=uniFmt(uniTime(ui.p))}},200);
+act.unishare=()=>{try{
+ const P=ui.p==='athletes'&&A[ui.ath]?planOf(ui.ath):cur(),x=P.w[ui.w-1];if(!x)return;
+ const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),lines=[];
+ const wrap=(s,font)=>{ctx.font=font;let l='';for(const w of String(s).split(/\s+/)){if(ctx.measureText(l+' '+w).width>930&&l){lines.push([l,font]);l=w}else l+=(l?' ':'')+w}if(l)lines.push([l,font])};
+ wrap(T('Week')+' '+x.w+' · '+dty(x.mon)+' – '+dty(x.mon+6),'bold 32px sans-serif');wrap(evName(P)+' · '+D.GR[P.g],'26px sans-serif');
+ for(let d=0;d<7;d++){const o=P.at(x.w,d),html=dayCard(P,o),doc=document.createElement('div');doc.innerHTML=html.replace(/<\/(div|p|li|small|h[1-6])>/g,'</$1>\n').replace(/<br\s*\/?\s*>/g,'\n');lines.push(['','24px sans-serif']);wrap(T(LD[d])+' · '+dt(o.date),'bold 28px sans-serif');for(const line of doc.textContent.split('\n').map(s=>s.trim()).filter(Boolean))wrap(line,'24px sans-serif')}
+ canvas.width=1000;canvas.height=lines.length*37+70;ctx.fillStyle='#07152e';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#fcd116';ctx.fillRect(0,0,1000,9);lines.forEach(([s,font],i)=>{ctx.font=font;ctx.fillStyle=font.startsWith('bold')?'#fcd116':'#eef2f8';ctx.fillText(s,35,50+i*37)});
+ canvas.toBlob(async blob=>{if(!blob)return;const file=new File([blob],'training-week-'+x.w+'.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000)},'image/png')
+ }catch(e){toast(T('Picture could not be created.'))}};
+
 loadLocal();sync();const h0=location.hash.slice(1);if(pages[h0])ui.p=h0;render();connect();
 window.__app={ui,go,render,get S(){return S},get A(){return A},planOf,cur,items};
 }
