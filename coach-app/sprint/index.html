@@ -5,7 +5,7 @@
 <meta name="copyright" content="© 2026 Ozari Williams · Biomechanics Track and Field. All rights reserved.">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Biomechanics Universal Sprint App</title>
+<title>Biomechanics Sprint and Hurdles App</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -83,8 +83,9 @@ footer .copy{margin-top:8px;font-weight:700;opacity:.9}
 .pac .pcadd{margin:6px 0 4px}
 .pac .pcsurf{margin-top:12px}
 .pac .ccg:has(select){grid-template-columns:repeat(2,1fr)}
+.hupic{display:block;width:100%;max-width:420px;height:auto;margin:6px 0 8px;border-radius:8px}.hupic text{font:600 11px Barlow,sans-serif;fill:currentColor}.hubs{display:flex;align-items:flex-end;gap:1px;height:84px;border-bottom:2px solid #1d2433;margin:4px}.hubs button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end;cursor:pointer}.hubs i{display:block;width:100%;height:var(--h);background:var(--c);border-radius:2px 2px 0 0}.hubx{display:flex;justify-content:space-between;margin:0 4px;font-size:13px}.hucap{width:110px;min-height:44px;font-size:16px;border-radius:10px;border:1px solid #3a5f9e;background:#0d3270;color:#fff;padding:0 10px}
 </style>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Universal Sprint"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sprint and Hurdles"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#0a2a66">
 </head>
 <body>
 
@@ -164,7 +165,7 @@ details.mb>summary{list-style:none;cursor:pointer}details.mb>summary::-webkit-de
  <div class="wrap">
   <div class="brand">
    <img class="blogo" src="data/logo.png" alt="Biomechanics Track and Field logo" width="72" height="72">
-   <div><h1>Biomechanics Universal Sprint App <span class="pro">PRO</span> <button type="button" class="langb" id="langB" data-notr aria-label="Language / Idioma"></button></h1><p>Biomechanics Track and Field · one yearly plan · built from program v109</p></div>
+   <div><h1>Biomechanics Sprint and Hurdles App <span class="pro">PRO</span> <button type="button" class="langb" id="langB" data-notr aria-label="Language / Idioma"></button></h1><p>Biomechanics Track and Field · one yearly plan · built from program v109</p></div>
   </div>
   <nav class="views" id="views" aria-label="Sections">
    <a href="#plan" data-v="plan">Plan</a><a href="#athletes" data-v="athletes" id="navAth" hidden>Athletes</a><a href="#week" data-v="week" class="cnav" hidden>Week</a><a href="#group" data-v="group">Group</a><a href="#paces" data-v="paces">Paces</a><a href="#meets" data-v="meets">Meets</a><a href="#tests" data-v="tests" class="cnav" hidden>Tests</a><a href="#check" data-v="check" class="cnav" hidden>Check</a><a href="#log" data-v="log" class="cnav" hidden>Log</a><a href="#settings" data-v="settings" id="navSet">Settings</a><a href="#library" data-v="library">Library</a>
@@ -1551,7 +1552,7 @@ document.addEventListener('DOMContentLoaded',i18nStart);
 const AGES=['U7','U9','U11','U13','U15','U17','U20','Senior'];
 const PLANS=[9,12,16,18,24];
 const TYPES=['Event Group Development',"Kids' Athletics",'Multi-Event','Performance','Specialisation'];
-const EL=[['Tempo / running games','km'],['Acceleration','km'],['Max velocity (flies)','km'],['Speed endurance','km'],['Special endurance 1','km'],['Special endurance 2','km'],['Circuits','reps'],['Flexibility','min'],['Hills','km'],['Jumps in place','contacts'],['Bounds','contacts'],['Med ball','reps'],['Warm-up and drills','km']];
+const EL=[['Tempo / running games','km'],['Acceleration','km'],['Max velocity (flies)','km'],['Speed endurance','km'],['Special endurance 1','km'],['Special endurance 2','km'],['Circuits','reps'],['Flexibility','min'],['Hills','km'],['Jumps in place','contacts'],['Bounds','contacts'],['Med ball','reps'],['Warm-up and drills','km'],['Hurdles','hurdles']];
 const DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const PROG='master-1';
 const CIRC={"A": ["Prisoner Squats", "Forward Lunge (each leg)", "Single-Leg Toe Touch (each leg)", "Good Mornings", "Leg Raises - front (standing, each leg)", "Leg Raises - side (standing, each leg)", "Calf Raises", "Standing Knee-to-Elbow", "Crane Hold (each leg)", "Push Ups (last - then wash your hands)"], "B": ["Single Leg Squats (each leg)", "Backward Lunge (each leg)", "Single-Leg Toe Touch (each leg)", "Leg Raises - back (standing, each leg)", "Lateral Lunge (each side)", "Knee Drive Hold (each leg)", "Single-Leg Calf Raises (each leg)", "Standing Trunk Twists", "Crane Hold - alternate legs", "Sprint Arm Action (standing, split stance)"]};
@@ -1560,11 +1561,11 @@ const CIRC={"A": ["Prisoner Squats", "Forward Lunge (each leg)", "Single-Leg Toe
 function clrT(t){return String(t).replace(/(Circuit [AB]): 10 x (\d+)/g,'$1: 10 exercises, $2 reps each').replace(/(\d+) (?:x|sets? of) 5 med ball throws(?: \(\d+ throws in all\))?/g,(m,n)=>`Med ball: 5 different throws, ${n} rep${n==='1'?'':'s'} each (${n*5} throws)`).replace('Throws: 1-2 min between sets.','Throws: 1-2 min before the next throw.')}
 function clrD(r){if(r&&Array.isArray(r.s))r.s=r.s.map(x=>typeof x==='string'?clrT(x):x);return r}
 const MEDB=[["Overhead Throw, on your knees", "Kneel, ball over the head, throw forward with the abdominals"], ["Overhead Throw, standing", "Ball over the head, throw forward"], ["Throw, backward", "Overhead throw backwards, full hip extension"], ["Hammer Hip Throw", "Swing the ball from the hip and release it sideways: half on the right side, half on the left"], ["Hop, Backward Throw", "Jump, then throw the ball over your head"]],MEDX=[["Hop, Hop Throw", ""], ["Lunge, Chest Pass", "Step into a lunge and push-pass the ball from the chest"], ["Rocket Jump, Chest Pass", "Rocket jump, then chest pass on landing"], ["Underhand From Laces", "Ball at the feet, swing it up and throw forward underhand"], ["Hop Down", "backward / forward"], ["Throw, forward", "Underhand throw forwards, full hip extension"]],medL=L=>L.map(([a,b])=>`<li><b>${esc(a)}</b>${b?`<br>${esc(b)}`:''}</li>`).join('');
-function sessTx(t,open){t=String(t||'');const m=/Circuit ([AB]):/.exec(t);let h=t.split(/\n+/).filter(Boolean).map(l=>`<span class="txl">${esc(l)}</span>`).join('');
- if(m)h+=`<details class="circ"${open?' open':''}><summary>Circuit ${m[1]}: the 10 exercises</summary><ol>${CIRC[m[1]].map(e=>`<li>${esc(e)}</li>`).join('')}</ol></details>`;if(/Med ball: 5/.test(t))h+=`<details class="circ"${open?' open':''}><summary>Med ball: the 5 throws</summary><ol>${medL(MEDB)}</ol></details><details class="circ"><summary>More med ball throws from the Exercises page</summary><ol>${medL(MEDX)}</ol></details>`;return h}
-const ORD=[12,9,10,1,2,5,4,3,8,6,11,0,7],ORDH=[12,8,1,2,5,4,3,9,10,6,11,0,7];
+function sessTx(t,open){t=String(t||'');const m=/Circuit ([AB])( for hurdlers)?:/.exec(t);let h=t.split(/\n+/).filter(Boolean).map((l,i,A)=>`<span class="txl">${esc(l)}</span>`+(/^First hurdle/.test(l)?huPic(A[i-1],l):'')).join('')+huExtra(t,open);
+ if(m)h+=`<details class="circ"${open?' open':''}><summary>Circuit ${m[1]}: the 10 exercises</summary><ol>${CIRC[(m[2]?'h':'')+m[1]].map(e=>`<li>${esc(e)}</li>`).join('')}</ol></details>`;if(/Med ball: 5/.test(t))h+=`<details class="circ"${open?' open':''}><summary>Med ball: the 5 throws</summary><ol>${medL(MEDB)}</ol></details><details class="circ"><summary>More med ball throws from the Exercises page</summary><ol>${medL(MEDX)}</ol></details>`;return h}
+const ORD=[12,13,9,10,1,2,5,4,3,8,6,11,0,7],ORDH=[12,8,13,1,2,5,4,3,9,10,6,11,0,7];
 function sessOrd(items){const h=items.some(([i,t])=>i===8&&/x 30m hill/.test(t)),O=h?ORDH:ORD;return items.slice().sort((a,b)=>O.indexOf(a[0])-O.indexOf(b[0]))}
-function howSteps(how){return String(how||'').split(/(?<=\. )(?=Drills: |Hills|Accelerations|Flies \(|These can|Then the flat|SE\d: |Full rest before|Speed endurance: |Jumps: |Circuit [AB]: |Med ball throws|Tempo \/ games)/).map(s=>s.trim().replace(/^(Circuit [AB]: [^-]+?) - .*$/,'$1 (the list is under the session)')).filter(Boolean)}
+function howSteps(how){return String(how||'').split(/(?<=\. )(?=Drills: |Stop when|Hills|Accelerations|Flies \(|These can|Then the flat|SE\d: |Full rest before|Speed endurance: |Jumps: |Circuit [AB]: |Med ball throws|Tempo \/ games)/).map(s=>s.trim().replace(/^(Circuit [AB]: [^-]+?) - .*$/,'$1 (the list is under the session)')).filter(Boolean)}
 function howHTML(how){const L=howSteps(how);return L.length>1?`<ol class="hows">${L.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:`<p>${esc(L[0]||'')}</p>`}
 function tempoTx(t){const f=+facNow(),m=/x (\d+)m tempo/.exec(t);return m&&f&&+m[1]>f&&!/edge of a field/.test(t)?t+'\nRun it on a track or around the edge of a field, about 70%. Keep the '+f+' m straight for fast running.':t}
 // the races of this plan on one date
@@ -1583,6 +1584,140 @@ const save=()=>{try{localStorage.setItem('bcs',JSON.stringify(stPick()))}catch(e
 function stPick(){return {age:st.age,plan:18,mac:st.mac,start:st.start,mt:mtOn(st)?1:0,yr:1,mm:st.mm,g2:st.g2||{},gt:st.gt||{},type:st.type,days:st.days,...(st.wk?{wk:st.wk}:{})}}
 function setPick(g){Object.assign(st,{age:g.age,plan:18,mac:+g.mac||st.mac,start:g.start||st.start,mt:mtOn({mt:g.mt,mm:g.mm||{}})?1:0,yr:1,mm:g.mm||st.mm,g2:g.g2||st.g2||{},gt:{...(st.gt||{}),...(g.gt||{})},type:+g.type,days:+g.days,wk:g.wk||null})}
 
+// ===================== HURDLES AND STRENGTH ORDER =====================
+// Works on the weeks the sprint plan has already written. Sprinter = the sprint runs exactly as they are.
+// Hurdler: some flat metres become hurdle metres (never added on top), and each hurdle comes off that week's bounds.
+const HUE=['Sprinter','Sprint hurdler','400 m hurdler'],HUC='#AD1457';
+const HUCAP={U7:0,U9:0,U11:16,U13:24,U15:32,U17:36,U20:42,Senior:46};
+let hu=(()=>{try{return JSON.parse(localStorage.getItem('bcs_hu')||'{}')||{}}catch(e){return {}}})();hu.g=hu.g||{};hu.a=hu.a||{};
+const huSave=()=>{try{localStorage.setItem('bcs_hu',JSON.stringify(hu))}catch(e){}};
+const huCan=(age,ev)=>ev===2?['U17','U20','Senior'].includes(age):!['U7','U9'].includes(age);
+function huSet(o,age){const x=o||{};let ev=+x.ev||0;if(ev&&!huCan(age,ev))ev=huCan(age,1)&&ev!==2?ev:0;return {ev,sex:x.sex==='b'?'b':'g',cap:x.cap==null||x.cap===''||!isFinite(+x.cap)?HUCAP[age]||0:Math.max(0,Math.min(120,+x.cap)),str:hu.str!==0,gym:!!hu.gym&&['U17','U20','Senior'].includes(age)}}
+const huG=age=>huSet(hu.g[age],age),huAof=a=>huSet(hu.a[a.id],amAge(a));
+// ---- how the hurdles stand: heights, gaps, number. q = how far into the build, 0 to 1 ----
+const r1=x=>Math.round(x*10)/10;
+function huKit(age,sex,k,q){const g=sex==='g',y=age==='U13'||age==='U15',gen=k===1;
+ if(age==='U11')return {h1:11,s1:11,gap:gen?5:5.5,ht:gen?'mini hurdles':'low, 40 to 50 cm',n30:3,n50:4,n75:4};
+ if(y)return {h1:gen?13:16,s1:13,gap:gen?7:r1(7.5+.5*q),ht:gen?'low, about 50 cm':g?(k===2?'61 cm':'72 cm'):(k===2?'76 cm':'84 cm'),n30:gen?2:2,n50:4,n75:7};
+ if(g)return {h1:13,s1:13,gap:gen?7.5:r1(8.1+.4*q),ht:gen?'low, 50 to 60 cm':age==='U17'||k===2?'76 cm':'84 cm',n30:2,n50:4,n75:7};
+ const H={U17:['84 cm','91 cm'],U20:['91 cm','99 cm'],Senior:['99 cm','107 cm']}[age]||['84 cm','91 cm'];
+ return {h1:13.7,s1:13.7,gap:gen?8:k===2?r1(8.6+.3*q):Math.min(9.1,r1(8.9+.25*q)),ht:gen?'low, 60 to 76 cm':k===2?H[0]:H[1],n30:2,n50:3,n75:6}}
+const HU4H={g:{U17:'76 cm',U20:'76 cm',Senior:'76 cm'},b:{U17:'84 cm',U20:'91 cm',Senior:'91 cm'}},hu4n=d=>Math.min(10,Math.floor((d-50)/35)+1);
+// ---- read and rewrite the written sessions ----
+function huRuns(t){t=String(t||'');if(!t||/TEST|MEET|from blocks, or|Light ladder:/.test(t))return null;const tot=+((/\((\d+)m\)/.exec(t)||[])[1]||0);let R=[];
+ if(/Ladder:/.test(t)){const b=t.split('Ladder:')[1].split('(')[0];for(const m of b.matchAll(/(\d+)x\s*(\d+)/g))R.push([+m[1],+m[2]])}
+ else{let m=/(\d+)x\((\d+)x\s*(\d+)m\)/.exec(t)||/(\d+)x(\d+)x(\d+)m/.exec(t);if(m)R=[[m[1]*m[2],+m[3]]];else if(m=/(\d+)x (\d+)m/.exec(t))R=[[+m[1],+m[2]]]}
+ const s=R.reduce((a,[n,d])=>a+n*d,0);return R.length&&s===tot?{R,tot,tail:(/\)\s*( - .*| {1,2}@.*)$/.exec(t)||[])[1]||''}:null}
+function huAccTx(R,tail){R=R.filter(x=>x[0]>0);const s=R.reduce((a,[n,d])=>a+n*d,0);if(!s)return '';
+ if(R.length>1)return `Ladder: ${R.map(([n,d])=>n+'x'+d).join(', ')}m (${s}m)${/ - /.test(tail)?tail:' - 3-point start or blocks'}`;
+ const [n,d]=R[0],p=/@/.test(tail)?tail:'';for(const z of [4,3,5,2])if(n>5&&n%z===0)return `${n/z}x(${z}x${d}m) (${s}m)${p}`;return `${n}x ${d}m (${s}m)${p}`}
+// take exactly X metres out, from the last runs first
+function huTake(R,X){const N=R.length,best=new Map([[0,R.map(()=>0)]]);for(let i=N-1;i>=0;i--){for(const [s,c] of [...best])for(let j=1;j<=R[i][0];j++){const v=s+j*R[i][1];if(v>X)break;if(!best.has(v)){const k=c.slice();k[i]=j;best.set(v,k)}}}const c=best.get(X);return c?R.map(([n,d],i)=>[n-c[i],d]):null}
+function huSwapAcc(t,kit,gen,dose){const A=huRuns(t);if(!A||dose<1)return null;let b=null;
+ for(const [L,n] of gen?[[25,1],[30,1]]:[[30,2],[25,1]])for(let m=1;m<=8;m++){const X=m*L;if(X>A.tot*.5)break;const r=huTake(A.R,X);if(!r)continue;const e=Math.abs(m*n-dose)+(L===(gen?25:30)?0:.6);if(!b||e<b.e)b={e,r,m,L,n}}
+ return b&&{t:huAccTx(b.r,A.tail),m:b.m,L:b.L,n:b.n}}
+function huSwapFly(t,kit,Ls,dose){const q=/^(\d+)x fly (\d+\+(\d+))m.*?\((\d+)m\)(\s*@.*)?$/.exec(String(t||''));if(!q||dose<1)return null;const N=+q[1],b=+q[3];if(N*b!==+q[4])return null;let z=null;
+ for(const L of Ls)for(let m=1;m<=8;m++){const X=m*L,n=L===30?kit.n30:L===40?kit.n40||2:L===75?kit.n75:kit.n50;if(X>N*b*.63||X%b)continue;const e=Math.abs(m*n-dose)+(m===1?2:0)+Ls.indexOf(L)*.7;if(!z||e<z.e)z={e,m,L,n,k:N-X/b}}
+ if(!z)return null;const k=z.k,s=k<=5?'':k<=8?` (2 sets: ${Math.ceil(k/2)}+${Math.floor(k/2)})`:` (${Math.ceil(k/4)} sets: max 4/set)`;return {...z,t:k?`${k}x fly ${q[2]}m${s} (${k*b}m)${q[5]||''}`:''}}
+function huSe(t){t=String(t||'');if(!t||/TEST|MEET|Step-down/.test(t))return null;const i=t.indexOf(' — ');if(i<0)return null;const R=[...t.slice(0,i).matchAll(/(\d+)x (\d+)m/g)].map(m=>[+m[1],+m[2]]);return R.length?{R,tail:t.slice(i+3)}:null}
+function huSeTx(Q,R){R=R.filter(x=>x[0]>0);if(!R.length)return '';const n=R.reduce((a,x)=>a+x[0],0),s=R.reduce((a,x)=>a+x[0]*x[1],0),f=Q.tail.split('; ');let c=f[0].split(' | ');
+ if(c.length>1)c=c.filter(x=>R.some(r=>x.startsWith(r[1]+'m:')));if(c.length===1)c[0]=c[0].replace(/^\d+m: /,'');f[0]=c.join(' | ');if(n===1)f[0]=f[0].replace(/^full runs$/,'one full run');
+ return R.map(x=>`${x[0]}x ${x[1]}m`).join(' + ')+` (${s}m) — `+f.filter(x=>n>1||!/between reps|between runs/.test(x)).join('; ')}
+// one run of the day becomes hurdle runs of the same metres
+function huSwapSe(t,Ls,nOf,dose){const Q=huSe(t);if(!Q||dose<1)return null;const n=Q.R.reduce((a,x)=>a+x[0],0);if(n<2)return null;let z=null;
+ for(let i=0;i<Q.R.length;i++)for(let c=1;c<=Math.min(Q.R[i][0],n>3?2:1);c++)for(const L of Ls){const X=c*Q.R[i][1];if(X%L||X/L>6)continue;const m=X/L,e=Math.abs(m*nOf(L)-dose)+Ls.indexOf(L)*.7+(Q.R[i][1]===150?0:.5)-(L===75?1.6:0);if(!z||e<z.e)z={e,i,c,m,L,n:nOf(L)}}
+ if(!z)return null;return {...z,t:huSeTx(Q,Q.R.map((x,i)=>i===z.i?[x[0]-z.c,x[1]]:x))}}
+const huPl=n=>n===1?'hurdle':'hurdles';
+function huLine(kind,z,kit){const s=kind==='start'?`${z.m}x ${z.L}m start over ${z.n} ${huPl(z.n)} (${z.m*z.L}m) = ${z.m*z.n} hurdles`:`${z.m}x ${z.L}m over ${z.n} ${huPl(z.n)}, 3 strides between (${z.m*z.L}m) = ${z.m*z.n} hurdles`,h=kind==='start'||z.L===30?kit.s1:kit.h1;
+ return s+`\nFirst hurdle at ${h}m${z.n>1?`, then ${kit.gap}m apart`:''}. Height: ${kit.ht}.`}
+const HUDR=['Lead leg and trail leg, 5 min: at the side of a low hurdle, then over the middle','Hurdle mobility, 10 min: walk overs, seat change A and B, over-over-under','Lead leg and trail leg, 10 min: at the side of a low hurdle, then over the middle'];
+// one week. x = adapter, c = settings. Returns hurdles cleared fast
+function huWeek(x,c,fac){const k=x.k,age=c.age;if(!c.ev||k===5||!c.cap)return 0;const q=Math.max(0,Math.min(1,(x.q-.5)*2.2)),gen=k===1,kit=huKit(age,c.sex,k,q),F=fac==='Track'?9999:+fac||50;
+ const early=gen&&x.bw<=2,f0=(early?.5:gen?.9:k===4?.65:1)*(x.easy?.7:1)*(x.meet?.7:1)*(x.test?.6:1),want=c.cap*f0;
+ const out=['','','','',''];let N=0,best=null;
+ const big=F>=75&&!gen&&age!=='U11'?[75,50]:[50,75].filter(l=>l<=Math.min(F,age==='U11'?50:75)),Lf=gen&&(age==='U11'||age==='U13'||age==='U15')?[30,50]:big,nOf=L=>L===75?kit.n75:L===30?kit.n30:kit.n50;
+ const run=f=>{const P={n:0,set:[],seg:[],day:['','','','','']},put=(e,d,t)=>P.set.push([e,d,t]),add=(d,s,n,e)=>{P.seg.push([e,d,s]);P.day[d]+=(P.day[d]?'\n':'')+s;P.n+=n};const D=want*f;
+  if(c.ev===1){const a=huSwapAcc(x.get(1,0),kit,gen,D*.25);if(a){put(1,0,a.t);add(0,huLine('start',a,kit),a.m*a.n,1)}
+   const y=huSwapFly(x.get(2,2),kit,Lf.includes(30)?Lf:[...Lf,30],D*.375);if(y){put(2,2,y.t);add(2,huLine('run',y,kit),y.m*y.n,2)}
+   if(!early){const z=huSwapSe(x.get(3,4),big.concat(big.includes(50)?[]:[50]),nOf,D*.375);if(z){put(3,4,z.t);add(4,huLine('run',z,kit),z.m*z.n,3)}}}
+  else{const H=HU4H[c.sex][age]||'76 cm',dr={h1:13,gap:13,n50:3,n40:2,n30:1,n75:5,s1:13,ht:gen?'low, 50 to 60 cm':H};
+   const ln=z=>`${z.m}x ${z.L}m over ${z.n} ${huPl(z.n)}, 4 strides between (${z.m*z.L}m) = ${z.m*z.n} hurdles\nFirst hurdle at 13m, then 13m apart. Height: ${dr.ht}. The lead leg changes at every hurdle.`;
+   const y=huSwapFly(x.get(2,2),dr,[50,40],F>=9999?D*.3:D*.4);if(y){put(2,2,y.t);add(2,ln(y),y.m*y.n,2)}
+   if(F>=9999&&!early){for(const [e,d] of gen?[[5,2]]:[[5,2],[4,0]]){const Q=huSe(x.get(e,d)),i=Q?Q.R.findIndex(r=>r[1]>=150):-1;if(i<0||Q.R.reduce((s,r)=>s+r[0],0)<2||D<hu4n(Q.R[i][1])*.8)continue;const d1=Q.R[i][1],n=hu4n(d1);put(e,d,huSeTx(Q,Q.R.map((r,j)=>j===i?[r[0]-1,r[1]]:r)));add(d,`1x ${d1}m over ${n} hurdles (${d1}m) = ${n} hurdles\nFirst hurdle at 45m, then 35m apart. Height: ${H}. Count the strides between the hurdles.`,n,e)}}
+   else if(!early){const z=huSwapSe(x.get(3,4),[50],()=>3,D*.4);if(z){put(3,4,z.t);add(4,ln(z),z.m*z.n,3)}}}
+  return P};
+ for(let f=1;f>.15;f-=.1){best=run(f);if(best.n<=c.cap&&(best.n<=want*1.15||best.n<=6))break}
+ if(best.n>c.cap)best={n:0,set:[],seg:[],day:['','','','','']};
+ best.set.forEach(([e,d,t])=>{const o=x.get(e,d);x.set(e,d,t);x.how(d,o,t)});N=best.n;
+ const three=!x.get(0,1)&&!x.has(1)&&!x.has(3);
+ const dr=[];for(let d=0;d<5;d++){let t=best.day[d];if(x.has(d)&&!x.meetDay(d)){const q=three?(d<3&&(t||early)?HUDR[0]:''):d===1?HUDR[1]:d===3?HUDR[2]:'';if(q){dr.push([d,q]);t=q+(t?'\n'+t:'')}}if(t){out[d]=t;x.hnote(d,/= \d+ hurdles/.test(t))}}
+ x.hur(out,N,best.seg,dr);x.bounds(-N);
+ x.lines((l)=>l.replace(/^Circuit ([AB]): 10 exercises/,'Circuit $1 for hurdlers: 10 exercises'));return N}
+// ---- strength like the throws: one kind hands over to the next ----
+// 1 circuits, 2 hips and one leg (new, circuits come down so the work stays the same), 3 med ball and fast jumps, 4 bounds climb to the end of specific preparation
+const HIP='Hips and one leg: 4 exercises, 2 sets of 6 each leg, slow',GYMT=k=>k===1?'Weights: 5 lifts, 3 sets of 10':k===2?'Weights: 4 lifts, 4 sets of 5':'Weights: 2 lifts, 2 sets of 4, fast';
+const GYMP={U17:['45 to 55%','65 to 75%','50%'],U20:['50 to 60%','75 to 85%','55%'],Senior:['55 to 65%','80 to 90%','60%']};
+function huStrong(X,c){if(!c.str||['U7','U9','U11'].includes(c.age)){return}
+ const B=new Map();X.forEach((x,i)=>{if(x.k===5)return;if(!B.has(x.b))B.set(x.b,[]);B.get(x.b).push(i)});
+ for(const L of B.values()){const gl=L.filter(i=>X[i].k===1);if(gl.length>=4){const e=gl[gl.length-1];for(const i of L)if(i>=e-2&&i<=e+1&&!X[i].test&&!X[i].meet&&!X[i].easy)X[i].hip()}
+  const M=L.filter(i=>(X[i].k===2||X[i].k===3)&&!X[i].test&&!X[i].meet&&!X[i].easy&&X[i].bn()>0);if(M.length>1){const P=M.map(i=>X[i].bget()).sort((a,b)=>a.n-b.n);M.forEach((i,j)=>X[i].bset(P[j]))}}
+ if(c.gym)X.forEach(x=>{if(x.k<5&&!x.meet&&!x.test)x.gym(GYMT(x.k)+' at '+GYMP[c.age][x.k===1?0:x.k===2?1:2])})}
+const huBnd=/^(\d+) foot contacts - (straight-leg|speed bounds)/,huMeetT=/MEET|TAPER|WEEK BEFORE|PEAK WEEK|racing|Raced/i;
+function huIx(D){if(!D._ix){D._ix=new Map();D.s.forEach((t,i)=>{if(!D._ix.has(t))D._ix.set(t,i)})}return t=>{t=String(t||'');if(!t)return D.s.indexOf('')>=0?D.s.indexOf(''):0;if(!D._ix.has(t)){D._ix.set(t,D.s.length);D.s.push(t)}return D._ix.get(t)}}
+const huCut=(t,n)=>{const m=huBnd.exec(t);if(!m)return [t,0];const k=Math.min(n,+m[1]);return [+m[1]-k?t.replace(m[1],+m[1]-k):'',k]};
+const huHip=t=>t.replace(/^(Circuit [AB](?: for hurdlers)?: 10 exercises, )(\d+)( reps each)/m,(m,a,n,b)=>a+Math.max(5,+n-5)+b+'\n'+HIP);
+function adG(D,w,si){const S=D.s,G=i=>S[i]||'',R=w[8];return {k:stKS(G(w[3]),G(w[2])),b:(w[14]||[])[0]||1,bw:(w[14]||[])[1]||9,q:((w[14]||[])[1]||1)/Math.max(1,(w[14]||[])[2]||20),easy:!!(w[14]||[])[4]||/CHRISTMAS/.test(G(w[1])),meet:huMeetT.test(G(w[1]).replace(/\(meet this week, so no tests\)/,'')),test:/TEST WEEK/.test(G(w[1])),
+ get:(e,d)=>G(R[e][d+1]),set:(e,d,t)=>{R[e][d+1]=si(t)},has:d=>R.some((r,e)=>e<12&&e!==7&&G(r[d+1])),meetDay:d=>/^MEET/.test(G(R[1][d+1])),
+ how(d,o,t){const h=G(w[9][d]);if(o&&h.includes(o))w[9][d]=si(t?h.replace(o,t):h.replace(/Speed endurance: [^.]*\./,''))},
+ hnote(d,f){const h=G(w[9][d]);w[9][d]=si((f?'Hurdles after the warm-up, while the legs are fresh. Stop when the technique goes. ':'')+h);if(f)w[10][d]=si((G(w[10][d])+' Hurdles: 4-6 min between runs.').trim())},
+ hur(o,n,seg,dr){w.hs={seg,dr};R[13]=[si(n?String(n):''),...o.map(si),si(''),si('')]},
+ bounds(n){n=-n;const h0=num(G(R[10][0]));let left=Math.min(n,h0),T=0;const ds=[1,3].filter(d=>huBnd.test(G(R[10][d+1])));ds.forEach((d,i)=>{const [t,k]=huCut(G(R[10][d+1]),i===ds.length-1?left-T:Math.round(left/2));R[10][d+1]=si(t);T+=k});if(T)R[10][0]=si(G(R[10][0]).replace(/^\d+/,h0-T))},
+ lines(f){for(let d=1;d<8;d++)if(G(R[6][d]))R[6][d]=si(f(G(R[6][d])))},
+ hip(){for(let d=1;d<8;d++){const t=G(R[6][d]);if(/^Circuit/.test(t)){R[6][d]=si(huHip(t));w[9][d-1]=si(G(w[9][d-1]).replace(/(Circuit [AB]: 10 exercises, )(\d+)( reps each)/,(m,a,n,b)=>a+Math.max(5,+n-5)+b))}}},
+ gym(t){const c=G(R[6][4]);if(/^Circuit/.test(c)){R[6][4]=si(t);w[9][3]=si(G(w[9][3]).replace(/Circuit B: 10 exercises.*?(?= Med ball throws| Tempo \/ games|$)/,'Weights after the jumps, full rest between sets.'))}},
+ bn:()=>num(G(R[10][0])),bget:()=>({n:num(G(R[10][0])),v:R[10].slice()}),bset(o){R[10]=o.v.slice()}}}
+function adA(w){const R=w.rows,P='Accels: ',L=(d)=>String(R[6]&&R[6][d+2]||'').split('\n'),put=(d,a)=>{R[6][d+2]=a.filter(Boolean).join('\n')},nt=String(w.note||'');
+ const bl=d=>L(d).find(t=>huBnd.test(t))||'',bs=(d,t)=>{const a=L(d),i=a.findIndex(x=>huBnd.test(x));if(i>=0)a[i]=t;else if(t)a.push(t);put(d,a)};
+ return {k:stKS(w.st,w.ph),b:w.b||1,bw:w.k||9,q:(w.k||1)/Math.max(1,w.n||20),easy:!!w.easy,meet:/meet week|before a|tapering|taper week|raced/i.test(nt),test:/test week/i.test(nt)||R.slice(1,3).some(r=>r.slice(2).some(t=>/^TEST/.test(t))),
+ get:(e,d)=>String(R[e][d+2]||'').replace(P,''),set:(e,d,t)=>{R[e][d+2]=t&&e===1?P+t:t},has:d=>R.some((r,i)=>i<7&&r[d+2]),meetDay:d=>/^MEET/.test(String(R[1][d+2]||'')),how(){},hnote(){},
+ hur(o,n,seg,dr){w.hs={seg,dr};if(o.some(Boolean))R.push(['Hurdles',n?n+' hurdles':'',...o])},
+ bounds(n){n=-n;const ds=[1,3].filter(d=>bl(d));let T=0;ds.forEach((d,i)=>{const [t,k]=huCut(bl(d),i===ds.length-1?n-T:Math.round(n/2));const a=L(d),j=a.findIndex(x=>huBnd.test(x));a[j]=t;put(d,a);T+=k});if(T&&R[6])R[6][1]=String(R[6][1]).replace(/bounds (\d+)/,(m,x)=>'bounds '+Math.max(0,+x-T))},
+ lines(f){for(let d=0;d<5;d++)if(R[6]&&R[6][d+2])put(d,L(d).map(f))},hip(){for(let d=0;d<5;d++)if(/^Circuit/m.test(String(R[6]&&R[6][d+2]||'')))R[6][d+2]=huHip(R[6][d+2])},
+ gym(t){const a=L(3),i=a.findIndex(x=>/^Circuit/.test(x));if(i>=0){a[i]=t;put(3,a)}},
+ bn:()=>[1,3].reduce((s,d)=>s+(+((huBnd.exec(bl(d))||[])[1]||0)),0),bget(){return {n:this.bn(),v:[bl(1),bl(3)]}},bset(o){bs(1,o.v[0]);bs(3,o.v[1])}}}
+const huC=new WeakMap();
+function huWeeks(D,age){const W=(D&&D.a&&D.a[age])||[];if(!W.length)return W;const c={...huG(age),age},f=facNow();if(!c.ev&&!c.str&&!c.gym)return W;
+ let M=huC.get(D);if(!M)huC.set(D,M=new Map());const key=JSON.stringify([c,f]);if(M.has(key))return M.get(key);const si=huIx(D);
+ const O=W.map(w=>{const x=w.slice();x[8]=w[8].map(r=>r.slice());x[9]=w[9].slice();x[10]=w[10].slice();return x}),X=O.map(w=>adG(D,w,si));huStrong(X,c);X.forEach(x=>huWeek(x,c,f));M.set(key,O);return O}
+// athletes: each one has a choice of their own
+function huAth(a,W){const c={...huAof(a),age:amAge(a)};if(!c.ev&&!c.str&&!c.gym)return W;const O=W.map(w=>w&&w.rows&&w.rows.length>6?{...w,rows:w.rows.map(r=>r.slice())}:w),X=O.map(w=>w&&w.rows&&w.rows.length>6?adA(w):null),Y=X.filter(Boolean);huStrong(Y,c);const k=(athBlocks||{})[a.id],own=k!=null&&athIn&&athIn.ATHLETES?String(athIn.ATHLETES['I'+(18+59*k+16)]||''):'',f=own&&!/default/i.test(own)?(/track/i.test(own)?'Track':String(msFac(own))):facNow();Y.forEach(x=>huWeek(x,c,f));return O}
+const huRow=R=>{const h=R.find(r=>r[0]==='Hurdles');if(!h)return R;const o=R.filter(r=>r!==h);o.splice(2,0,h);return o};
+// ---- the hurdles move with the work they came from (the coach can put each work on another day) ----
+const huMt=s=>[...String(s).matchAll(/\((\d+)m\)/g)].reduce((a,m)=>a+ +m[1],0),huNn=s=>[...String(s).matchAll(/= (\d+) hurdles/g)].reduce((a,m)=>a+ +m[1],0),HUN1='Hurdles after the warm-up, while the legs are fresh. Stop when the technique goes. ',HUN2=' Hurdles: 4-6 min between runs.';
+function huTie(C,w){if(w.hs)w.hs.seg.forEach(([e,d,s])=>{let c=C.find(c=>c.e===e&&c.d===d);if(!c)C.push(c={e,d,t:''});c.hu=(c.hu?c.hu+'\n':'')+s;c.m=(c.m||0)+huMt(s)});return C}
+function huMoved(C,w){const o=Array(7).fill('');if(!w.hs)return o;const put=(d,s,k)=>{if(k||!o[d].includes(s))o[d]+=(o[d]?'\n':'')+s};w.hs.dr.forEach(([d,s])=>{const A=C.filter(c=>c.d===d&&c.to>=0),c=A.find(c=>c.hu)||A[0];if(c)put(c.to,s)});C.filter(c=>c.hu&&c.to>=0).sort((a,b)=>a.d-b.d||a.e-b.e).forEach(c=>put(c.to,c.hu,1));return o}
+// ---- the choice, on the Plan page, the Group page and the athlete's page ----
+const huSeg=(k,L,v,who,dis)=>`<div class="gsg" role="group">${L.map(([x,t])=>`<button type="button" data-hu="${k}" data-v="${x}"${who?` data-who="${esc(who)}"`:''} aria-pressed="${String(x)===String(v)}"${dis&&dis(x)?' disabled':''}>${esc(t)}</button>`).join('')}</div>`;
+function huPick(age,who,pre){const c=who?huAof(who):huG(age),id=who?who.id:'',big=['U17','U20','Senior'].includes(age);
+ return `<div class="gsl">${pre||''}Sprints or hurdles?</div>${huSeg('ev',HUE.map((t,i)=>[i,t]),c.ev,id,x=>x>0&&!huCan(age,x))}<p>${!huCan(age,1)?'U7 and U9 already have their mini hurdles in the plan.':c.ev===2?(facNow()==='Track'?'The long hurdle runs replace one of the long runs. The metres stay the same.':'The full 400 m hurdle spacing needs a track. On this space they learn to lead with both legs.'):c.ev?'The hurdle runs replace some of the flat runs and stay on the same day as them. The metres stay the same.':'The sprint runs, as they are. U17 and up can also pick the 400 m hurdles.'}</p>
+ ${c.ev?`<div class="gsl">Girls or boys?</div>${huSeg('sex',[['g','Girls'],['b','Boys']],c.sex,id)}<div class="gsl">Most fast hurdles in a week</div><input type="number" class="hucap" min="0" max="120" inputmode="numeric" data-hucap="1"${id?` data-who="${esc(id)}"`:''} value="${c.cap}" aria-label="Most fast hurdles in a week"><p>Each hurdle counts as one jump and comes off the bounds.</p>`:''}
+ ${who?'':`<div class="gsl">Strength order</div>${huSeg('str',[[1,'One after the other'],[0,'As before']],hu.str===0?0:1,'')}<p>One after the other: circuits, then hips and one leg, then med ball and fast jumps, then bounds.</p>${big?`<div class="gsl">Weights</div>${huSeg('gym',[[0,'No gym'],[1,'Gym on Thursday']],hu.gym?1:0,'')}<p>The gym takes the place of Circuit B. It needs the 5 day plan.</p>`:''}`}`}
+function huGo(who){huSave();athCache.clear();if(who){athFacMap();const y=scrollY;showAthletes();scrollTo(0,y);return}athFacMap();redrawPlan();grUI()}
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-hu]');if(!b)return;await leaveDay();const k=b.dataset.hu,v=b.dataset.v,w=b.dataset.who;if(k==='str'||k==='gym')hu[k]=+v;else{const M=w?hu.a:hu.g,i=w||st.age;M[i]={...(M[i]||{}),[k]:k==='ev'?+v:v}}huGo(w)});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.hucap)return;const w=t.dataset.who,M=w?hu.a:hu.g,i=w||st.age;M[i]={...(M[i]||{}),cap:t.value};huGo(w)});
+// ---- a picture of the hurdles, to scale, under the session ----
+function huPic(l,nx){const m=/^(\d+)x (\d+)m (?:start )?over (\d+) /.exec(l),h=/First hurdle at ([\d.]+)m(?:, then ([\d.]+)m apart)?/.exec(nx||'');if(!m||!h)return '';const L=+m[2],n=+m[3],P=Array.from({length:n},(_,i)=>+h[1]+i*(+h[2]||0)),X=v=>10+v*300/L;if(P[n-1]>L)return '';
+ return `<svg class="hupic" viewBox="0 0 320 62" role="img" aria-label="The hurdles on the run, drawn to scale"><rect x="0" y="24" width="320" height="22" fill="#b5451f"/><path d="M10 24V46M310 24V46" stroke="#fff" stroke-width="3"/>${P.map(v=>`<path d="M${X(v)-3} 42V22M${X(v)+3} 38V18" stroke="#fff" stroke-width="1.6"/><path d="M${X(v)-4} 24L${X(v)+4} 17v4L${X(v)-4} 28z" fill="#fcd116"/>`).join('')}${P.map((v,i)=>n<5||i===0||i===n-1||n<9&&i%2===0?`<text x="${X(v)}" y="12" text-anchor="middle" data-notr="1">${r1(v)}</text>`:'').join('')}<text x="10" y="59">Start</text><text x="310" y="59" text-anchor="end" data-notr="1">${L} m</text></svg>`}
+const HIPL=[['Single Leg Squats','Squat on one leg, knee in line with the toes'],['Split Squat','Feet split, lower straight down and up without stepping'],['Single Leg Hip Thrust','Shoulders on a bench, drive the hips up on one leg'],['Groin Lift','Lying on the side, lift the bottom leg (inner thigh)']];
+const GYML=[['Squats','box, back or goblet'],['DB Power Clean','Pull the dumbbell from knee height, extend the hips and catch it at the shoulder'],['Leg Curls (hamstrings)','Curl the heels towards the bum against the pad, lower slowly'],['Calf Raise','Rise onto the toes slowly, lower slowly'],['DB Chest Press','On a bench, press the dumbbells up from the chest']];
+CIRC.hA=CIRC.A.map(x=>x==='Standing Knee-to-Elbow'?'Hurdle Lead Leg Lift (each leg)':x);CIRC.hB=CIRC.B.map(x=>x==='Standing Trunk Twists'?'Hip Rotation (each leg)':x);
+function huExtra(t,open){let h='';const op=open?' open':'',n=+((/Weights: (\d) lifts/.exec(t)||[])[1]||0);if(/Hips and one leg: 4/.test(t))h+=`<details class="circ"${op}><summary>Hips and one leg: the 4 exercises</summary><ol>${medL(HIPL)}</ol></details>`;
+ if(n)h+=`<details class="circ"${op}><summary>Weights: the lifts</summary><ol>${medL(GYML.slice(0,n))}</ol><p>100% = the weight they can lift 6 times x 1.25. Never test a true maximum.</p></details>`;return h}
+
+// hurdles of every week, going up and coming down. Tap a week to open it
+function huBars(W,S,k){const V=W.map(w=>w[8][13]?+S[w[8][13][0]]||0:0),mx=Math.max(...V);if(!mx)return '';const i=V.indexOf(mx);
+ return `<div class="ss hub"><div class="ss-top"><b>Fast hurdles each week</b></div><p class="ss-c">${`Top week: week ${i+1}, ${mx} hurdles`}</p><div class="hubs">${V.map((v,j)=>`<button type="button" data-mw="${j}" aria-label="Week ${j+1}: ${v} hurdles" style="--h:${Math.round(v/mx*100)}%;--c:${STG[k(W[j])].d}"><i></i></button>`).join('')}</div><div class="hubx"><span>W1</span><span>W${W.length}</span></div></div>`}
+
 // journal state
 let db=null,coach=false,entries=new Map(),myplan=null,touched=false,dirty=false,curKey='',busy=false,shown=30;
 const JF=['jStatus','jDone','jAth','jEff','jRes','jNotes'];
@@ -1598,7 +1733,7 @@ function parts(w){return (data.s[w[1]]||'').split(/\s{2,}-\s{2,}/)}
 function ymd(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
 function gkey(g){return `${g.age}-p${g.plan}-t${g.type}-d${g.days}`}
 const PERN=['','Single','Double','Triple'];
-function glabel(g){const m=+g.type===1?1:+g.mac;return `${g.age} · ${m?PERN[m]+' periodization':g.plan+'-week'} · ${TYPES[g.type]} · ${wdN(g)} days`}
+function glabel(g){const m=+g.type===1?1:+g.mac;return `${g.age} · ${m?PERN[m]+' periodization':g.plan+'-week'} · ${TYPES[g.type]} · ${wdN(g)} days${huG(g.age).ev?' · '+HUE[huG(g.age).ev]:''}`}
 
 // ===== THE MASTER: one plan. Coach picks type, macros and the meet each natural deload lands on =====
 const MDEF={1:['Whitsuntide Games'],2:['Kineke Alexander Sprint/Hurdles/Throws Classic','Whitsuntide Games'],3:['Kineke Alexander Sprint/Hurdles/Throws Classic','Whitsuntide Games','Wendell Hercules National Championships']};
@@ -1732,7 +1867,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest&&e.target.clos
  if(b=q('[data-sso]')){const o=ssD.get(id).o;if(o.open)o.open(+b.dataset.sso)}});
 async function ssOpenPlan(i){await leaveDay();st.week=i;st.day=-1;showWeek();document.querySelector('.week').scrollIntoView({block:'start',behavior:'smooth'})}
 function kidStages(B,W,dt,pick){const b=B&&B[0];if(!b||!b.ks)return '';return `<details class="pf" style="margin:10px 0"><summary>The stages, in order<small>The Cuban kids program, one after the other</small></summary><div class="mtl">${b.ks.map(([no,nm,w])=>`<button type="button" data-${pick}="${b.first+w}" style="--c:${STG[no<10?1:no<11?3:4].d}"><span><i></i>${esc(no+'. '+nm)}</span><b>${esc(W[b.first+w]?dt(W[b.first+w]):'')}</b></button>`).join('')}</div></details>`}
-function drawMstB(){const box=$('mstB');if(!box)return;const W=weeks(),B=data&&data.b&&data.b[st.age];if(!W.length){box.innerHTML='';return}box.innerHTML='<div class="ss" id="ssPlan"></div>'+kidStages(B,W,w=>ssFm(wkISO(w)),'mw');ssDraw('ssPlan',ssGroup(),{sel:st.week,open:ssOpenPlan})}
+function drawMstB(){const box=$('mstB');if(!box)return;const W=weeks(),B=data&&data.b&&data.b[st.age];if(!W.length){box.innerHTML='';return}box.innerHTML='<div class="ss" id="ssPlan"></div>'+huBars(W.slice(0,seasonN()),data.s,stIdx)+kidStages(B,W,w=>ssFm(wkISO(w)),'mw');ssDraw('ssPlan',ssGroup(),{sel:st.week,open:ssOpenPlan})}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-mw]');if(b){await leaveDay();st.week=+b.dataset.mw;st.day=-1;showWeek();document.querySelector('.week').scrollIntoView({block:'start',behavior:'smooth'})}
  const c=e.target.closest('[data-maw]');if(c&&athSel){athWeek=+c.dataset.maw;aFold.add('week');showAthletes();const q=$('af-week');if(q)q.scrollIntoView({block:'start',behavior:'smooth'})}});
 document.addEventListener('change',e=>{if(e.target.closest('#mst'))mstChange(e)});
@@ -1767,10 +1902,10 @@ function wdPlace(C,o){const {days,L,base,meets,nextMon}=o,M=[...meets].sort((a,b
  return C}
 const wdM=t=>{t=String(t||'');let s=0;let q=/Ladder.*= ([\d,]+)m/.exec(t);if(q)return +q[1].replace(/,/g,'');if(/Step-down:/.test(t)){(t.split('Step-down:')[1].split(/—|\(| - /)[0].match(/\d+/g)||[]).forEach(v=>s+=+v);return s}if(/TEST: (30m from|1-2 timed 30m)/.test(t))return 60;const p=[...t.matchAll(/\((\d[\d,]*)\s*m\)/g)];if(p.length){p.forEach(m=>s+=+m[1].replace(/,/g,''));return s}[...t.matchAll(/(\d+)\s*x\s*(\d+)\s*m/g)].forEach(m=>s+=(+m[1])*(+m[2]));return s};
 // how much of one kind of work stays in the week (1 = all)
-function wdKeep(C,e){const A=C.filter(c=>c.e===e);if(!A.length||A.every(c=>c.to>=0))return 1;const w=A.map(c=>e<6||e===8?wdM(c.t):0),all=w.reduce((a,x)=>a+x,0),k=all>0&&w.every(x=>x>0);return k?A.reduce((a,c,i)=>a+(c.to>=0?w[i]:0),0)/all:A.filter(c=>c.to>=0).length/A.length}
+function wdKeep(C,e){const A=C.filter(c=>c.e===e);if(!A.length||A.every(c=>c.to>=0))return 1;const w=A.map(c=>e<6||e===8?wdM(c.t)+(c.m||0):0),all=w.reduce((a,x)=>a+x,0),k=all>0&&w.every(x=>x>0);return k?A.reduce((a,c,i)=>a+(c.to>=0?w[i]:0),0)/all:A.filter(c=>c.to>=0).length/A.length}
 const wdLab=(t,f)=>f===1||!t?t:f===0?'':String(t).replace(/^([\d.,]+)((?: runs)?)[\s\S]*$/,(m,n,r)=>{const dp=(n.split('.')[1]||'').length,v=+n.replace(/,/g,'')*f;return (dp?v.toFixed(dp):Math.round(v).toLocaleString('en-US'))+r});
 // the "how to run it" and "rest" words follow their own work to its new day
-const WDS=[[/^Drills: /,0],[/^Hills FIRST/,.5,8],[/^Accel|^Starts:/,1,1],[/^Flies/,2,2],[/^Full rest before SE1/,3.5,4],[/^SE2: /,3,5],[/^SE1: /,4,4],[/^Speed endurance: |^Step-down: |^Jump and throw tests/,5,3],[/^Hills: /,6,8],[/^Jumps: /,7,9],[/^Circuit/,8,6],[/^Med ball|^Throws: /,9,11],[/^Tempo|^Running games/,10,0]];
+const WDS=[[/^Drills: /,0],[/^Hills FIRST/,.5,8],[/^Accel|^Starts:/,1,1],[/^Flies/,2,2],[/^Full rest before SE1/,3.5,4],[/^SE2: /,3,5],[/^SE1: /,4,4],[/^Speed endurance: |^Step-down: |^Jump and throw tests/,5,3],[/^Hills: /,6,8],[/^Jumps: /,7,9],[/^Circuit|^Weights/,8,6],[/^Med ball|^Throws: /,9,11],[/^Tempo|^Running games/,10,0]];
 function wdText(src,C,mode){const out=Array.from({length:7},()=>[]);src.forEach((t,d)=>{if(!t)return;const D=C.filter(c=>c.d===d),anc=(D.filter(c=>c.to>=0).sort((a,b)=>([1,2,9,0,6,4,5,3,8,11,10].indexOf(a.e)-[1,2,9,0,6,4,5,3,8,11,10].indexOf(b.e)))[0]);let last=null,n=0;
   for(const s of String(t).trim().split(/(?<=\.)\s+/)){if(!s)continue;if(/^MEET: /.test(s)){out[d].push([-1,d,n++,s]);last=null;continue}
    const r=WDS.find(x=>x[0].test(s));if(r){let to=anc?anc.to:-1;if(r[2]!=null){const c=D.find(c=>c.e===r[2]);to=c?c.to:to}
@@ -1787,30 +1922,30 @@ const WDW=new WeakMap();
 function wdGroup(D,W,wk,base){if(!wk||!W||!W.length)return W;let m=WDW.get(W);if(!m)WDW.set(W,m=new Map());const key=JSON.stringify(wk)+base;if(m.has(key))return m.get(key);
  if(!D._wi){Object.defineProperty(D,'_wi',{value:new Map(),enumerable:false});}const S=D.s,si=t=>{t=t||'';if(!t)return S.indexOf('')>=0?S.indexOf(''):(S.push('')-1);let i=D._wi.get(t);if(i==null){i=S.push(t)-1;D._wi.set(t,i)}return i};
  const days=wdDays(wk,base),L=wdLay(wk,base),md=W.map(w=>{const s=wdMeetDays(S[w[1]]||'');for(let d=0;d<7;d++)if(/MEET: /.test(S[w[8][1][1+d]]||''))s.add(d);return s});
- const R=W.map((w,i)=>{const C=[];w[8].forEach((r,e)=>{if(e===7||e===12)return;for(let d=0;d<5;d++){const t=S[r[1+d]];if(t)C.push({e,d,t})}});const warm=[7,12].map(e=>w[8][e].slice(1).map(x=>S[x]||''));if(!C.length)return w;
+ const R=W.map((w,i)=>{const C=[];w[8].forEach((r,e)=>{if(e===7||e===12||e===13)return;for(let d=0;d<5;d++){const t=S[r[1+d]];if(t)C.push({e,d,t})}});huTie(C,w);const warm=[7,12].map(e=>w[8][e].slice(1).map(x=>S[x]||''));if(!C.length)return w;
   wdPlace(C,{days,L,base,meets:md[i],nextMon:!!md[i+1]&&md[i+1].has(0),first:i===0});
-  const kp=Array.from({length:13},(_,e)=>wdKeep(C,e)),n=w.slice();
-  n[8]=w[8].map((r,e)=>{if(e===7||e===12)return [r[0],...wdWarm(warm[e===7?0:1],C).map(si)];const o=Array(7).fill('');C.filter(c=>c.e===e&&c.to>=0).forEach(c=>o[c.to]=o[c.to]?o[c.to]+'\n'+c.t:c.t);return [kp[e]===1?r[0]:si(wdLab(S[r[0]],kp[e])),...o.map(si)]});
-  n[9]=wdText(w[9].map(x=>S[x]),C,0).map(si);n[10]=wdText(w[10].map(x=>S[x]),C,1).map(si);
+  const kp=Array.from({length:13},(_,e)=>wdKeep(C,e)),n=w.slice(),HO=huMoved(C,w),HN=HO.reduce((a,x)=>a+huNn(x),0),hx=(t,u)=>t.replace(HUN1,'').replace(HUN2,'');
+  n[8]=w[8].map((r,e)=>{if(e===13)return [si(HN?String(HN):''),...HO.map(si)];if(e===7||e===12)return [r[0],...wdWarm(warm[e===7?0:1],C).map(si)];const o=Array(7).fill('');C.filter(c=>c.e===e&&c.to>=0&&c.t).forEach(c=>o[c.to]=o[c.to]?o[c.to]+'\n'+c.t:c.t);return [kp[e]===1?r[0]:si(wdLab(S[r[0]],kp[e])),...o.map(si)]});
+  n[9]=wdText(w[9].map(x=>hx(S[x]||'')),C,0).map((t,d)=>si((huNn(HO[d])?HUN1:'')+t));n[10]=wdText(w[10].map(x=>hx(S[x]||'')),C,1).map((t,d)=>si((t+(huNn(HO[d])?HUN2:'')).trim()));
   const t=S[w[1]]||'';if(/special endurance 1 on Wednesday, /.test(t)){const c=C.find(c=>c.e===4);if(!c||c.to!==2)n[1]=si(t.replace('special endurance 1 on Wednesday, ',''))}
-  if(kp.some(k=>k!==1)){const v=(w[11]||[]).slice(),km=e=>{const A=C.filter(c=>c.e===e);return [A.reduce((a,c)=>a+wdM(c.t),0),A.reduce((a,c)=>a+(c.to>=0?wdM(c.t):0),0)]},a=km(1),b=km(2),sp=a[0]+b[0]>0?(a[1]+b[1])/(a[0]+b[0]):1,F=[kp[0],sp,kp[3],kp[4],kp[5],kp[8]];
+  if(kp.some(k=>k!==1)){const v=(w[11]||[]).slice(),km=e=>{const A=C.filter(c=>c.e===e);return [A.reduce((a,c)=>a+wdM(c.t)+(c.m||0),0),A.reduce((a,c)=>a+(c.to>=0?wdM(c.t)+(c.m||0):0),0)]},a=km(1),b=km(2),sp=a[0]+b[0]>0?(a[1]+b[1])/(a[0]+b[0]):1,F=[kp[0],sp,kp[3],kp[4],kp[5],kp[8]];
    n[11]=v.map((x,j)=>j<6?+((x||0)*F[j]).toFixed(4):x);n[12]=(w[12]||[]).map((x,j)=>j<5?(x||0)*F[j]:x);const num=(r,e)=>{const q=/^[\d.]+/.exec(S[r[0]]||'');return q?+q[0]:0};const lost=[0,1,2,3,4,5].reduce((q,e)=>q+num(w[8][e],e)*(1-kp[e]),0);n[6]=Math.max(0,+((+w[6]||0)-lost).toFixed(3))}
   return n});
  m.set(key,R);return R}
 // one athlete's weeks
 const WDA={'Tempo':0,'Accelerations':1,'Flies':2,'Speed endurance':3,'Special endurance 1':4,'Special endurance 2':5},WDL={6:'circuit',8:'hills',9:'jumps',10:'bounds',11:'med ball'};
-const wdLine=t=>/^Circuit/.test(t)?6:/^Med ball/.test(t)?11:/hill/i.test(t)?8:/foot contacts/.test(t)?(/low/i.test(t)?9:10):null;
+const wdLine=t=>/^Circuit|^Weights/.test(t)?6:/^Med ball/.test(t)?11:/hill/i.test(t)?8:/foot contacts/.test(t)?(/low/i.test(t)?9:10):null;
 function wdAthlete(W,wk,base,mdOf){if(!wk||!W)return W;const days=wdDays(wk,base),L=wdLay(wk,base),md=W.map((w,i)=>{const s=new Set(mdOf?mdOf(w):[]);((w&&w.rows)||[]).forEach(r=>{for(let d=0;d<5;d++)if(/MEET: /.test(r[d+2]||''))s.add(d)});return s});
  return W.map((w,i)=>{if(!w||!w.rows||!w.rows.length)return w;const C=[];w.rows.forEach((r,ri)=>{for(let d=0;d<5;d++){const t=String(r[d+2]||'');if(!t)continue;if(r[0] in WDA)C.push({e:WDA[r[0]],d,t,ri});else if(r[0]==='Strength and jumps'){let e=null;const G=[];t.split('\n').forEach(x=>{const k=wdLine(x);if(k!=null&&k!==e||!G.length){e=k==null?6:k;G.push([e,x])}else G[G.length-1][1]+='\n'+x});G.forEach(([e,x])=>C.push({e,d,t:x,ri}))}}});
-  if(!C.length)return w;wdPlace(C,{days,L,base,meets:md[i],nextMon:!!md[i+1]&&md[i+1].has(0),first:i===0});
-  const kp=Array.from({length:12},(_,e)=>wdKeep(C,e));let lost=0;
-  const rows=w.rows.map((r,ri)=>{const o=Array(7).fill('');if(r[0] in WDA||r[0]==='Strength and jumps'){const ord=[6,9,10,11,8];C.filter(c=>c.ri===ri&&c.to>=0).sort((a,b)=>ord.indexOf(a.e)-ord.indexOf(b.e)).forEach(c=>o[c.to]=o[c.to]?o[c.to]+'\n'+c.t:c.t)}
+  if(!C.length)return w;huTie(C,w);wdPlace(C,{days,L,base,meets:md[i],nextMon:!!md[i+1]&&md[i+1].has(0),first:i===0});
+  const kp=Array.from({length:12},(_,e)=>wdKeep(C,e)),HO=huMoved(C,w),HN=HO.reduce((a,x)=>a+huNn(x),0);let lost=0;
+  const rows=w.rows.map((r,ri)=>{if(r[0]==='Hurdles')return [r[0],HN?HN+' hurdles':'',...HO];const o=Array(7).fill('');if(r[0] in WDA||r[0]==='Strength and jumps'){const ord=[6,9,10,11,8];C.filter(c=>c.ri===ri&&c.to>=0).sort((a,b)=>ord.indexOf(a.e)-ord.indexOf(b.e)).forEach(c=>o[c.to]=o[c.to]?o[c.to]+'\n'+c.t:c.t)}
     else if(/^Warm-up/.test(r[0])){const t=Array.from({length:7},(_,d)=>{const x=r[d+2]||'';return x==='Rest'?'':x});wdWarm(t,C).forEach((x,d)=>o[d]=x)}else for(let d=0;d<7;d++)o[d]=r[d+2]||'';
     let lab=r[1];if(r[0] in WDA){const k=kp[WDA[r[0]]];if(k!==1){const v=+(/[\d,]+/.exec(lab||'')||['0'])[0].replace(/,/g,'');lost+=v*(1-k);lab=k?Math.round(v*k).toLocaleString('en-US')+' m':''}}
     else if(r[0]==='Strength and jumps'&&lab)lab=lab.split('\n').map(x=>{const e=[6,8,9,10,11].find(e=>x.startsWith(WDL[e]));if(e==null||kp[e]===1)return x;return kp[e]===0?'':x.replace(/^(\D*)([\d.,]+).*$/,(m,a,n)=>a+wdLab(n,kp[e]))}).filter(Boolean).join('\n');
     return [r[0],lab,...o]});
   const n={...w,rows};if(lost>0&&w.total)n.total=String(w.total).replace(/([\d,]+)\s*m\b/,(m,x)=>Math.max(0,Math.round(+x.replace(/,/g,'')-lost)).toLocaleString('en-US')+' m');
-  if(w.p&&kp.some(k=>k!==1)){const a=C.filter(c=>c.e===1||c.e===2),A=a.reduce((q,c)=>q+wdM(c.t),0),sp=A?a.reduce((q,c)=>q+(c.to>=0?wdM(c.t):0),0)/A:1;n.p=w.p.map((x,j)=>x*[kp[0],sp,kp[3],kp[4],kp[5]][j])}
+  if(w.p&&kp.some(k=>k!==1)){const a=C.filter(c=>c.e===1||c.e===2),A=a.reduce((q,c)=>q+wdM(c.t)+(c.m||0),0),sp=A?a.reduce((q,c)=>q+(c.to>=0?wdM(c.t)+(c.m||0):0),0)/A:1;n.p=w.p.map((x,j)=>x*[kp[0],sp,kp[3],kp[4],kp[5]][j])}
   return n})}
 // the card: how many days, which days, what work on each day. Same words and look as Throws and Jumps
 let athDaysOwn={},wdOpenF=new Set(),wdRow=-1,wdMsg='';
@@ -1848,7 +1983,7 @@ document.addEventListener('click',async e=>{const x=e.target.closest&&e.target.c
   if(n.length<mn||n.length>mx){wdSay(who,n.length>mx?'Six days is the most. Take one off first.':`${mn===3?'Three':'Four'} days is the least. Put the new day on first.`);return}
   const nb=who==='g'?(n.length===3?3:5):o.base;if(nb!==o.base){await wdSet(who,{d:n},nb);return}for(const k in l)if(l[k]>=0&&!n.includes(l[k]))delete l[k];wdRow=-1;await wdSet(who,{d:n,l},nb);return}
  const k=D.wdk,v=+D.v,L=wdLay(o.wk,o.base),H=wdHas(who);if(L[k]===v)L[k]=-1;else{const p=WDPAIR[k];if(p&&L[p]===v&&H.has(p))L[p]=L[k];L[k]=v}await wdSet(who,{d,l:L},o.base)});
-function weeks(){return data?wdGroup(data,data.a[st.age]||[],wdNorm(st.wk,+st.days===3?3:5),+st.days===3?3:5):[]}
+function weeks(){return data?wdGroup(data,huWeeks(data,st.age),wdNorm(st.wk,+st.days===3?3:5),+st.days===3?3:5):[]}
 
 // the week you were on stays open after a refresh (same day) and when you change age, plan, type or days
 let keptDay=-1;
@@ -1905,7 +2040,7 @@ function sideTo(el){for(let p=el&&el.parentElement;p&&p!==document.body;p=p.pare
 // while the coach is setting up, the thing he touched stays exactly where it is on the screen
 let holdN=0;
 function holdStill(e){const t=e.target.closest&&e.target.closest('button,select,input');if(!t||!t.closest('#planPick,#gSet')||t.id==='plGo')return;const D=t.dataset;if(D.jump||D.gwk||D.openg||D.openplan||D.grpplan||D.sso||D.gwho)return;
- const ks=['plage','gsg','fac','mton','mm','gt','gmt','ref','gstart'].filter(k=>D[k]!=null);if(!ks.length&&!t.id)return;
+ const ks=['plage','gsg','fac','mton','mm','gt','gmt','ref','gstart','hu','hucap'].filter(k=>D[k]!=null);if(!ks.length&&!t.id)return;
  const root=t.closest('#planPick')?'#planPick ':'#gSet ',sel=root+(ks.length?t.tagName.toLowerCase()+ks.map(k=>`[data-${k}="${CSS.escape(D[k])}"]`).join('')+(D.v!=null?`[data-v="${CSS.escape(D.v)}"]`:''):'#'+t.id),top=t.getBoundingClientRect().top,n=++holdN,end=performance.now()+2500;
  const f=()=>{if(n!==holdN||performance.now()>end)return;const q=document.querySelector(sel);if(q&&q.offsetParent){const d=q.getBoundingClientRect().top-top;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'})}requestAnimationFrame(f)};requestAnimationFrame(f)}
 document.addEventListener('click',holdStill,true);document.addEventListener('change',holdStill,true);
@@ -1927,10 +2062,10 @@ function showWeek(){
  $('prev').disabled=st.week<=0;$('next').disabled=st.week>=W.length-1;
  drawTabs();showDay();drawTotals();if($('fGr').open)drawGraphs();keepWeek();$('wkAll').innerHTML=weekAllHTML(w,wkOpen,true);wkOpen=-1;
 }
-const ECO=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
+const ECO=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae','#AD1457'];
 function dayItems(w,d){const S=data.s,how=S[w[9][d]]||'';return {how,rest:S[w[10][d]]||'',it:sessOrd(w[8].map((r,i)=>[i,S[r[1+d]]]).filter(x=>x[1])).map(([i,t])=>[i,drillTx(i,t,how)])}}
 function weekAllHTML(w,open,full){const s=startOf(w),now=inWeek(new Date(new Date().setHours(0,0,0,0)),w)?(new Date().getDay()+6)%7:-1,off=[];const h=DAYS.map((_,d)=>{const {how,rest,it}=dayItems(w,d),dt=s?new Date(s.getFullYear(),s.getMonth(),s.getDate()+d):null,mt=dt?planMeets(ymd(dt)):[];if(!it.length&&!mt.length){off.push(LONG[d]);return ''}const j=dt&&entries.has(`${ymd(dt)}_${gkey(st)}`);
-  return `<details class="wd${d===now?' now':''}" data-wd="${d}"${d===open?' open':''}><summary><h4>${LONG[d]}<small>${dt?esc(dt.toLocaleString(LOCD,{day:'numeric',month:'short'})):''}${d===now?' · today':''}${j?' · journal ✓':''}</small></h4>${mt.map(m=>`<p class="wi" style="--ec:#7030A0"><small>Competition</small>${esc(meetTx(m))}</p>`).join('')}${it.map(([i,t])=>`<p class="wi" style="--ec:${ECO[i]}"><small>${EL[i][0]}</small>${esc(t).replace(/\n+/g,'<br>')}</p>`).join('')}</summary><div class="wdb">${it.filter(([i,t])=>/Circuit [AB]:|Med ball: 5/.test(t)).map(([i,t])=>sessTx(t,true)).join('')}${how?`<div class="how"><h4>How to run it</h4>${howHTML(how)}</div>`:''}${rest?`<div class="how"><h4>Rest between runs</h4><p>${esc(rest)}</p>${rtBtn(rest)}</div>`:''}${full&&it.length?`<button type="button" class="shb" data-dsh="${d}">Share this session</button>${coach?` <button type="button" class="shb" data-djr="${d}">Write in the journal</button>`:''}`:''}</div></details>`}).join('');
+  return `<details class="wd${d===now?' now':''}" data-wd="${d}"${d===open?' open':''}><summary><h4>${LONG[d]}<small>${dt?esc(dt.toLocaleString(LOCD,{day:'numeric',month:'short'})):''}${d===now?' · today':''}${j?' · journal ✓':''}</small></h4>${mt.map(m=>`<p class="wi" style="--ec:#7030A0"><small>Competition</small>${esc(meetTx(m))}</p>`).join('')}${it.map(([i,t])=>`<p class="wi" style="--ec:${ECO[i]}"><small>${EL[i][0]}</small>${esc(t).replace(/\n+/g,'<br>')}</p>`).join('')}</summary><div class="wdb">${it.filter(([i,t])=>/Circuit [AB]|Med ball: 5|Weights:|First hurdle/.test(t)).map(([i,t])=>sessTx(t,true)).join('')}${how?`<div class="how"><h4>How to run it</h4>${howHTML(how)}</div>`:''}${rest?`<div class="how"><h4>Rest between runs</h4><p>${esc(rest)}</p>${rtBtn(rest)}</div>`:''}${full&&it.length?`<button type="button" class="shb" data-dsh="${d}">Share this session</button>${coach?` <button type="button" class="shb" data-djr="${d}">Write in the journal</button>`:''}`:''}</div></details>`}).join('');
  return h+(off.length?`<p class="wr">${off.join(', ')}: rest.</p>`:'')}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-dsh],[data-djr]');if(!b)return;await leaveDay();st.day=+(b.dataset.dsh??b.dataset.djr);showDay();if(b.dataset.dsh!=null)$('dayShare').click();else{$('fJr').open=true;$('fJr').scrollIntoView({block:'start',behavior:'smooth'})}});
 document.addEventListener('toggle',e=>{if(e.target.id==='fGr'&&e.target.open)drawGraphs()},true);
@@ -1947,7 +2082,7 @@ function showDay(){
  const w=weeks()[st.week],d=st.day,S=data.s,dt=dayDate();
  $('dayTitle').textContent=`${LONG[d]}${dt?' '+dt.getDate()+' '+dt.toLocaleString(LOCD,{month:'short'}):''}`;
  const howD=S[w[9][d]]||'';const items=sessOrd(planned()).map(([i,t])=>[i,drillTx(i,t,howD)]);
- const col=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
+ const col=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae','#AD1457'];
  const mtD=dt?planMeets(ymd(dt)):[],mtH=mtD.map(m=>`<li style="--ec:#7030A0"><i style="background:#7030A0"></i><div><div class="el">Competition</div><div class="tx">${esc(meetTx(m))}</div></div></li>`).join('');
  $('sess').innerHTML=mtH+(items.length?items.map(([i,t])=>`<li style="--ec:${col[i]}"><i style="background:${col[i]}"></i><div><div class="el">${EL[i][0]}</div><div class="tx">${sessTx(t,true)}</div></div></li>`).join(''):`<li style="display:block;border:0"><div class="rest">Rest day. Recover well: sleep, eat and stretch lightly.</div></li>`);if(mtH&&!items.length)$('sess').innerHTML=mtH;
  const how=S[w[9][d]]||'',rest=S[w[10][d]]||'';
@@ -2200,7 +2335,7 @@ async function connect(){
  db.collection('tests').orderBy('date','desc').limit(5000).onSnapshot(q=>{testList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#rdf,#tsf,#ajr,#aedit'))showAthletes();if(!$('v-today').hidden)showToday()},()=>{});
  db.collection('records').limit(20000).onSnapshot(q=>{recList=q.docs.map(d=>({id:d.id,...d.data()}));if(!$('v-athletes').hidden&&athSel&&!(document.activeElement||document.body).closest('#ajr,#aedit,#rdf,#tsf'))showAthletes()},()=>{});
  db.collection('athletes').onSnapshot(q=>{
-  athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));athletes.forEach(a=>{a._w=(a.weeks||[]).map(w=>seSwap(a,w)).map(w=>w&&w.rows?{...w,rows:w.rows.map(r=>r.map(x=>typeof x==='string'?clrT(x):x))}:w);a.weeks=wdAthRun(a,a._w.map(w=>fewW(a,facW(a,w))))});athMeetsSync();setTimeout(grUI,0);
+  athletes=q.docs.map(d=>d.data()).sort((a,b)=>(+a.profile.no||99)-(+b.profile.no||99));athletes.forEach(a=>{a._w=(a.weeks||[]).map(w=>seSwap(a,w)).map(w=>w&&w.rows?{...w,rows:w.rows.map(r=>r.map(x=>typeof x==='string'?clrT(x):x))}:w);a.weeks=wdAthRun(a,huAth(a,a._w.map(w=>fewW(a,facW(a,w)))))});athMeetsSync();setTimeout(grUI,0);
   if(athSel)athSel=athletes.find(a=>a.id===athSel.id)||null;
   if(!$('v-athletes').hidden&&!(document.activeElement||document.body).closest('#ajr'))showAthletes();
   if(!$('v-today').hidden)showToday();
@@ -2293,8 +2428,8 @@ const athBusy=new Set();
 function athKey(a,i){const wk=a.weeks[i];return JSON.stringify([a.id,wk&&wk.w,engChanges()])}
 async function athWeekCompute(a,i){const key=athKey(a,i);if(athCache.has(key))return athCache.get(key);if(athBusy.has(key))return null;
  const k=athBlock(a),wk=a.weeks[i];if(k<0||!wk)return null;athBusy.add(key);
- try{if(a.master){const E=engChanges(),r=await ewCall('athmaster',{k,changes:E,pick:a.master});wdAthRun(a,r.weeks.map(w=>seSwap(a,{...w,live:true}))).forEach(w=>athCache.set(JSON.stringify([a.id,w.w,E]),w));return athCache.get(key)||null}const labels=((wk.rows&&wk.rows.length?wk.rows:(a.weeks[0]||{}).rows)||[]).map(r=>r[0]);
-  const r=await ewCall('athweek',{changes:engChanges(),k,w:wk.w,labels});const out=wdAthRun(a,[seSwap(a,{...r,start:r.start||wk.start,live:true})],(a._w||[])[i+1])[0];athCache.set(key,out);return out}
+ try{if(a.master){const E=engChanges(),r=await ewCall('athmaster',{k,changes:E,pick:a.master});wdAthRun(a,huAth(a,r.weeks.map(w=>seSwap(a,{...w,live:true})))).forEach(w=>athCache.set(JSON.stringify([a.id,w.w,E]),w));return athCache.get(key)||null}const labels=((wk.rows&&wk.rows.length?wk.rows:(a.weeks[0]||{}).rows)||[]).map(r=>r[0]);
+  const r=await ewCall('athweek',{changes:engChanges(),k,w:wk.w,labels});const lw=seSwap(a,{...r,start:r.start||wk.start,live:true});const out=wdAthRun(a,[huAth(a,(a._w||[]).map((x,j)=>j===i?lw:x))[i]||lw],(a._w||[])[i+1])[0];athCache.set(key,out);return out}
  catch(e){athCache.set(key,null);return null}finally{athBusy.delete(key)}}
 const ATH_LIM=[['Tempo - most m','C',17],['Flies - most m','C',18],['Special end. 1 - longest m','C',19],['Special end. 2 - longest m','C',20],['Longest full run (m)','C',21],['Accelerations - most m','F',17],['Speed endurance - most m','F',18],['Special end. 1 - most reps','F',19],['Special end. 2 - most reps','F',20],['Flies type','F',21,['','10+10','15+20','15+25','20+20','20+30']],['Facility (empty = the switch on the Plan page)','I',16,['','50','75','100','150','Track']],['Segment rest override (s)','I',20],['Rep rest override (min)','I',21]];
 const ATH_PB=['50m','80m','100m','150m','200m','300m','400m','800m'];
@@ -2389,7 +2524,7 @@ function athItems(a){const sd=stageData,M=sd&&sd.m[athPlanLen(a)+'-'+athTypeIdx(
   const load=wkM(w.total);
   return {ph:ph.split(/\s+-\s+/)[0].trim()||'PREPARATORY',k:stKS(st,ph),st:st.trim(),meso:me.trim(),load,mk,mkT,aria:`Week ${i+1}, ${load} m${mk?', meet: '+mkT:''}`}})}
 function wcol(n){n=String(n||'').toLowerCase();
- if(/tempo|games|aerobic/.test(n))return '#2e9d4f';if(/accel/.test(n))return '#3b7ddd';if(/fl(y|ies)|max vel/.test(n))return '#1f4fb5';
+ if(/hurdle/.test(n))return HUC;if(/tempo|games|aerobic/.test(n))return '#2e9d4f';if(/accel/.test(n))return '#3b7ddd';if(/fl(y|ies)|max vel/.test(n))return '#1f4fb5';
  if(/special endurance 2|\bse ?2/.test(n))return '#d64545';if(/special endurance 1|\bse ?1/.test(n))return '#d99b00';if(/speed end|\bse\b/.test(n))return '#9b59d0';
  if(/hill/.test(n))return '#6d4c41';if(/circuit/.test(n))return '#8d6e63';if(/flex|stretch/.test(n))return '#78909c';if(/bound/.test(n))return '#00796b';
  if(/jump|plyo/.test(n))return '#00897b';if(/med|throw/.test(n))return '#5d4037';if(/warm|drill/.test(n))return '#90a4ae';if(/race|meet/.test(n))return '#7030A0';return '#5a6678'}
@@ -2590,14 +2725,14 @@ function gtSec(v){const t=String(v==null?'':v).trim().replace(',','.');if(!t)ret
 function gtOf(){return (st.gt&&st.gt[st.age])||{}}
 function gtBad(k,v){const s=gtSec(v),K=GTK.find(x=>x[0]===k);return s==null?'':!(s>=K[3]&&s<=K[4])?`Check the ${K[1]} time. Type it like ${K[2]}.`:''}
 function gtCh(){const g=gtOf(),r=35+AGES.indexOf(st.age),out=[];GTK.forEach(([k],i)=>{const v=g[k];if(!v||gtBad(k,v))return;const s=gtSec(v),x=k==='800'?`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`:s;out.push(['PACES!'+'CDEF'[i]+r,x],['PACES!'+'GHIJ'[i]+r,x])});if(out.length)out.push(['SETTINGS!C213',st.age]);return out}
-const GEL=[['all','All the running'],[0,'Tempo'],[1,'Accelerations'],[2,'Flies'],[3,'Speed endurance'],[4,'Special endurance 1'],[5,'Special endurance 2'],[8,'Hills'],[6,'Circuits'],[9,'Jumps in place'],[10,'Bounds'],[11,'Med ball']];
+const GEL=[['all','All the running'],[0,'Tempo'],[1,'Accelerations'],[2,'Flies'],[3,'Speed endurance'],[4,'Special endurance 1'],[5,'Special endurance 2'],[8,'Hills'],[6,'Circuits'],[9,'Jumps in place'],[10,'Bounds'],[11,'Med ball'],[13,'Hurdles']];
 const GLIM=[['Running',[[128,'Tempo: most metres in a session'],[134,'Speed: most metres in a session'],[138,'Speed endurance: most metres in a session'],[143,'Speed endurance: longest run (m)'],[149,'Special endurance 1: longest run (m)'],[150,'Special endurance 1: most reps'],[151,'Special endurance 2: longest run (m)'],[152,'Special endurance 2: most reps'],[142,'Accelerations: longest (m)'],[153,'Longest run not broken (m)']]],['Strength',[[176,'Circuit: most reps of each exercise'],[172,'Jumps in place: most contacts'],[173,'Bounds: most contacts'],[174,'Med ball: most throws in a session'],[175,'Hill sprints: most in a session']]],['Rest',[[154,'Special endurance 1: minutes between runs'],[156,'Special endurance 2: minutes between runs'],[155,'Broken run: seconds between the pieces']]]];
 function grSec(k,t,sm,body){return `<details class="pf grs" data-gro="${k}"${GRO.has(k)?' open':''}><summary>${t}<small>${sm}</small></summary><div class="grb">${body}</div></details>`}
 function grAmt(t){const m=/^\s*([\d.,]+)/.exec(t||'');return m?+m[1].replace(/,/g,''):0}
 function grStr(t,n){const m=new RegExp(n+'\\s+(?:km\\s+)?([\\d.,]+)','i').exec(t||'');return m?+m[1].replace(/,/g,''):0}
 // everything the graph needs, for the group or for one athlete
-function grData(){const a=grView==='group'?null:athletes.find(x=>x.id===grView);if(!a){grView='group';let HG=null;const W=weeks().slice(0,seasonN());return {who:st.age,n:W.length,G:W.map(w=>[Math.round((w[11]||[]).slice(0,5).reduce((q,x)=>q+(x||0),0)*1000),...(w[12]||[0,0,0,0,0]).slice(0,5),w[13]||0,(HG=HG||hillP(W.map(v=>(v[11]||[])[5]||0)))[W.indexOf(w)]]),k:W.map(w=>stIdx(w)),d:W.map(wkISO),b:(data.b&&data.b[st.age])||[],now:todayIdx(W),el:e=>W.map(w=>{const t=data.s[w[8][e][0]]||'';return grAmt(t)*((e<6||e===8)&&!/runs/.test(t)?1000:1)}),runs:W.some(w=>/runs/.test(data.s[w[8][8][0]]||''))}}
- const I=athItems(a),N=['circuit',0,'hills','jumps','bounds','med ball'],row=(w,i)=>((w.rows||[])[i]||[])[1]||'';const AW=a.weeks.slice(0,snN(a.master&&a.master.builds,a.weeks.length));const HA=athHill(a);return {a,who:a.profile.name,n:AW.length,G:AW.map((w,i)=>[wkM(w.total),...(w.p||[0,0,0,0,0]),I[i].mk,HA[i]]),k:I.map(x=>x.k),d:AW.map(w=>w.start),b:(a.master&&a.master.builds)||[],now:athWeekIdx(a),el:e=>AW.map(w=>e<6?grAmt(row(w,e)):grStr(row(w,6),N[e-6])*(e===8?1000:1)),runs:false}}
+function grData(){const a=grView==='group'?null:athletes.find(x=>x.id===grView);if(!a){grView='group';let HG=null;const W=weeks().slice(0,seasonN());return {who:st.age,n:W.length,G:W.map(w=>[Math.round((w[11]||[]).slice(0,5).reduce((q,x)=>q+(x||0),0)*1000),...(w[12]||[0,0,0,0,0]).slice(0,5),w[13]||0,(HG=HG||hillP(W.map(v=>(v[11]||[])[5]||0)))[W.indexOf(w)]]),k:W.map(w=>stIdx(w)),d:W.map(wkISO),b:(data.b&&data.b[st.age])||[],now:todayIdx(W),el:e=>W.map(w=>{const t=data.s[(w[8][e]||[])[0]]||'';return grAmt(t)*((e<6||e===8)&&!/runs/.test(t)?1000:1)}),runs:W.some(w=>/runs/.test(data.s[w[8][8][0]]||''))}}
+ const I=athItems(a),N=['circuit',0,'hills','jumps','bounds','med ball'],row=(w,i)=>((w.rows||[])[i]||[])[1]||'';const AW=a.weeks.slice(0,snN(a.master&&a.master.builds,a.weeks.length));const HA=athHill(a);return {a,who:a.profile.name,n:AW.length,G:AW.map((w,i)=>[wkM(w.total),...(w.p||[0,0,0,0,0]),I[i].mk,HA[i]]),k:I.map(x=>x.k),d:AW.map(w=>w.start),b:(a.master&&a.master.builds)||[],now:athWeekIdx(a),el:e=>AW.map(w=>e===13?grAmt(((w.rows||[]).find(r=>r[0]==='Hurdles')||[])[1]):e<6?grAmt(row(w,e)):grStr(row(w,6),N[e-6])*(e===8?1000:1)),runs:false}}
 function grGraphDraw(){const box=$('mgraph');if(!box)return;const D=grData(),bs=D.b;let f=0,n=D.n;if(grScope!=='all'&&bs[+grScope]){f=bs[+grScope].first;n=bs[+grScope].n}const sl=x=>x.slice(f,f+n),go=i=>{if(D.a){athSel=D.a;athWeek=i;location.hash='#athletes';return}grWk=i;GRO.add('week');showGroup();const q=document.querySelector('[data-gro="week"]');if(q)q.scrollIntoView({block:'start',behavior:'smooth'})};
  const sel=D.a?D.now:grWk,o={items:sl(D.k).map(k=>({k})),dates:sl(D.d),sel:sel>=f&&sel<f+n?sel-f:-1,now:D.now-f,off:f,label:'Season graph for '+D.who,onPick:i=>go(i+f)};
  const key=$('mgkey');if(grGraph==='all'){key.hidden=false;drawLoadGraph(box,sl(D.G),o)}else{key.hidden=true;grBars(box,sl(D.el(+grGraph)),sl(D.G).map(x=>x[6]),o,+grGraph,D.runs)}
@@ -2624,6 +2759,7 @@ function grPickHTML(){const n=mstMac(),c=meetsData?mstCheck():{},f=facNow();
  return `<div class="mst grp1"><p>${esc(fitNote())}</p><div class="gsl">How many peaks?</div>${grSeg('mac',[1,2,3].map(i=>[i,PERN[i]]),n)}<p>${esc(perNote())}</p>
  <div class="gsl">Plan type</div>${grSeg('type',TYO,st.type)}
  ${wdHTML('g')}
+ ${huPick(st.age,null,'')}
  <div class="gsl">Where are you training?</div><div class="fac" style="margin:0"><div role="group" aria-label="Facility">${FACS.map(x=>`<button type="button" data-fac="${x}" aria-pressed="${x===f}">${x==='Track'?x:x+' m'}</button>`).join('')}</div></div>
  <div class="grg" id="grMst">${meetsData?mstFields(st,'gm'):''}</div>${c.bad||c.note?`<p role="status">${esc(c.bad||c.note)}</p>`:''}
  <p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px">${grKept()}</p></div>
@@ -2685,7 +2821,7 @@ function plKeep(el,html){const a=document.activeElement,k=a&&el.contains(a)&&['g
 function drawPlSet(){const A=$('plA'),B=$('plB'),H=$('plAges');if(!A||!H)return;const W=weeks();
  H.innerHTML=AGES.map(a=>`<button type="button" data-plage="${a}" aria-pressed="${a===st.age}">${a}<small>${AGEY[a]}</small></button>`).join('');
  $('plSum').textContent=`${st.age} · ${PERN[mstMac()]} · ${TYPES[st.type]} · ${wdN(st)} days · ${mstNat()?'no meets yet':'with my meets'}`;
- $('plAth').innerHTML=plAthHTML();$('plTop').innerHTML=`<p>${esc(fitNote())}</p><div class="gsl">1. How many peaks?</div>${grSeg('mac',[1,2,3].map(i=>[i,PERN[i]]),mstMac())}<p>${esc(perNote())}</p><div class="gsl">2. Plan type</div>${grSeg('type',TYO,st.type)}${wdHTML('g','3. ')}`;
+ $('plAth').innerHTML=plAthHTML();$('plTop').innerHTML=`<p>${esc(fitNote())}</p><div class="gsl">1. How many peaks?</div>${grSeg('mac',[1,2,3].map(i=>[i,PERN[i]]),mstMac())}<p>${esc(perNote())}</p><div class="gsl">2. Plan type</div>${grSeg('type',TYO,st.type)}${wdHTML('g','3. ')}${huPick(st.age,null,'')}`;
  if(!settingsData){getSettings().then(drawPlSet).catch(()=>{});}else if(!chg)chg=freshChg();
  const g=gtOf(),gl=GTK.filter(([k])=>g[k]).map(([k])=>`${k} m ${g[k]}`);
  plKeep(A,'<div class="gsl" style="color:#c9d6ee">More, only if you need it</div>'+grSec('plim','Limits for '+esc(st.age),'How much they can do in a session',grLimHTML())+grSec('ptimes','Group times',gl.length?esc(gl.join(' · ')):'100, 200, 400 and 800 m',grTimesHTML()));
@@ -2744,7 +2880,7 @@ function showCheckRoster(){const V=$('v-check');if(!athletes.length){V.innerHTML
 // ===== WEEK =====
 let wkAth=null;
 let wkMode='g',wkOpenG=null;
-const ELCOL=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
+const ELCOL=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae','#AD1457'];
 function wkLimits(age){try{const L=settingsData.sections.find(x=>x.id==='limits');const i=AGES.indexOf(age);if(!L||i<0)return '';
  return `<table class="gwt"><tbody>${L.grid.rows.map(r=>{const v=shownVal(r.refs[i],r.type);return v===''||v==null?'':`<tr style="--ec:${wcol(r.label)}"><td>${esc(r.label)}</td><td class="n" colspan="2">${esc(v)}</td></tr>`}).join('')}</tbody></table>`}catch(e){return ''}}
 async function showWeekV(){const V=$('v-week');
@@ -2768,7 +2904,7 @@ async function showWeekV(){const V=$('v-week');
  if(wkMode!=='g'||$('v-week').hidden)return;
  const gCus=g=>{const p=GP[g];if(g===st.age)return false;const n=mstNames(p);return p.start!==MSTART||!(mstNat(p)||mSame(n,MDEF[mstMac(p)]))};
  const sOf=(w,F)=>{const m=/(\d+) (\w{3}) (\d{4})/.exec(F.s[w[5]]||'');return m?new Date(+m[3],MON[m[2]],+m[1]):null};
- const groups=AGES.filter(g=>GF[g]&&(GF[g].a[g]||[]).length).map(g=>{const F=GF[g],W=wdGroup(F,F.a[g],wdNorm(GP[g].wk,+GP[g].days===3?3:5),+GP[g].days===3?3:5);let i=W.findIndex(w=>{const s0=sOf(w,F);return s0&&T>=s0&&T<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7)});const now=i>=0;if(i<0)i=0;return {g,W,i,now}});
+ const groups=AGES.filter(g=>GF[g]&&(GF[g].a[g]||[]).length).map(g=>{const F=GF[g],W=wdGroup(F,huWeeks(F,g),wdNorm(GP[g].wk,+GP[g].days===3?3:5),+GP[g].days===3?3:5);let i=W.findIndex(w=>{const s0=sOf(w,F);return s0&&T>=s0&&T<new Date(s0.getFullYear(),s0.getMonth(),s0.getDate()+7)});const now=i>=0;if(i<0)i=0;return {g,W,i,now}});
  if(wkOpenG==null){const my=athletes.map(a=>String(a.profile.group||'').split(/\s/)[0]);const cnt=g=>my.filter(x=>x===g).length;wkOpenG=(groups.slice().sort((x,y)=>cnt(y.g)-cnt(x.g))[0]||{}).g;if(!wkOpenG||!cnt(wkOpenG))wkOpenG=st.age}
  const tdi=(new Date().getDay()+6)%7;
  const body=groups.map(({g,W,i,now})=>{const F=GF[g],w=W[i],s0=sOf(w,F),c=AGEC[g]||'#2F5496';const km=x=>Math.round((+x||0)*1000).toLocaleString('en-US');
@@ -2833,7 +2969,7 @@ const FULLR=[150,200,250,300,350,450,500,500];
 function facX(a){const g=String(a.profile&&a.profile.group||'').split(/\s/)[0],i=Math.max(0,AGES.indexOf(g)),v=settingsData?+shownVal('SETTINGS!'+'CDEFGHIJ'[i]+'153','number'):0;const k=(athBlocks||{})[a.id],o=k!=null&&athIn&&athIn.ATHLETES?+athIn.ATHLETES['C'+(18+59*k+21)]:0;return {full:o||v||FULLR[i],turn:10}}
 function facW(a,w){if(!w||!w.rows||w.rows.length<6)return w;const k=(athBlocks||{})[a.id],own=k!=null&&athIn&&athIn.ATHLETES?athIn.ATHLETES['I'+(18+59*k+16)]:'';if(own&&!/default/i.test(own))return w;const f=facNow(),F=msFac(f),was=(a.master&&a.master.fac)||50;if(F===was||!a.master)return w;const x=facX(a),mn=['8-10','10-15','15-20'];return {...w,rows:w.rows.map((r,i)=>i<3||i>5?r:r.map((t,c)=>c<2?t:msRun(t,F,{...x,min:mn[i-3]},true)))}}
 function fewW(a,w){if(!w||!w.rows||w.rows.length<6)return w;const F=msFac(facNow());return {...w,rows:w.rows.map((r,i)=>i<3||i>5?r:r.map((t,c)=>c<2?t:msFew(t,F,false)))}}
-function athFacMap(){athletes.forEach(a=>{if(a._w)a.weeks=wdAthRun(a,a._w.map(w=>fewW(a,facW(a,w))))})}
+function athFacMap(){athletes.forEach(a=>{if(a._w)a.weeks=wdAthRun(a,huAth(a,a._w.map(w=>fewW(a,facW(a,w)))))})}
 function athFacAll(){athFacMap();if(!$('v-athletes').hidden)showAthletes()}
 function drawPlanSet(){const box=$('planSet');if(!box)return;
  if(!settingsData){box.innerHTML='';getSettings().then(()=>drawPlanSet()).catch(()=>{});return}
@@ -2941,7 +3077,7 @@ const WDAY7=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sund
 function meetItem(name,type,extra){return ['Competition',name+(type?' · '+type:'')+(extra?' · '+extra:''),type?(MTC[type]||'#7030A0'):'#5a6678']}
 function athDays(w,isNow,id,a){const tIdx=isNow?(new Date().getDay()+6)%7:-1;
  const days=WDAY7.map((d,i)=>{const dt=w.start?isoAdd(w.start,i):'';const mt=a&&dt?(a.meets||[]).filter(m=>{if(m[2]===dt)return true;const q=(meetsData||[]).find(x=>x.name===m[0]&&x.from===m[2]);return !!q&&m[2]<dt&&dt<=(q.to||q.from)}).map(m=>meetItem(m[0],m[1],m[4]||'')):[];
-  return {d:d.slice(0,3),long:d,dn:dt?String(+dt.slice(8)):'',dt:dt?fmtD(dt,{day:'numeric',month:'short'}):'',today:i===tIdx,items:[...mt,...(i<7?w.rows.filter(r=>r[i+2]&&!(mt.length&&/^MEET:/i.test(String(r[i+2])))).map(r=>[r[0],r[0]==='Tempo'?tempoTx(r[i+2]):r[i+2],wcol(r[0])]):[])]}});
+  return {d:d.slice(0,3),long:d,dn:dt?String(+dt.slice(8)):'',dt:dt?fmtD(dt,{day:'numeric',month:'short'}):'',today:i===tIdx,items:[...mt,...(i<7?huRow(w.rows).filter(r=>r[i+2]&&!(mt.length&&/^MEET:/i.test(String(r[i+2])))).map(r=>[r[0],r[0]==='Tempo'?tempoTx(r[i+2]):r[i+2],wcol(r[0])]):[])]}});
  const key=(id||'aw')+'_'+(w.start||'');return wkTabs(key,days,tIdx>=0?tIdx:null)}
 function athSeries(a){const v=(w,k)=>{const r=w.rows.find(x=>x[0]===k);return r?wkM(r[1]):0};
  return a.weeks.map(w=>[v(w,'Tempo'),v(w,'Accelerations')+v(w,'Flies'),v(w,'Speed endurance'),v(w,'Special endurance 1'),v(w,'Special endurance 2'),wkM(w.total)])}
@@ -3034,6 +3170,7 @@ function showAthletes(){
  ${w.own?`<div class="own"><b>Own times</b> · ${esc(w.own.replace(/^Own times[^:]*:\s*/,''))}</div>`:''}</div></div>`:'<p>No weeks found.</p>',{c:CS.d,sm:`${wkOf(athWeek,AN)}${w&&w.start?' · '+esc(ssFm(w.start)):''}`})}
  ${fold('limits','Limits',`<p class="grp">These limits set ${esc(p.name.split(' ')[0])}'s own plan.</p><div class="lim">${limC.join('')}</div>${athIn?`<button type="button" class="tbtn wide" data-chlim="1" style="margin-top:12px">Change the limits ›</button>`:''}`,{c:'#2E75B6',sm:'they set the plan'})}
  <div class="aplan" style="--tc:#1F3864">${athIn?athEditHTML(a):'<details class="aedit" id="aeditLoad"><summary>Change event, PBs, limits, meets</summary><p class="lead">Loading\u2026</p></details>'}</div>
+ ${coach?fold('hu','Sprints or hurdles',`<div class="mst grp1">${huPick(amAge(a),a,'')}</div>`,{c:HUC,sm:esc(HUE[huAof(a).ev])}):''}
  ${coach?fold('season','Season and peaks',amHTML(a)+`<div class="wdbox"><b>Training days of ${esc(p.name.split(' ')[0])}</b>${wdHTML(a.id)}</div>`,{c:'#1F3A93',sm:esc(athPlanTx(a))}):''}
  ${fold('board','All the weeks',`<div class="bars" id="aws">${mcBoard(items,{now,sel:athWeek})}</div>${kidStages(a.master&&a.master.builds,a.weeks,x=>ssFm(x.start),'maw')}`,{c:'#548235',sm:'phase, stage, load and meets'})}
  ${fold('load','Metres each week',`<div class="gcard agc" style="margin-top:0"><div id="agraph" class="agraph"></div><div class="gkey">${agKeyHTML()}</div></div>`,{c:'#1F3A93',sm:'bars and lines together'})}
@@ -3058,7 +3195,7 @@ function showAthletes(){
  if(a.master)ssDraw('ssAthG',ssAth(a),{sel:athWeek,open:i=>{athWeek=i;aFold.add('week');showAthletes();const q=$('af-week');if(q)q.scrollIntoView({block:'start',behavior:'smooth'})}});
  $('athBack').addEventListener('click',()=>{athSel=null;showAthletes()});
  drawAthGraph(a,items,now);drawProg(a);
- {const b=$('athShare');if(b&&w)b.onclick=()=>shareSession(`${p.name.split(' ')[0]} · week ${athWeek+1}`,`${w.start?'From '+fmtD(w.start,{day:'numeric',month:'short'})+' · ':''}${CS.n}`,WDAY7.map((d,i)=>[d,w.rows.filter(r=>r[i+2]).map(r=>r[0]+': '+r[i+2]).join('\n'),CS.d]).filter(x=>x[1]),CS.d)}
+ {const b=$('athShare');if(b&&w)b.onclick=()=>shareSession(`${p.name.split(' ')[0]} · week ${athWeek+1}`,`${w.start?'From '+fmtD(w.start,{day:'numeric',month:'short'})+' · ':''}${CS.n}`,WDAY7.map((d,i)=>[d,huRow(w.rows).filter(r=>r[i+2]).map(r=>r[0]+': '+r[i+2]).join('\n'),CS.d]).filter(x=>x[1]),CS.d)}
  wireReadyTests(a);
  if(!athIn&&db)athInputs().then(()=>{athFacMap();if(!meetsData)getJSON('data/meets.json').then(m=>{meetsData=m;showAthletes()}).catch(()=>{});else showAthletes()});
  else if(!meetsData)getJSON('data/meets.json').then(m=>{meetsData=m;showAthletes()}).catch(()=>{});
@@ -3243,7 +3380,7 @@ function growthRate(aid,date,h){const prev=growthRows(aid).filter(r=>r.date<date
 const SPURT='GROWTH SPURT - cut jumps and hills, watch knees and heels';
 // planned metres for one athlete on one date, from their own written week
 function plannedM(a,iso){const w=a.weeks.find(w=>w.start&&w.start<=iso&&iso<=isoAdd(w.start,6));if(!w)return '';const di=(new Date(iso+'T12:00:00').getDay()+6)%7;let t=0;
- w.rows.forEach(r=>{if(!/^(Tempo|Accelerations|Flies|Speed endurance|Special endurance)/i.test(r[0]))return;const x=String(r[di+2]||'');if(!x)return;
+ w.rows.forEach(r=>{if(!/^(Tempo|Accelerations|Flies|Speed endurance|Special endurance|Hurdles)/i.test(r[0]))return;const x=String(r[di+2]||'');if(!x)return;
   let q=/Ladder.*= ([\d,]+)m/.exec(x);if(q){t+=+q[1].replace(/,/g,'');return}
   if(/Step-down:/.test(x)){const k=x.split('Step-down:')[1].split(/—|\(| - /)[0];(k.match(/\d+/g)||[]).forEach(v=>t+=+v);return}
   if(/TEST: (30m from|1-2 timed 30m)/.test(x)){t+=60;return}
@@ -3561,7 +3698,7 @@ function athNextPeak(a){if(a.master){const t=todayISO(),x=a.master.meets.find(m=
 function cdChip(a){const pk=athNextPeak(a);if(!pk)return '';const n=daysTo(pk[1]);return `<span class="cd">⏳ ${esc(untilTxt(n))} to the next peak: ${esc(pk[0])}</span>`}
 
 // ----- element colours (same as the day page) -----
-const ELC=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae'];
+const ELC=['#2e9d4f','#3b7ddd','#1f4fb5','#9b59d0','#d99b00','#d64545','#8d6e63','#78909c','#6d4c41','#00897b','#00796b','#5d4037','#90a4ae','#AD1457'];
 function todayGroup(){if(!data)return null;const W=weeks(),ti=todayIdx(W),d=(new Date().getDay()+6)%7;if(ti<0)return {W,ti,d,items:[]};const w=W[ti];const hw=data.s[w[9][d]]||'';return {W,ti,d,w,how:hw,rest:data.s[w[10][d]]||'',items:sessOrd(w[8].map((r,i)=>[i,data.s[r[1+d]]]).filter(x=>x[1])).map(([i,t])=>[i,drillTx(i,t,hw)])}}
 
 // ----- TODAY -----
