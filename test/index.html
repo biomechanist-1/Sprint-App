@@ -35,6 +35,8 @@ h1{font:800 clamp(30px,7vw,46px)/1 "Barlow Condensed",Barlow,sans-serif;margin:0
 .door b{display:block;font:800 clamp(46px,13vw,84px)/.86 "Barlow Condensed",Barlow,sans-serif}.door small{display:block;max-width:210px;font-size:16px;font-weight:600;line-height:1.25;margin-top:7px}
 footer{padding:12px max(18px,4vw);font-size:14px;color:#c9d8f2;text-align:center}
 @media(min-width:800px){.doors{grid-template:repeat(2,minmax(220px,1fr)) minmax(170px,.7fr)/repeat(2,minmax(0,1fr))}.door:last-child{grid-column:1/-1}.door span{left:max(26px,4vw);bottom:26px}.door b{font-size:clamp(56px,6.4vw,92px)}}
+.door .t2{white-space:pre;font-size:clamp(29px,8.6vw,56px);line-height:.94}#bar .t2{white-space:pre-line;font-size:clamp(12.5px,3.4vw,16px);line-height:1.1}
+@media(min-width:800px){.door .t2{font-size:clamp(42px,4.4vw,70px)}}
 #off{display:block;color:#fcd116;font-weight:700}#off:empty{display:none}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#c9d8f2;font-weight:700}
 </style>
@@ -43,7 +45,7 @@ footer{padding:12px max(18px,4vw);font-size:14px;color:#c9d8f2;text-align:center
 <div style="flex:none;background:#C62828;color:#fff;text-align:center;font:700 15px sans-serif;padding:6px 10px">TEST COPY. Your live app is not changed.</div>
 <div id="bar" role="navigation" hidden>
 <button class="home" data-go="home" aria-label="Home"><img src="icon-192.png" alt=""></button>
-<button data-go="sprint" data-en="Sprint" data-es="Veloc.">Sprint</button><button data-go="throws" data-en="Throws" data-es="Lanzar">Throws</button><button data-go="jumps" data-en="Jumps" data-es="Saltos">Jumps</button><button data-go="distance" data-en="Distance" data-es="Fondo">Distance</button><button data-go="multi">Multi</button>
+<button class="t2" data-go="sprint" data-en="Sprint /&#10;Hurdles" data-es="Veloc. /&#10;Vallas">Sprint / Hurdles</button><button data-go="throws" data-en="Throws" data-es="Lanzar">Throws</button><button data-go="jumps" data-en="Jumps" data-es="Saltos">Jumps</button><button class="t2" data-go="distance" data-en="Mid / Long&#10;Distance" data-es="Medio /&#10;Fondo">Mid / Long Distance</button><button data-go="multi">Multi</button>
 </div>
 <div id="view">
 <main id="home">
@@ -51,7 +53,7 @@ footer{padding:12px max(18px,4vw);font-size:14px;color:#c9d8f2;text-align:center
 <div class="doors">
 <button class="door" data-go="sprint" style="--c:#c8402b;--t:#fff">
 <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g stroke="#fff" stroke-width="5" fill="none" opacity=".9"><path d="M420 300 515 0M510 300 550 0M600 300 585 0"/></g><g stroke="#fff" stroke-width="6" fill="none"><path d="M440 236v-62M520 236v-62M440 236h-20M520 236h-20"/></g><path d="M426 160h108v20H426z" fill="#fcd116"/><path d="M426 160h26v20h-26zM480 160h26v20h-26z" fill="#06244f"/></svg>
-<span><b data-en="Sprint" data-es="Velocidad">Sprint</b><small data-en="Sprints and hurdles: 60 m to 400 m" data-es="Velocidad y vallas: 60 m a 400 m">Sprints and hurdles: 60 m to 400 m</small></span></button>
+<span><b class="t2" data-en="Sprint /&#10;Hurdles" data-es="Velocidad /&#10;Vallas">Sprint / Hurdles</b><small data-en="60 m to 400 m" data-es="60 m a 400 m">60 m to 400 m</small></span></button>
 <button class="door" data-go="throws" style="--c:#16834c;--t:#fff">
 <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path d="M350 292 470 0H640V190z" fill="#1f9d5d"/><g fill="none" stroke="#fff" stroke-width="5"><path d="M350 292 470 0M350 292 640 176"/><path d="M394 184a124 124 0 0 1 72 62M428 102a212 212 0 0 1 119 111" stroke-width="4" opacity=".75"/></g><circle cx="342" cy="294" r="27" fill="#d9dee6" stroke="#fff" stroke-width="5"/><path d="M352 262C380 120 440 62 508 70" fill="none" stroke="#fcd116" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"/><ellipse cx="528" cy="76" rx="25" ry="10" fill="#fcd116" transform="rotate(14 528 76)"/></svg>
 <span><b data-en="Throws" data-es="Lanzar">Throws</b><small data-en="Shot put, discus, javelin, hammer" data-es="Bala, disco, jabalina, martillo">Shot put, discus, javelin, hammer</small></span></button>
@@ -60,7 +62,7 @@ footer{padding:12px max(18px,4vw);font-size:14px;color:#c9d8f2;text-align:center
 <span><b data-en="Jumps" data-es="Saltos">Jumps</b><small data-en="Long, triple, high jump, pole vault" data-es="Largo, triple, alto, garrocha">Long, triple, high jump, pole vault</small></span></button>
 <button class="door" data-go="distance" style="--c:#1d4fb3;--t:#fff">
 <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><g transform="translate(46 0)"><g fill="none" stroke="#fff"><rect x="350" y="62" width="330" height="176" rx="88" stroke-width="44" opacity=".22"/><rect x="328" y="40" width="374" height="220" rx="110" stroke-width="4"/><rect x="350" y="62" width="330" height="176" rx="88" stroke-width="3" opacity=".8"/><rect x="372" y="84" width="286" height="132" rx="66" stroke-width="4"/></g><g fill="#fcd116"><circle cx="352" cy="118" r="12"/><circle cx="384" cy="72" r="12"/><circle cx="440" cy="50" r="12"/></g></g></svg>
-<span><b data-en="Distance" data-es="Fondo">Distance</b><small data-en="800 m to 5000 m" data-es="800 m a 5000 m">800 m to 5000 m</small></span></button>
+<span><b class="t2" data-en="Middle /&#10;Long Distance" data-es="Medio fondo /&#10;Fondo">Middle / Long Distance</b><small data-en="800 m to 5000 m" data-es="800 m a 5000 m">800 m to 5000 m</small></span></button>
 <button class="door" data-go="multi" style="--c:#6a2c86;--t:#fff">
 <svg viewBox="0 0 600 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><rect x="340" y="232" width="17" height="68" rx="3" fill="#fff" opacity="0.55"/><rect x="365" y="214" width="17" height="86" rx="3" fill="#fff" opacity="0.55"/><rect x="390" y="196" width="17" height="104" rx="3" fill="#fff" opacity="0.55"/><rect x="415" y="178" width="17" height="122" rx="3" fill="#fcd116" opacity="1"/><rect x="440" y="160" width="17" height="140" rx="3" fill="#fff" opacity="0.55"/><rect x="465" y="142" width="17" height="158" rx="3" fill="#fff" opacity="0.55"/><rect x="490" y="124" width="17" height="176" rx="3" fill="#fff" opacity="0.55"/><rect x="515" y="106" width="17" height="194" rx="3" fill="#fcd116" opacity="1"/><rect x="540" y="88" width="17" height="212" rx="3" fill="#fff" opacity="0.55"/><rect x="565" y="70" width="17" height="230" rx="3" fill="#fff" opacity="0.55"/></svg>
 <span><b>Multi</b><small data-en="Pentathlon to decathlon" data-es="Del pentatlón al decatlón">Pentathlon to decathlon</small></span></button>
